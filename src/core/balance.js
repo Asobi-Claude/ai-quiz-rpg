@@ -1,6 +1,8 @@
 // All tunable numbers live here (placeholder values; tuned in T12).
 export const HERO_BASE_HP = 30;
 export const HERO_BASE_MP = 5;
+export const HP_PER_LEVEL = 2; // max HP gained per level above 1
+export const MP_EVERY_LEVELS = 3; // +1 max MP every this many levels
 export const EXP_PER_CORRECT = 10;
 export const EXP_TO_LEVEL = (level) => 20 * level; // exp needed to leave `level`
 export const FLOOR_BONUS_EXP = 30; // scaled by floor correct rate

@@ -1,7 +1,7 @@
 // HTML HUD for the battle scene: HP/MP/enemy bars, skill and item buttons.
 // Sits in the top strip of #ui; the quiz panel (z-index 20) covers only the lower part.
 const CSS = `
-.bh{position:absolute;left:0;right:0;top:0;z-index:10;padding:6px 8px;box-sizing:border-box;font:12px/1.3 "DotGothic16","BIZ UDPGothic","Yu Gothic UI",sans-serif;color:#f4f7ff;background:rgba(10,14,28,.88);border-bottom:2px solid #e6eeff}
+.bh{position:absolute;left:0;right:0;top:0;z-index:10;padding:6px 8px;box-sizing:border-box;font:13px/1.3 'Noto Sans JP', 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'BIZ UDPGothic', 'Meiryo', system-ui, sans-serif;color:#f4f7ff;background:rgba(10,14,28,.88);border-bottom:2px solid #e6eeff}
 .bh-bars{display:flex;gap:6px}.bh-bar{flex:1;min-width:0}
 .bh-track{height:8px;background:#222a44;border:1px solid #0b0f1c}.bh-fill{height:100%;transition:width .3s}
 .bh-btns{display:flex;gap:4px;margin-top:5px}

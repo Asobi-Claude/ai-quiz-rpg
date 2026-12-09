@@ -14,7 +14,7 @@
   display: flex;
   flex-direction: column;
   pointer-events: none;
-  font-family: var(--rpg-font, "DotGothic16", "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif);
+  font-family: var(--rpg-font, "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "BIZ UDPGothic", "Meiryo", system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
 }
 

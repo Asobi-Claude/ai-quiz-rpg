@@ -1,5 +1,5 @@
 import { RECENT_MAX, skillKey } from "../contracts.js";
-import { EXP_TO_LEVEL } from "./balance.js";
+import { EXP_TO_LEVEL, HERO_BASE_HP, HERO_BASE_MP, HP_PER_LEVEL, MP_EVERY_LEVELS } from "./balance.js";
 import { recordGenki } from "./genki.js";
 
 export function applyAnswer(save, q, correct, now) {
@@ -21,7 +21,17 @@ export function gainExp(save, amount) {
   let { level, exp } = save.hero;
   exp += amount;
   while (exp >= EXP_TO_LEVEL(level)) exp -= EXP_TO_LEVEL(level++);
-  return { ...save, hero: { ...save.hero, level, exp } };
+  return fitHero({ ...save, hero: { ...save.hero, level, exp } });
+}
+
+/** Max HP/MP follow the level. The gained amount is also added to current HP/MP. Old saves are fixed on load (Boot) and on the next exp gain. */
+export function fitHero(save) {
+  const h = save.hero;
+  const maxHp = HERO_BASE_HP + HP_PER_LEVEL * (h.level - 1);
+  const maxMp = HERO_BASE_MP + Math.floor((h.level - 1) / MP_EVERY_LEVELS);
+  if (h.maxHp === maxHp && h.maxMp === maxMp) return save;
+  const up = (cur, oldMax, max) => Math.min(max, cur + Math.max(0, max - oldMax));
+  return { ...save, hero: { ...h, maxHp, maxMp, hp: up(h.hp, h.maxHp, maxHp), mp: up(h.mp, h.maxMp, maxMp) } };
 }
 
 /** @param {number[]} selected @returns {boolean} exact set match, no partial credit */
