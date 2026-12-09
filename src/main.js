@@ -15,3 +15,4 @@ const game = new Phaser.Game({
 });
 
 if (import.meta.env.DEV) import("./debug.js").then((m) => m.installDebug(game));
+if (import.meta.env.PROD && "serviceWorker" in navigator) navigator.serviceWorker.register(`./sw.js?v=${__BUILD__}`).catch(() => {}); // offline start + updates

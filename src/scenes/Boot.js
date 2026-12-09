@@ -6,9 +6,15 @@ import { createSave } from "../contracts.js";
 
 // same as main.js (importing main.js here would be circular)
 export const GAME_WIDTH = 390;
+// Dot font only for big headings; everything else uses the device gothic font for readability.
 export const FONT = `"${manifest.font.family}", sans-serif`;
+export const UI_FONT = "'Noto Sans JP', 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'BIZ UDPGothic', 'Meiryo', system-ui, sans-serif";
 export const txt = (scene, x, y, s, size = 16, color = "#ffffff") =>
-  scene.add.text(x, y, s, { fontFamily: FONT, fontSize: `${size}px`, color, align: "center", stroke: "#000000", strokeThickness: color === "#ffffff" ? 4 : 0, wordWrap: { width: GAME_WIDTH - 40 } }).setOrigin(0.5);
+  scene.add.text(x, y, s, {
+    fontFamily: size >= 24 ? FONT : UI_FONT, fontSize: `${size}px`, color, align: "center", wordWrap: { width: GAME_WIDTH - 40 },
+    // white text sits on a dark band so it reads over any background; dark text (on buttons) is bold
+    ...(color === "#ffffff" ? { backgroundColor: "rgba(10,14,28,0.78)", padding: { x: 10, y: 5 } } : { fontStyle: "bold" }),
+  }).setOrigin(0.5);
 
 /** Button from the manifest image + label. */
 export function button(scene, x, y, label, onClick, { w = 280, h = 56, key = "ui-button", size = 18 } = {}) {

@@ -19,7 +19,7 @@
     0 0 0 2px #0b0f1c,
     0 -8px 24px rgba(0, 0, 0, 0.65);
   color: #f4f7ff;
-  font-family: var(--rpg-font, "DotGothic16", "JF-Dot-K14", "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif);
+  font-family: var(--rpg-font, "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "BIZ UDPGothic", "Meiryo", system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
 }
 

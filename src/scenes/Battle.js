@@ -6,7 +6,7 @@ import { pickQuestions } from "../core/picker.js";
 import { createHud, showErrorBox } from "../ui/battleHud.js";
 import { showExplanation, showQuestion } from "../ui/quizPanel.js";
 import { afterAnswer, withVitals } from "./battleLogic.js";
-import { txt, button, GAME_WIDTH } from "./Boot.js";
+import { txt, button, GAME_WIDTH, UI_FONT } from "./Boot.js";
 
 const FX_MS = 900; // one hit effect; whole question stays well under 3 s
 
@@ -109,7 +109,7 @@ export default class Battle extends Phaser.Scene {
   async fight(b) {
     this.state = startBattle(this.save, b.enemy, b.questions);
     this.enemyView.setTexture(b.enemy.sprite ?? "monster-slime").setVisible(true).setAlpha(1);
-    this.enemyView.setScale(200 / Math.max(this.enemyView.width, this.enemyView.height));
+    this.layoutEnemy();
     this.seeds = new Map();
     while (!this.dead) {
       const { q, selected } = await this.ask();
@@ -130,12 +130,24 @@ export default class Battle extends Phaser.Scene {
     return false;
   }
 
+  /** Fit the whole monster between the HUD and the question panel (their height varies per phone and question). */
+  layoutEnemy() {
+    const cv = this.game.canvas.getBoundingClientRect(), k = cv.height / 844;
+    const hud = document.querySelector(".bh")?.getBoundingClientRect().bottom ?? cv.top;
+    const panel = document.querySelector(".qp-panel")?.getBoundingClientRect().top;
+    const top = Math.max(0, (hud - cv.top) / k) + 12;
+    const bottom = panel ? Math.min(844, (panel - cv.top) / k) - 12 : 440;
+    const room = Math.max(90, bottom - top), size = Math.min(220, room);
+    this.enemyView.setScale(size / Math.max(this.enemyView.width, this.enemyView.height)).setPosition(195, top + room / 2);
+  }
+
   /** Show the current question; skills re-render it (eliminate/retry change what is shown). */
   ask() {
     this.refresh(false);
     return new Promise((resolve) => {
       let gen = 0;
       this.rerender = () => {
+        setTimeout(() => this.layoutEnemy(), 0); // after the panel is mounted
         const g = ++gen, q = this.state.questions[this.state.qIdx];
         const key = `${this.state.qIdx}:${q.id}`;
         if (!this.seeds.has(key)) this.seeds.set(key, (Math.random() * 2 ** 31) | 0);
@@ -167,7 +179,7 @@ export default class Battle extends Phaser.Scene {
 
   fx({ correct, damageDealt, damageTaken }) {
     const txt = correct ? `-${damageDealt}` : `-${damageTaken}`;
-    const t = this.add.text(195, correct ? 280 : 120, txt, { fontSize: "40px", color: correct ? "#ffe066" : "#ff6b6b" }).setOrigin(0.5);
+    const t = this.add.text(195, correct ? this.enemyView.y : 120, txt, { fontFamily: UI_FONT, fontStyle: "bold", fontSize: "40px", color: correct ? "#ffe066" : "#ff6b6b", stroke: "#000000", strokeThickness: 5 }).setOrigin(0.5);
     if (correct) this.tweens.add({ targets: this.enemyView, alpha: 0.2, yoyo: true, duration: 120, repeat: 2 });
     else this.cameras.main.shake(300, 0.02);
     this.refresh(true);
