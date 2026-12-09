@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8" /><base href="/" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Battle test (use inside frame.html, ?debug=1)</title>
+<style>html,body{margin:0;height:100%;background:#111}#wrap{position:relative;height:100%}#game{height:100%}#ui{position:absolute;inset:0;pointer-events:none}#ui>*{pointer-events:auto}</style>
+</head><body>
+<div id="wrap"><div id="game"></div><div id="ui"></div></div>
+<script type="module">
+import Phaser from "phaser";
+import Battle from "/src/scenes/Battle.js";
+import "/src/ui/quizPanel.css";
+import { createSave } from "/src/contracts.js";
+// In-memory store; ?fail=1 makes the first 2 saves fail (to check the retry box).
+let fails = new URLSearchParams(location.search).get("fail") ? 2 : 0, saved = null;
+const store = { load: async () => saved, save: async (s) => { if (fails-- > 0) throw new Error("test: disk full"); saved = s; window.lastSave = s; } };
+const game = new Phaser.Game({ type: Phaser.AUTO, parent: "game", width: 390, height: 844, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, scene: [Battle, class Town extends Phaser.Scene { constructor(){super("Town")} create(){ this.add.text(20,20,"TOWN "+JSON.stringify(this.scene.settings.data)+"\nsave hp="+window.lastSave?.hero.hp,{color:"#fff"}) } }] });
+game.registry.set("store", store);
+const s = createSave(Date.now()); s.items.potion = 1; s.items.water = 1; s.hero.hp = +(new URLSearchParams(location.search).get("hp") ?? 20); game.registry.set("save", s);
+</script></body></html>

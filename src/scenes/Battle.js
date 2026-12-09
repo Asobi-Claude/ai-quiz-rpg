@@ -1,8 +1,154 @@
-// Stub (T0). Implemented in T9.
 import Phaser from "phaser";
+import { createSave } from "../contracts.js";
+import { answer, enemyName, startBattle, useSkill } from "../core/battle.js";
+import { useItem } from "../core/economy.js";
+import { pickQuestions } from "../core/picker.js";
+import { createHud, showErrorBox } from "../ui/battleHud.js";
+import { showExplanation, showQuestion } from "../ui/quizPanel.js";
+import { afterAnswer, withVitals } from "./battleLogic.js";
 
+const FX_MS = 900; // one hit effect; whole question stays well under 3 s
+
+/** Run `fn`; on failure show the reason and wait for a retry tap (never continue silently). */
+async function retrying(fn) {
+  for (;;) {
+    try { return await fn(); } catch (e) { await showErrorBox(e?.message || String(e)); }
+  }
+}
+
+/**
+ * Scene data: { locationId, kind, floor, returnTo?="Town",
+ *   nextBattle?: (save) => {enemy:{name}, questions:Question[]} | null   // T11's flow.nextBattle
+ *   onAnswered?: (save, {correct}) => save }                              // T11 hook to advance `run`
+ * Registry: `store` and `save` (set by Boot). With ?debug=1 and no nextBattle: one fixed fight.
+ */
 export default class Battle extends Phaser.Scene {
   constructor() {
     super("Battle");
+  }
+
+  init(data) {
+    this.params = data ?? {};
+  }
+
+  create() {
+    this.cameras.main.setBackgroundColor("#141a30");
+    this.enemyView = this.add.text(195, 330, "", { fontSize: "72px" }).setOrigin(0.5);
+    this.hud = createHud({ onSkill: (id) => this.skill(id), onItem: (id) => this.item(id) });
+    this.events.once("shutdown", () => { this.hud.destroy(); this.dead = true; });
+    this.play().catch((e) => retrying(() => { throw e; })); // unexpected failure: show it, nothing is lost (saved per question)
+  }
+
+  async loadSave() {
+    let store = this.registry.get("store");
+    if (!store) { // only reachable in debug entry; Boot normally provides both
+      const { openStore } = await import("../store/store.js");
+      store = await retrying(() => openStore());
+      this.registry.set("store", store);
+    }
+    let save = this.registry.get("save");
+    if (!save) {
+      save = await retrying(() => store.load()); // a load error is shown, never replaced by an empty save
+      save ??= createSave(Date.now());
+      this.registry.set("save", save);
+    }
+    return { store, save };
+  }
+
+  async debugNext() {
+    if (this.debugDone) return null;
+    this.debugDone = true;
+    const bank = await (await fetch("./data/ccao-f.json")).json();
+    const multi = bank.find((q) => q.kind === "multi");
+    const qs = [multi, ...pickQuestions(bank, this.save, 2, Math.random, Date.now())];
+    return { enemy: { name: enemyName(Math.random, true) }, questions: qs };
+  }
+
+  async play() {
+    ({ store: this.store, save: this.save } = await this.loadSave());
+    const next = this.params.nextBattle
+      ?? (new URLSearchParams(location.search).get("debug") === "1" ? () => this.debugNext() : () => null);
+    let defeated = false;
+    for (let b; !defeated && (b = await next(this.save)); ) defeated = await this.fight(b);
+    if (this.dead) return;
+    this.scene.start(this.params.returnTo ?? "Town", { defeated });
+  }
+
+  persist(save) {
+    this.save = save;
+    this.registry.set("save", save);
+    return retrying(() => this.store.save(save));
+  }
+
+  refresh(busy) {
+    const s = this.state;
+    this.hud.update({ hero: { ...this.save.hero, hp: s.heroHp, mp: s.mp }, enemy: s.enemy, items: this.save.items, canRetry: !!s.lastWrong, busy });
+  }
+
+  async fight(b) {
+    this.state = startBattle(this.save, b.enemy, b.questions);
+    this.enemyView.setText(this.state.enemy.strong ? "👹" : "👾").setTint?.(0xffffff);
+    this.seeds = new Map();
+    while (!this.dead) {
+      const { q, selected } = await this.ask();
+      const before = this.state;
+      const r = answer(before, selected);
+      const a = afterAnswer(withVitals(this.save, r.state), q, selected, Date.now());
+      this.state = r.state;
+      let save = a.save;
+      if (this.params.onAnswered) save = this.params.onAnswered(save, { correct: r.correct }) ?? save;
+      this.refresh(true);
+      await this.persist(withVitals(save, r.state, r.state.heroHp === 0));
+      if (!r.correct || before.detail) {
+        await showExplanation(q, { correct: r.correct, wrongSelected: selected.filter((i) => !q.answers.includes(i)), detail: before.detail });
+      }
+      await this.fx(r);
+      if (r.finished) return r.state.heroHp === 0;
+    }
+    return false;
+  }
+
+  /** Show the current question; skills re-render it (eliminate/retry change what is shown). */
+  ask() {
+    this.refresh(false);
+    return new Promise((resolve) => {
+      let gen = 0;
+      this.rerender = () => {
+        const g = ++gen, q = this.state.questions[this.state.qIdx];
+        const key = `${this.state.qIdx}:${q.id}`;
+        if (!this.seeds.has(key)) this.seeds.set(key, (Math.random() * 2 ** 31) | 0);
+        showQuestion(q, { shuffleSeed: this.seeds.get(key), eliminated: this.state.eliminated, strong: this.state.enemy.strong })
+          .then(({ selected }) => { if (g === gen) { this.rerender = null; resolve({ q, selected }); } });
+      };
+      this.rerender();
+    });
+  }
+
+  skill(id) {
+    if (!this.rerender) return;
+    const next = useSkill(this.state, id);
+    if (next === this.state) return;
+    this.state = next;
+    this.refresh(false);
+    if (id !== "detail") this.rerender();
+  }
+
+  async item(id) {
+    if (!this.rerender) return;
+    const used = useItem(withVitals(this.save, this.state), id);
+    if (used === this.save) return;
+    this.state = { ...this.state, heroHp: used.hero.hp, mp: used.hero.mp };
+    this.refresh(true);
+    await this.persist(used);
+    this.refresh(false);
+  }
+
+  fx({ correct, damageDealt, damageTaken }) {
+    const txt = correct ? `-${damageDealt}` : `-${damageTaken}`;
+    const t = this.add.text(195, correct ? 280 : 120, txt, { fontSize: "40px", color: correct ? "#ffe066" : "#ff6b6b" }).setOrigin(0.5);
+    if (correct) this.tweens.add({ targets: this.enemyView, alpha: 0.2, yoyo: true, duration: 120, repeat: 2 });
+    else this.cameras.main.shake(300, 0.02);
+    this.refresh(true);
+    return new Promise((res) => this.time.delayedCall(FX_MS, () => { t.destroy(); res(); }));
   }
 }
