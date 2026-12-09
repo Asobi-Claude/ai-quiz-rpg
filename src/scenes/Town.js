@@ -23,7 +23,7 @@ export default class Town extends Phaser.Scene {
     this.add.image(290, 230, "building-tavern").setScale(1.5);
     [["店", "Shop"], ["酒場", "Tavern"], ["ステータス", "Status"]].forEach(([label, scene], i) =>
       button(this, cx, 400 + i * 80, label, () => this.scene.start(scene)));
-    const go = button(this, cx, 660, "▶ 出発する ◀", () => this.scene.start("World"), { w: 300, h: 64, size: 22, tint: 0xff8a2a });
+    const go = button(this, cx, 660, "▶ 出発する ◀", () => this.scene.start("World"), { w: 300, h: 64, size: 22, tint: 0xffb340 });
     this.tweens.add({ targets: go, scaleX: "*=1.05", scaleY: "*=1.05", yoyo: true, repeat: -1, duration: 700, ease: "Sine.easeInOut" });
   }
 }
