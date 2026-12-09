@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>QuizPanel Test (390px)</title>
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #111;
+        overflow: hidden;
+        color: #eef2ff;
+        font-family: "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+      }
+      #wrap {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+      #game {
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 10px 10px 0;
+        background:
+          radial-gradient(circle at 50% 24%, #2c3558 0%, #161b2e 55%, #0e111d 100%);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      /* HTML overlay matching index.html */
+      #ui {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      #ui > * {
+        pointer-events: auto;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .bar button {
+        flex: 1 1 calc(50% - 6px);
+        min-height: 34px;
+        padding: 4px 8px;
+        border: 1px solid #7d8ec4;
+        border-radius: 4px;
+        background: #1f2744;
+        color: #f4f6ff;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .bar button:hover {
+        background: #2c375e;
+      }
+      .opts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 11px;
+        color: #c2cceb;
+        align-items: center;
+      }
+      .opts label {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .mock-stage {
+        border: 1px dashed rgba(180, 198, 255, 0.28);
+        border-radius: 4px;
+        padding: 8px;
+        font-size: 11px;
+        color: #9fb0de;
+        background: rgba(10, 14, 24, 0.45);
+      }
+      #log {
+        margin: 0;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 11px;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #bfe6ff;
+        max-height: 76px;
+        overflow-y: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="wrap">
+      <div id="game">
+        <div class="bar">
+          <button type="button" id="btn-single">1. 単一選択</button>
+          <button type="button" id="btn-multi">2. 複数選択(強敵)</button>
+          <button type="button" id="btn-long">3. 長文(120字/60字×4)</button>
+          <button type="button" id="btn-volatile">4. volatile+詳細</button>
+        </div>
+        <div class="opts">
+          <label><input type="checkbox" id="opt-seed" checked /> seed固定(42)</label>
+          <label><input type="checkbox" id="opt-elim" /> 1択消去(orig:1)</label>
+          <label><input type="checkbox" id="opt-detail" checked /> 詳しい解説</label>
+        </div>
+        <div class="mock-stage">
+          <pre id="log">ボタンを押して問題を表示してください。</pre>
+        </div>
+      </div>
+      <div id="ui"></div>
+    </div>
+
+    <script type="module">
+      import { showQuestion, showExplanation } from "/src/ui/quizPanel.js";
+
+      /** @type {Record<string, { q: import('/src/contracts.js').Question, strong?: boolean, forceDetail?: boolean }>} */
+      const SAMPLES = {
+        single: {
+          q: {
+            id: "sample-single-1",
+            pool: "genai",
+            group: "c1",
+            kind: "single",
+            question: "大規模言語モデル（LLM）が、事実に基づかないもっともらしい誤情報を生成してしまう現象を何と呼ぶか？",
+            choices: [
+              "ハルシネーション（幻覚）",
+              "オーバーフィッティング（過学習）",
+              "トークナイゼーション",
+              "グラウンディング",
+            ],
+            answers: [0],
+            explanation: "ハルシネーションは、モデルが学習データや文脈に根拠のない内容を事実のように出力する現象です。RAG や出典確認で軽減します。",
+            source: "https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+            volatile: false,
+          },
+          strong: false,
+        },
+        multi: {
+          q: {
+            id: "sample-multi-1",
+            pool: "ccao-f",
+            group: "d1",
+            kind: "multi",
+            question: "Claude に複雑な業務タスクを安定して実行させるためのプロンプト設計として、適切なものをすべて選べ。",
+            choices: [
+              "出力形式を XML タグや JSON スキーマで明示する",
+              "プロンプトは常に1行に収め、具体例を含めない",
+              "代表的な入力と期待出力のペア（few-shot 例）を添える",
+              "すべての制約を省略し、モデルに毎回推測させる",
+            ],
+            answers: [0, 2],
+            explanation: "明確な出力構造（XML タグなど）と few-shot 例の提示は、複雑な業務での再現性と精度を大きく高めます。",
+            source: "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview",
+            volatile: false,
+          },
+          strong: true,
+        },
+        long: {
+          q: {
+            id: "sample-long-1",
+            pool: "ccao-f",
+            group: "d3",
+            kind: "single",
+            // 124 characters
+            question:
+              "社内規程や最新の製品マニュアルを参照して回答する検索拡張生成（RAG）システムを本番環境で運用する際、検索結果に古い文書が混在して誤答が発生していることが判明した。回答の正確性と最新性を継続的に担保するために最も効果的な改善策として適切なものはどれか？",
+            choices: [
+              // ~62 characters each
+              "文書の更新日時と有効フラグをメタデータに付与し、検索時に現行版のみを優先フィルタリングしつつ再インデックスを自動化する",
+              "すべての社内文書をシステムプロンプトへ毎回丸ごと貼り付け、検索機構を使わずにモデルの記憶だけに依存して回答を生成する",
+              "回答の多様性を高めるために生成時の温度パラメータを最大値へ引き上げ、複数回生成した出力の中から最も長い文章を採用する",
+              "利用者に対して過去の規程と現行の規程の違いを毎回手入力で説明させ、システム側のインデックス更新や権限管理は一切行わない",
+            ],
+            answers: [0],
+            explanation:
+              "RAG で古い文書が混入する問題には、メタデータ（更新日時・有効フラグ）によるフィルタリングと、文書更新に連動したインデックス再構築の仕組みが最も確実です。",
+            source: null,
+            volatile: false,
+          },
+          strong: false,
+        },
+        volatile: {
+          q: {
+            id: "sample-volatile-1",
+            pool: "ccao-f",
+            group: "d2",
+            kind: "single",
+            question: "Claude API のモデル選定やコンテキストウィンドウの上限・料金体系を実務で設計する際、最も信頼すべき確認手順はどれか？",
+            choices: [
+              "公式ドキュメントの最新モデル一覧と料金ページを確認し、モデル ID の更新予定も把握する",
+              "1年前に書かれた個人ブログの比較表だけを根拠に本番構成を固定する",
+              "モデル自身の回答に最新の料金表を出力させ、検証せず見積書へ転記する",
+              "すべての環境で旧世代モデルのエイリアスを無期限に使い続ける前提で組む",
+            ],
+            answers: [0],
+            explanation:
+              "モデルの提供状況・コンテキスト長・料金は頻繁に改定されるため、実装前と運用中に公式ドキュメントの最新仕様を確認することが必須です。",
+            source: "https://docs.anthropic.com/en/docs/about-claude/models/overview",
+            volatile: true,
+          },
+          strong: false,
+          forceDetail: true,
+        },
+      };
+
+      const logEl = document.getElementById("log");
+      const optSeed = document.getElementById("opt-seed");
+      const optElim = document.getElementById("opt-elim");
+      const optDetail = document.getElementById("opt-detail");
+
+      function writeLog(msg) {
+        console.log("[quiz-test]", msg);
+        logEl.textContent = msg;
+      }
+
+      function isExactMatch(answers, selected) {
+        if (answers.length !== selected.length) return false;
+        const set = new Set(answers);
+        return selected.every((i) => set.has(i));
+      }
+
+      async function runSample(key) {
+        const { q, strong, forceDetail } = SAMPLES[key];
+        const opts = {
+          shuffleSeed: optSeed.checked ? 42 : undefined,
+          eliminated: optElim.checked ? [1] : [],
+          strong: Boolean(strong),
+        };
+        writeLog(`表示中: ${q.id} (kind=${q.kind}, seed=${opts.shuffleSeed ?? "random"}, elim=${JSON.stringify(opts.eliminated)})`);
+        try {
+          const res = await showQuestion(q, opts);
+          const correct = isExactMatch(q.answers, res.selected);
+          const wrongSelected = correct ? [] : res.selected;
+          const summary = {
+            id: q.id,
+            selectedOriginalIndices: res.selected,
+            selectedTexts: res.selected.map((i) => q.choices[i]),
+            expectedAnswers: q.answers,
+            correct,
+          };
+          console.log("[quiz-test] answer result:", summary);
+          writeLog(
+            `回答: selected=${JSON.stringify(res.selected)} / answers=${JSON.stringify(q.answers)} => ${correct ? "正解" : "不正解"}`
+          );
+          await showExplanation(q, {
+            correct,
+            wrongSelected,
+            detail: Boolean(forceDetail || optDetail.checked),
+          });
+          writeLog(`解説を閉じました (${q.id} / selected=${JSON.stringify(res.selected)})`);
+        } catch (err) {
+          console.error("[quiz-test] error:", err);
+          writeLog(`ERROR: ${err?.message ?? err}`);
+        }
+      }
+
+      document.getElementById("btn-single").addEventListener("click", () => runSample("single"));
+      document.getElementById("btn-multi").addEventListener("click", () => runSample("multi"));
+      document.getElementById("btn-long").addEventListener("click", () => runSample("long"));
+      document.getElementById("btn-volatile").addEventListener("click", () => runSample("volatile"));
+    </script>
+  </body>
+</html>
