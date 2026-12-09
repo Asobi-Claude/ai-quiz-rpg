@@ -98,3 +98,22 @@ iOS Safari を含む全ブラウザで再生できるよう、元データ(`.ogg
 | キー | ファイル | 元ファイル・形式 | 作者 | ライセンス | URL |
 | --- | --- | --- | --- | --- | --- |
 | `font` (`DotGothic16`) | `assets/fonts/DotGothic16-Regular.woff2` | `DotGothic16-Regular.ttf` を WOFF2 圧縮 (ライセンス原文 `public/assets/fonts/OFL.txt` 同梱) | Fontworks Inc. / The DotGothic16 Project Authors | SIL Open Font License 1.1 (OFL-1.1) | https://github.com/fontworks-fonts/DotGothic16 |
+
+### 仲間のドット絵 (`public/assets/companions/`)
+
+CCAO-F の6分野に対応する仲間キャラクターは AI 生成画像をもとに 64×64 / 32×32 ドット絵へ整形したオリジナル素材です。使用ツール・プロンプト・整形手順・利用規約の確認結果は `public/assets/companions/NOTES.md` にまとめています。
+
+| キー | ファイル | 内容 | 作成方法 | 権利・参照 |
+| --- | --- | --- | --- | --- |
+| `mate-d1` | `assets/companions/mate-d1.png` | 分野1「タスク定義とプロンプト」全身 (64x64) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
+| `mate-d1-face` | `assets/companions/mate-d1-face.png` | 分野1「タスク定義とプロンプト」顔アイコン (32x32) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
+| `mate-d2` | `assets/companions/mate-d2.png` | 分野2「出力の評価と品質管理」全身 (64x64) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
+| `mate-d2-face` | `assets/companions/mate-d2-face.png` | 分野2「出力の評価と品質管理」顔アイコン (32x32) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
+| `mate-d3` | `assets/companions/mate-d3.png` | 分野3「機能・モデル・コンテキストの選択」全身 (64x64) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
+| `mate-d3-face` | `assets/companions/mate-d3-face.png` | 分野3「機能・モデル・コンテキストの選択」顔アイコン (32x32) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
+| `mate-d4` | `assets/companions/mate-d4.png` | 分野4「ワークフロー設計と統合」全身 (64x64) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
+| `mate-d4-face` | `assets/companions/mate-d4-face.png` | 分野4「ワークフロー設計と統合」顔アイコン (32x32) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
+| `mate-d5` | `assets/companions/mate-d5.png` | 分野5「設定と知識管理」全身 (64x64) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
+| `mate-d5-face` | `assets/companions/mate-d5-face.png` | 分野5「設定と知識管理」顔アイコン (32x32) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
+| `mate-d6` | `assets/companions/mate-d6.png` | 分野6「責任ある利用・データ保護・ガバナンス」全身 (64x64) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
+| `mate-d6-face` | `assets/companions/mate-d6-face.png` | 分野6「責任ある利用・データ保護・ガバナンス」顔アイコン (32x32) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |

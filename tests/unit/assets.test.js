@@ -110,10 +110,6 @@ describe("assets manifest and CREDITS", () => {
         entry.assetPath.startsWith("./assets/"),
         `path for ${entry.key} should start with "./assets/" for GitHub Pages base "./"`,
       ).toBe(true);
-      expect(
-        entry.assetPath.includes("companions/"),
-        `T5 must not add companion paths (${entry.key})`,
-      ).toBe(false);
 
       const fullPath = resolvePublicPath(entry.assetPath);
       expect(fs.existsSync(fullPath), `missing file: ${fullPath}`).toBe(true);
@@ -136,6 +132,7 @@ describe("assets manifest and CREDITS", () => {
     const entries = collectEntries(m);
     const licensePattern = /(CC0\s*1\.0|SIL Open Font License 1\.1|OFL-1\.1)/i;
     const urlPattern = /https:\/\/[^\s|)]+/;
+    const companionCreditPattern = /AI生成・NOTES\.md 参照/;
 
     for (const entry of entries) {
       const cleanPath = entry.assetPath.replace(/^\.\//, "");
@@ -147,13 +144,23 @@ describe("assets manifest and CREDITS", () => {
         `CREDITS.md missing entry for ${entry.key} (${cleanPath})`,
       ).toBeGreaterThan(0);
 
-      const hasLicenseAndUrl = matchingLines.some(
-        (line) => licensePattern.test(line) && urlPattern.test(line),
-      );
-      expect(
-        hasLicenseAndUrl,
-        `CREDITS.md entry for ${entry.key} must include a redistributable license name and https URL on its row`,
-      ).toBe(true);
+      if (entry.assetPath.includes("companions/")) {
+        const hasCompanionNote = matchingLines.some((line) =>
+          companionCreditPattern.test(line),
+        );
+        expect(
+          hasCompanionNote,
+          `CREDITS.md entry for companion ${entry.key} must include "AI生成・NOTES.md 参照"`,
+        ).toBe(true);
+      } else {
+        const hasLicenseAndUrl = matchingLines.some(
+          (line) => licensePattern.test(line) && urlPattern.test(line),
+        );
+        expect(
+          hasLicenseAndUrl,
+          `CREDITS.md entry for ${entry.key} must include a redistributable license name and https URL on its row`,
+        ).toBe(true);
+      }
     }
   });
 });
