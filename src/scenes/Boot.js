@@ -3,6 +3,7 @@ import Phaser from "phaser";
 import manifest from "../../assets/manifest.json";
 import { openStore } from "../store/store.js";
 import { createSave } from "../contracts.js";
+import { fitHero } from "../core/progress.js";
 
 // same as main.js (importing main.js here would be circular)
 export const GAME_WIDTH = 390;
@@ -17,8 +18,9 @@ export const txt = (scene, x, y, s, size = 16, color = "#ffffff") =>
   }).setOrigin(0.5);
 
 /** Button from the manifest image + label. */
-export function button(scene, x, y, label, onClick, { w = 280, h = 56, key = "ui-button", size = 18 } = {}) {
+export function button(scene, x, y, label, onClick, { w = 280, h = 56, key = "ui-button", size = 18, tint } = {}) {
   const img = scene.add.image(x, y, key).setDisplaySize(w, h).setInteractive({ useHandCursor: true });
+  if (tint) img.setTint(tint); // recolor the existing parchment art (no new images)
   const t = txt(scene, x, y, label, size, "#222222");
   img.on("pointerdown", () => { img.setTexture(`${key}-pressed`); });
   img.on("pointerout", () => { img.setTexture(key); });
@@ -52,7 +54,7 @@ export default class Boot extends Phaser.Scene {
     } catch { /* fall back to system font; not fatal */ }
     try {
       const store = await openStore();
-      const save = (await store.load()) ?? createSave(Date.now());
+      const save = fitHero((await store.load()) ?? createSave(Date.now())); // raises max HP/MP of old saves to the level formula
       this.registry.set("store", store);
       this.registry.set("save", save);
       this.scene.start("Title");
