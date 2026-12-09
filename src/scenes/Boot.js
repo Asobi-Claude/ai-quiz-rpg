@@ -8,7 +8,7 @@ import { createSave } from "../contracts.js";
 export const GAME_WIDTH = 390;
 export const FONT = `"${manifest.font.family}", sans-serif`;
 export const txt = (scene, x, y, s, size = 16, color = "#ffffff") =>
-  scene.add.text(x, y, s, { fontFamily: FONT, fontSize: `${size}px`, color, align: "center", wordWrap: { width: GAME_WIDTH - 40 } }).setOrigin(0.5);
+  scene.add.text(x, y, s, { fontFamily: FONT, fontSize: `${size}px`, color, align: "center", stroke: "#000000", strokeThickness: color === "#ffffff" ? 4 : 0, wordWrap: { width: GAME_WIDTH - 40 } }).setOrigin(0.5);
 
 /** Button from the manifest image + label. */
 export function button(scene, x, y, label, onClick, { w = 280, h = 56, key = "ui-button", size = 18 } = {}) {

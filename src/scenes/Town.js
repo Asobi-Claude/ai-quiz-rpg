@@ -11,7 +11,13 @@ export default class Town extends Phaser.Scene {
     const cx = GAME_WIDTH / 2;
     this.add.image(cx, 422, "bg-town").setDisplaySize(GAME_WIDTH, 844);
     txt(this, cx, 60, "町", 28);
-    const { hero } = this.registry.get("save");
+    let save = this.registry.get("save");
+    if (save.hero.hp < save.hero.maxHp || save.hero.mp < save.hero.maxMp) { // resting in town restores HP/MP
+      save = { ...save, hero: { ...save.hero, hp: save.hero.maxHp, mp: save.hero.maxMp } };
+      this.registry.set("save", save);
+      this.registry.get("store").save(save).catch(() => {}); // not critical: the next answer saves vitals again
+    }
+    const { hero } = save;
     txt(this, cx, 105, `Lv${hero.level}  HP ${hero.hp}/${hero.maxHp}  ${hero.gold}G`, 16);
     this.add.image(100, 230, "building-shop").setScale(1.5);
     this.add.image(290, 230, "building-tavern").setScale(1.5);

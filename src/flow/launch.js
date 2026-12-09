@@ -9,7 +9,7 @@ const getJson = async (f) => {
   if (!r.ok) throw new Error(`${f} を読めませんでした (${r.status})`);
   return r.json();
 };
-const loadData = () => (dataP ??= Promise.all([getJson("genai-lv1.json"), getJson("ccao-f.json"), getJson("meta.json")])
+export const loadData = () => (dataP ??= Promise.all([getJson("genai-lv1.json"), getJson("ccao-f.json"), getJson("meta.json")])
   .then(([genai, ccaoF, meta]) => ({ genai, ccaoF, weights: weightsFromMeta(meta) }))
   .catch((e) => { dataP = null; throw e; }));
 

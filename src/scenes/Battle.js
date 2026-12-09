@@ -73,7 +73,7 @@ export default class Battle extends Phaser.Scene {
   async play() {
     ({ store: this.store, save: this.save } = await this.loadSave());
     const next = this.params.nextBattle
-      ?? (new URLSearchParams(location.search).get("debug") === "1" ? () => this.debugNext() : () => null);
+      ?? (import.meta.env.DEV && new URLSearchParams(location.search).get("debug") === "1" ? () => this.debugNext() : () => null);
     let defeated = false;
     for (let b; !defeated && (b = await next(this.save)); ) defeated = await this.fight(b);
     if (this.dead) return;

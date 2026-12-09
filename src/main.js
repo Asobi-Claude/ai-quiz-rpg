@@ -4,7 +4,7 @@ import { scenes } from "./scenes/index.js";
 export const GAME_WIDTH = 390;
 export const GAME_HEIGHT = 844;
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",
   width: GAME_WIDTH,
@@ -13,3 +13,5 @@ new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: scenes,
 });
+
+if (import.meta.env.DEV) import("./debug.js").then((m) => m.installDebug(game));
