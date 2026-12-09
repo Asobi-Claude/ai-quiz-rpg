@@ -1,1 +1,72 @@
-{ "images": {}, "sprites": {}, "sfx": {}, "font": { "family": "", "path": "" } }
+{
+  "images": {
+    "bg-kingdom": "./assets/tiles/bg-kingdom.png",
+    "bg-field": "./assets/tiles/bg-field.png",
+    "bg-town": "./assets/tiles/bg-town.png",
+    "bg-ccao-f-d1": "./assets/tiles/bg-ccao-f-d1.png",
+    "bg-ccao-f-d2": "./assets/tiles/bg-ccao-f-d2.png",
+    "bg-ccao-f-d3": "./assets/tiles/bg-ccao-f-d3.png",
+    "bg-ccao-f-d4": "./assets/tiles/bg-ccao-f-d4.png",
+    "bg-ccao-f-d5": "./assets/tiles/bg-ccao-f-d5.png",
+    "bg-ccao-f-d6": "./assets/tiles/bg-ccao-f-d6.png",
+    "bg-ccao-f-final": "./assets/tiles/bg-ccao-f-final.png",
+    "building-shop": "./assets/tiles/building-shop.png",
+    "building-tavern": "./assets/tiles/building-tavern.png",
+    "building-dungeon": "./assets/tiles/building-dungeon.png",
+    "building-castle": "./assets/tiles/building-castle.png",
+    "hero": "./assets/monsters/hero.png",
+    "monster-slime": "./assets/monsters/monster-slime.png",
+    "monster-cyclops": "./assets/monsters/monster-cyclops.png",
+    "monster-crab": "./assets/monsters/monster-crab.png",
+    "monster-bat": "./assets/monsters/monster-bat.png",
+    "monster-ghost": "./assets/monsters/monster-ghost.png",
+    "monster-spider": "./assets/monsters/monster-spider.png",
+    "monster-rat": "./assets/monsters/monster-rat.png",
+    "monster-mimic": "./assets/monsters/monster-mimic.png",
+    "boss-kingdom": "./assets/monsters/boss-kingdom.png",
+    "boss-dungeon": "./assets/monsters/boss-dungeon.png",
+    "boss-final": "./assets/monsters/boss-final.png",
+    "ui-bar-bg": "./assets/ui/ui-bar-bg.png",
+    "ui-hp-fill": "./assets/ui/ui-hp-fill.png",
+    "ui-enemy-hp-fill": "./assets/ui/ui-enemy-hp-fill.png",
+    "ui-mp-fill": "./assets/ui/ui-mp-fill.png",
+    "ui-button": "./assets/ui/ui-button.png",
+    "ui-button-pressed": "./assets/ui/ui-button-pressed.png",
+    "ui-button-blue": "./assets/ui/ui-button-blue.png",
+    "ui-button-blue-pressed": "./assets/ui/ui-button-blue-pressed.png",
+    "ui-panel": "./assets/ui/ui-panel.png",
+    "ui-panel-blue": "./assets/ui/ui-panel-blue.png",
+    "ui-panel-brown": "./assets/ui/ui-panel-brown.png",
+    "ui-icon-check": "./assets/ui/ui-icon-check.png",
+    "ui-icon-cross": "./assets/ui/ui-icon-cross.png",
+    "ui-icon-lock": "./assets/ui/ui-icon-lock.png",
+    "ui-icon-potion": "./assets/ui/ui-icon-potion.png",
+    "ui-icon-water": "./assets/ui/ui-icon-water.png",
+    "ui-icon-sword": "./assets/ui/ui-icon-sword.png",
+    "ui-icon-coin": "./assets/ui/ui-icon-coin.png"
+  },
+  "sprites": {
+    "hero-idle": {
+      "path": "./assets/monsters/hero-idle.png",
+      "frameWidth": 64,
+      "frameHeight": 64
+    },
+    "fx-hit": {
+      "path": "./assets/ui/fx-hit.png",
+      "frameWidth": 64,
+      "frameHeight": 64
+    }
+  },
+  "sfx": {
+    "correct": "./assets/sfx/correct.wav",
+    "wrong": "./assets/sfx/wrong.wav",
+    "hit": "./assets/sfx/hit.wav",
+    "levelup": "./assets/sfx/levelup.wav",
+    "buy": "./assets/sfx/buy.wav",
+    "click": "./assets/sfx/click.wav"
+  },
+  "font": {
+    "family": "DotGothic16",
+    "path": "./assets/fonts/DotGothic16-Regular.woff2"
+  }
+}
