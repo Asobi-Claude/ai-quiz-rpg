@@ -1,45 +1,45 @@
 # 町背景・モンスター描き直し 制作メモ (AI生成ドット絵)
 
-仲間6人（`public/assets/companions/mate-d1`〜`mate-d6`）と同じ16-bit/32-bit レトロ RPG ドット絵テイストに揃えた、町の背景とモンスターの描き直し記録です。
+仲間6人（`public/assets/companions/mate-d1`〜`mate-d6`）と同じ16-bit/32-bit レトロ RPG ドット絵テイストに揃えた、背景・モンスター・ボスの描き直し記録です。
 
-## 1. 第1弾 差し替え済み一覧（5点）
+## 1. 差し替え済み一覧（計13点：通常モンスター8/8・ボス3/3・背景2点）
 
-| `manifest.json` キー | ファイルパス | サイズ・形式 | 色数 / 容量 | 内容・構図の狙い |
+### 背景（390×844 PNG、`P` / 64色パレット）
+| `manifest.json` キー | ファイルパス | 容量 | 弾 | 内容・構図の狙い |
 | --- | --- | --- | --- | --- |
-| `bg-town` | `public/assets/tiles/bg-town-v2.png` | 390×844 PNG (`P` / 64色パレット) | 64色 / 108,820 bytes | 上部20%は落ち着いた青空（`町`・`Lv/HP/G` 帯の可読性確保）、中上部に道具屋（左・薬瓶看板）・噴水＆城門＆王国の城（中央）・酒場（右・ジョッキ看板）を配置、下半分はボタン4個の邪魔にならない明るい石畳広場。建物が背景に統合済みのため `src/scenes/Town.js` の建物画像重ね置きを撤去。 |
-| `monster-slime` | `public/assets/monsters/monster-slime-v2.png` | 64×64 RGBA PNG（二値透過） | 23色 / 5,378 bytes | オーナー指摘を受け、しずく形＋笑顔を廃止した独自造形「結晶背負い不定形ゼリー」（背中に金・ティール結晶群、うねる不定形ゼリー体と左右の触手、体内の気泡と琥珀目）。 |
-| `monster-bat` | `public/assets/monsters/monster-bat-v2.png` | 64×64 RGBA PNG（二値透過） | 22色 / 3,423 bytes | 洞窟コウモリ（濃紺・スレート毛並み、琥珀の内耳・目、小さな牙、大きく広げた皮膜翼）。 |
-| `monster-ghost` | `public/assets/monsters/monster-ghost-v2.png` | 64×64 RGBA PNG（二値透過） | 24色 / 4,987 bytes | ランタン亡霊（フードの影から光る琥珀目、氷青のボロ外套と渦巻く霊尾、真鍮ランタン）。 |
-| `boss-kingdom` | `public/assets/monsters/boss-kingdom-v2.png` | 96×96 RGBA PNG（二値透過） | 26色 / 12,462 bytes | 王国の試練を守る重装ルーン騎士（鋼青×金鎧・真紅マント・光る琥珀目・ルーン大剣・王冠紋章の盾）。通常敵の1.5倍解像度（96×96）。 |
+| `bg-town` | `public/assets/tiles/bg-town-v2.png` | 108,820 bytes | 第1弾 | 上部20%は落ち着いた青空（`町`・`Lv/HP/G` 帯用）、中上部に道具屋・噴水＆城門＆城・酒場、下半分はボタン4個を邪魔しない明るい石畳広場。`Town.js` の建物二重表示を撤去済み。 |
+| `bg-kingdom` | `public/assets/tiles/bg-kingdom-v2.png` | 102,240 bytes | 第2弾 | タイトル・ステータス・王国戦闘用。上部20%の青空、中上部の白石と青尖塔の王国城＆石橋＆川＆木立（モンスター配置の抜け空間を確保）、下半分の落ち着いた石畳と草原の街道。 |
 
-※差し替えた旧 Kenney 素材5点（`bg-town.png`, `monster-slime.png`, `monster-bat.png`, `monster-ghost.png`, `boss-kingdom.png`）は削除済み。`Shop.js` / `Tavern.js` でヘッダアイコンとして使用中の `building-shop.png` / `building-tavern.png` や、第2弾対象の残りモンスター・ボス・背景、UI・効果音・フォントは残置。
+### 通常モンスター8種（全8種完了・64×64 RGBA PNG、二値透過）
+| `manifest.json` キー | ファイルパス | 色数 / 容量 | 弾 | 造形 |
+| --- | --- | --- | --- | --- |
+| `monster-slime` | `public/assets/monsters/monster-slime-v2.png` | 23色 / 5,378 bytes | 第1弾 | 結晶背負い不定形ゼリー（しずく形を廃止した独自造形） |
+| `monster-bat` | `public/assets/monsters/monster-bat-v2.png` | 22色 / 3,423 bytes | 第1弾 | 洞窟コウモリ（濃紺皮膜翼・琥珀目・小牙） |
+| `monster-ghost` | `public/assets/monsters/monster-ghost-v2.png` | 24色 / 4,987 bytes | 第1弾 | ランタン亡霊（フード影の琥珀目・氷青外套・真鍮ランタン） |
+| `monster-cyclops` | `public/assets/monsters/monster-cyclops-v2.png` | 24色 / 7,036 bytes | 第2弾 | 一つ目サイクロプス（金の一つ目・角・棘つき木棍棒） |
+| `monster-crab` | `public/assets/monsters/monster-crab-v2.png` | 24色 / 6,217 bytes | 第2弾 | 鎧大ガニ（朱〜煉瓦色の甲羅・フジツボ・大ハサミ） |
+| `monster-spider` | `public/assets/monsters/monster-spider-v2.png` | 22色 / 5,574 bytes | 第2弾 | 洞窟大グモ（深緑×金紋様の腹部・琥珀の4つ目・節脚） |
+| `monster-rat` | `public/assets/monsters/monster-rat-v2.png` | 24色 / 5,861 bytes | 第2弾 | 盗賊ダンジョンネズミ（深紅バンダナ・鉄の短剣） |
+| `monster-mimic` | `public/assets/monsters/monster-mimic-v2.png` | 24色 / 5,946 bytes | 第2弾 | 宝箱ミミック（金帯オーク宝箱・牙・光る琥珀目・金貨と宝石） |
 
-## 2. 第2弾 予定（画像生成クォータ回復後）
+### ボス3種（全3種完了・RGBA PNG、二値透過）
+| `manifest.json` キー | ファイルパス | サイズ / 色数 / 容量 | 弾 | 造形 |
+| --- | --- | --- | --- | --- |
+| `boss-kingdom` | `public/assets/monsters/boss-kingdom-v2.png` | 96×96 / 26色 / 12,462 bytes | 第1弾 | 王国の試練のルーン騎士（鋼青×金鎧・真紅マント・ルーン大剣・王冠盾） |
+| `boss-dungeon` | `public/assets/monsters/boss-dungeon-v2.png` | 96×96 / 26色 / 14,267 bytes | 第2弾 | 古代ルーン石ゴーレム（黒曜石体・青銅角・発光シアンルーン・石の大槌） |
+| `boss-final` | `public/assets/monsters/boss-final-v2.png` | 112×112 / 28色 / 17,918 bytes | 第2弾 | 星天黒曜古竜（濃紺黒曜鱗・金胸鎧＆王冠角・深紅翼膜・胸部シアン結晶） |
 
-- 通常モンスター残り5体: `monster-cyclops`, `monster-crab`, `monster-spider`, `monster-rat`, `monster-mimic`
-- ボス残り2体: `boss-dungeon`, `boss-final`
-- 背景残り9枚: `bg-kingdom`, `bg-field`, `bg-ccao-f-d1`〜`d6`, `bg-ccao-f-final`
-- 建物アイコン4種: `building-shop`, `building-tavern`, `building-dungeon`, `building-castle`
+※差し替えた旧 Kenney 素材13点（`bg-town.png`, `bg-kingdom.png`, 通常モンスター8点, ボス3点）はすべて削除済み。
 
-## 3. 使用ツール・プロンプト・整形手順
+## 2. 残り（第3弾・画像生成クォータ回復後: 2026-12-10 06:55 JST 頃）
 
-### 使用ツール
-- **画像生成:** Google Antigravity 内蔵画像生成 (`image-generator` / Google Gemini・Imagen 系モデル、スタイル参照に承認済み `mate-d1` 元絵を使用)
+- 背景残り8枚: `bg-field`（世界地図＆修行の野）、`bg-ccao-f-d1`〜`d6`（ダンジョン6種：2ベースから色調展開可）、`bg-ccao-f-final`（最終ボス聖域）
+- 建物アイコン4種: `building-shop`, `building-tavern`, `building-dungeon`, `building-castle`（1枚の2×2シート生成で完結予定）
+
+## 3. 使用ツール・整形手順・ライセンス
+
+- **画像生成:** Google Antigravity 内蔵画像生成 (`image-generator` / Google Gemini・Imagen 系、スタイル参照に `mate-d1`・`boss-kingdom`・`bg-town` を使用)
 - **ドット絵整形:** Python 3 (`python -X utf8`) + Pillow 13.0.0 + NumPy
-
-### 生成プロンプト概要（第1弾5点）
-- **`bg-town-v2.png`:** 9:16 vertical 16-bit JRPG pixel-art fantasy town square matching `mate-d1` — top ~20% calm blue sky for HUD text, middle-upper band with terracotta-roofed Item Shop (potion signboard), Adventurer's Tavern (mug signboard), stone fountain, arched gate and distant kingdom castle, lower half uncluttered sunlit cobblestone plaza with side lanterns and grass borders; no UI/text/characters.
-- **`monster-slime-v2.png`:** 1:1 original non-teardrop "Crystal-Shell Jelly Ooze" on 128×128 native grid matching `mate-d1` — wide undulating emerald-lime amorphous gelatinous body with side feelers, jagged golden-amber & teal crystal cluster on back, glowing amber eyes inside jelly with suspended bubbles and pebble, no mouth, dark navy outlines, flat `#FF00FF` background.
-- **`monster-bat-v2.png`:** 1:1 hovering Cavern Bat matching `mate-d1` — midnight-blue & slate fuzzy body, wide scalloped dark-indigo wings, amber inner ears, fierce golden-yellow eyes, two tiny white fangs, dark navy outlines, flat `#FF00FF` background.
-- **`monster-ghost-v2.png`:** 1:1 Spectral Lantern Ghost matching `mate-d1` — tilted tattered dark-teal wizard hood with glowing golden-amber eyes, pale-cyan tattered cloak tapering to curled tail, antique brass lantern with amber flame, dark navy outlines, flat `#FF00FF` background.
-- **`boss-kingdom-v2.png`:** 1:1 Kingdom Guardian Rune Knight boss matching `mate-d1` — ornate steel-blue & slate plate armor with royal gold trim, winged crested visor helmet with glowing amber eyes, billowing crimson cape, rune broadsword & crown kite shield, flat `#FF00FF` background.
-
-### 整形手順
-1. **モンスター4体:** 1024×1024 生成画像から 8×8 格子（128×128 ネイティブドット）を中央値抽出し、フラッドフィル＋内側透過＋境界デスピルで `#FF00FF` を完全透過化。メディアンカット減色（ディザなし。ゴーストはランタン・目の暖色8色と外套の寒色16色を分離減色して発色を維持）のうえ `Image.Resampling.NEAREST` で 64×64 / 96×96 へ配置し、二値アルファ（`0`/`255`）・マゼンタ縁残り 0px を自動検証。
-2. **町の背景:** 756×1344 生成画像を幅 390px へ縮小し、上部空帯 16px と下部石畳（目地行基準・シームレス延長）で 390×844 を構成。64色パレット PNG として保存。
-
-## 4. ライセンス・公開可否
-
-- 仲間6人（`public/assets/companions/NOTES.md`）と同じく Google Antigravity 内蔵画像生成（Google Gemini / Imagen 系）によるオリジナル生成物＋ドット絵整形。
-- Google Generative AI 利用規約上、Google は出力画像の所有権を主張せず、禁止用途ポリシーに反しない限り GitHub Pages 等の公開 Web サイトや商用利用を含む配布が可能。
-- `CREDITS.md` には `AI生成・ART_REDRAW_NOTES.md 参照` として記載済み。
+  - **モンスター・ボス11体:** 1024×1024 元画像から 8×8 格子（128×128 ネイティブドット）を中央値抽出し、`#FF00FF` を完全透過化・境界デスピル。ディザなしメディアンカット減色（ゴーストの暖色ランタン・ミミックの宝石・ダンジョンボス＆最終ボスのシアンルーン/結晶は差し色を分離減色して発色を保持）のうえ `Image.Resampling.NEAREST` で 64×64 / 96×96 / 112×112 へ配置。全11体とも二値アルファ（`0`/`255`）・四隅透過・マゼンタ縁残り 0px を検証済み。
+  - **背景2枚 (`bg-town-v2`, `bg-kingdom-v2`):** 756×1344 元画像を幅 390px へ縮小し、上部空帯 16px＋下部石畳の目地基準シームレス延長で 390×844 を構成、64色パレット PNG として保存。
+- **ライセンス・公開可否:** Google Generative AI 利用規約上、Google は出力画像の所有権を主張せず、禁止用途ポリシーに反しない限り GitHub Pages 等の公開 Web サイトや商用利用を含む配布が可能。`CREDITS.md` には `AI生成・ART_REDRAW_NOTES.md 参照` として記載済み。
