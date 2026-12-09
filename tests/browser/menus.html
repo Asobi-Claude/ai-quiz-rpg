@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Menus Test (390px)</title>
+    <style>
+      @font-face {
+        font-family: "DotGothic16";
+        src: url("/assets/fonts/DotGothic16-Regular.woff2") format("woff2");
+        font-display: swap;
+      }
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #0d1220;
+        overflow: hidden;
+        color: #eef2ff;
+        font-family: "DotGothic16", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+      }
+      #wrap {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+      #game {
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 6px 8px 0;
+        background: radial-gradient(circle at 50% 18%, #28345c 0%, #141a2e 55%, #0c101c 100%);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      #ui {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      #ui > * {
+        pointer-events: auto;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .bar button {
+        flex: 1 1 0;
+        min-height: 28px;
+        padding: 3px 4px;
+        border: 1px solid #6f82bd;
+        border-radius: 4px;
+        background: #1b2442;
+        color: #f4f6ff;
+        font: inherit;
+        font-size: 11px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .bar button.is-active {
+        border-color: #ffd166;
+        background: #2b3f73;
+        color: #fff6d6;
+      }
+      .opts {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 10px;
+        color: #b7c5eb;
+      }
+      .opts label {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+      }
+      #status-log {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: #9fd0ff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="wrap">
+      <div id="game">
+        <div class="bar" id="preset-bar">
+          <button type="button" data-preset="zero">仲間0/10G</button>
+          <button type="button" data-preset="one">仲間1/50G</button>
+          <button type="button" data-preset="three">仲間3/120G</button>
+          <button type="button" data-preset="six">仲間6/500G</button>
+        </div>
+        <div class="bar" id="screen-bar">
+          <button type="button" data-screen="shop">店</button>
+          <button type="button" data-screen="tavern">酒場</button>
+          <button type="button" data-screen="status">ステータス</button>
+          <button type="button" data-screen="settings">設定</button>
+        </div>
+        <div class="opts">
+          <label><input type="checkbox" id="opt-fail-save" /> 保存エラー模擬</label>
+          <span id="status-log">ready</span>
+        </div>
+      </div>
+      <div id="ui"></div>
+    </div>
+
+    <script type="module">
+      import { createSave } from "/src/contracts.js";
+      import { validateSave } from "/src/store/validate.js";
+      import { mountShopMenu, mountTavernMenu, mountStatusMenu } from "/src/ui/menus.js";
+
+      const DAY = 86400000;
+      const BASE_NOW = Date.now();
+
+      function makeBoolList(total, correctCount) {
+        return Array.from({ length: total }, (_, i) => i < correctCount);
+      }
+
+      function buildPreset(name) {
+        const s = createSave(BASE_NOW);
+        if (name === "zero") {
+          s.hero = { level: 1, exp: 5, hp: 18, maxHp: 30, mp: 2, maxMp: 5, gold: 10 };
+          s.items = { potion: 1, water: 0 };
+          s.party = [];
+          s.tavern = [];
+          s.recent = {
+            "genai:c1": makeBoolList(8, 6),
+            "genai:c2": makeBoolList(5, 3),
+          };
+          s.genki = {
+            "genai:c1": { since: BASE_NOW - 1 * DAY, n: 0 },
+            "genai:c2": { since: BASE_NOW - 4 * DAY, n: 2 },
+          };
+          return s;
+        }
+        if (name === "one") {
+          s.hero = { level: 3, exp: 25, hp: 26, maxHp: 38, mp: 5, maxMp: 7, gold: 50 };
+          s.items = { potion: 2, water: 1 };
+          s.party = ["mate-d1"];
+          s.tavern = [];
+          s.clears = {
+            kingdom: { floors: 3, boss: true, bestRate: [0.8, 0.9, 0.8] },
+            "ccao-f-d1": { floors: 3, boss: true, bestRate: [0.8, 0.7, 0.9] },
+          };
+          s.recent = {
+            "genai:c1": makeBoolList(12, 10),
+            "genai:c3": makeBoolList(10, 7),
+            "ccao-f:d1": makeBoolList(15, 12),
+          };
+          s.genki = {
+            "ccao-f:d1": { since: BASE_NOW - 3 * DAY, n: 1 },
+          };
+          return s;
+        }
+        if (name === "three") {
+          s.hero = { level: 6, exp: 60, hp: 40, maxHp: 50, mp: 6, maxMp: 10, gold: 120 };
+          s.items = { potion: 3, water: 2 };
+          s.weapon = "ひのきのつえ";
+          s.party = ["mate-d1", "mate-d2", "mate-d3"];
+          s.tavern = ["mate-d1", "mate-d2"];
+          s.recent = {
+            "genai:c1": makeBoolList(20, 18),
+            "genai:c2": makeBoolList(15, 11),
+            "genai:c3": makeBoolList(18, 15),
+            "genai:c4": makeBoolList(10, 6),
+            "ccao-f:d1": makeBoolList(20, 17),
+            "ccao-f:d2": makeBoolList(18, 12),
+            "ccao-f:d3": makeBoolList(10, 5),
+          };
+          s.genki = {
+            "ccao-f:d1": { since: BASE_NOW - 1 * DAY, n: 0 },
+            "ccao-f:d2": { since: BASE_NOW - 4 * DAY, n: 2 },
+            "ccao-f:d3": { since: BASE_NOW - 8 * DAY, n: 0 },
+          };
+          return s;
+        }
+        // six
+        s.hero = { level: 12, exp: 180, hp: 72, maxHp: 80, mp: 14, maxMp: 16, gold: 500 };
+        s.items = { potion: 5, water: 4 };
+        s.weapon = "賢者のロッド";
+        s.party = ["mate-d1", "mate-d2", "mate-d3", "mate-d4", "mate-d5", "mate-d6"];
+        s.tavern = ["mate-d1", "mate-d2", "mate-d3"];
+        s.settings = { sound: true };
+        s.recent = {
+          "genai:c1": makeBoolList(30, 28),
+          "genai:c2": makeBoolList(30, 24),
+          "genai:c3": makeBoolList(25, 22),
+          "genai:c4": makeBoolList(20, 16),
+          "genai:c5": makeBoolList(18, 15),
+          "genai:c6": makeBoolList(15, 11),
+          "ccao-f:d1": makeBoolList(30, 27),
+          "ccao-f:d2": makeBoolList(28, 22),
+          "ccao-f:d3": makeBoolList(24, 18),
+          "ccao-f:d4": makeBoolList(20, 15),
+          "ccao-f:d5": makeBoolList(16, 10),
+          "ccao-f:d6": makeBoolList(12, 8),
+        };
+        s.genki = {
+          "ccao-f:d1": { since: BASE_NOW, n: 0 },
+          "ccao-f:d2": { since: BASE_NOW - 2 * DAY, n: 0 },
+          "ccao-f:d3": { since: BASE_NOW - 3 * DAY, n: 3 },
+          "ccao-f:d4": { since: BASE_NOW - 5 * DAY, n: 1 },
+          "ccao-f:d5": { since: BASE_NOW - 8 * DAY, n: 0 },
+          "ccao-f:d6": { since: BASE_NOW - 10 * DAY, n: 4 },
+        };
+        return s;
+      }
+
+      const logEl = document.getElementById("status-log");
+      const failToggle = document.getElementById("opt-fail-save");
+      let currentPreset = "zero";
+      let currentScreen = "shop";
+      let currentSave = buildPreset(currentPreset);
+      let persistedJson = JSON.stringify(currentSave);
+      let lastError = null;
+      let activeHandle = null;
+
+      function setLog(msg) {
+        logEl.textContent = msg;
+        console.log("[menus-test]", msg);
+      }
+
+      // In-memory mock Store matching src/store/store.js contract (with real validateSave).
+      const mockStore = {
+        async load() {
+          return persistedJson ? validateSave(JSON.parse(persistedJson)) : null;
+        },
+        async save(s) {
+          if (failToggle.checked) {
+            lastError = "QuotaExceededError: storage quota exceeded (simulated)";
+            throw new Error(lastError);
+          }
+          validateSave(s);
+          persistedJson = JSON.stringify(s);
+          lastError = null;
+        },
+        async exportJson() {
+          if (!persistedJson) throw new Error("nothing saved yet");
+          return persistedJson;
+        },
+        async importJson(text) {
+          let obj;
+          try {
+            obj = JSON.parse(text);
+          } catch {
+            throw new Error("invalid save: not valid JSON");
+          }
+          validateSave(obj);
+          await this.save(obj);
+          return obj;
+        },
+        status() {
+          return { backend: "indexeddb", persisted: true, error: lastError };
+        },
+      };
+
+      function updateActiveButtons() {
+        document.querySelectorAll("#preset-bar button").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.preset === currentPreset);
+        });
+        document.querySelectorAll("#screen-bar button").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.screen === currentScreen);
+        });
+      }
+
+      function mountCurrent() {
+        activeHandle?.destroy();
+        updateActiveButtons();
+        const ctx = {
+          getSave: () => currentSave,
+          setSave: (next) => {
+            currentSave = next;
+            setLog(`save updated: Lv${next.hero.level} ${next.hero.gold}G party=${next.party.length} tavern=${next.tavern.length}`);
+          },
+          store: mockStore,
+          assetBase: "",
+          now: () => BASE_NOW,
+          onSfx: (key, save) => {
+            if (save?.settings?.sound) setLog(`sfx: ${key}`);
+          },
+          onBack: () => setLog("町にもどる clicked"),
+        };
+
+        if (currentScreen === "shop") {
+          activeHandle = mountShopMenu(ctx);
+        } else if (currentScreen === "tavern") {
+          activeHandle = mountTavernMenu(ctx);
+        } else if (currentScreen === "status") {
+          activeHandle = mountStatusMenu({ ...ctx, initialTab: "status" });
+        } else {
+          activeHandle = mountStatusMenu({ ...ctx, initialTab: "settings" });
+        }
+      }
+
+      document.querySelectorAll("#preset-bar button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentPreset = btn.dataset.preset;
+          currentSave = buildPreset(currentPreset);
+          persistedJson = JSON.stringify(currentSave);
+          lastError = null;
+          setLog(`preset=${currentPreset}`);
+          mountCurrent();
+        });
+      });
+
+      document.querySelectorAll("#screen-bar button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentScreen = btn.dataset.screen;
+          setLog(`screen=${currentScreen}`);
+          mountCurrent();
+        });
+      });
+
+      const params = new URLSearchParams(location.search);
+      if (params.get("preset") && ["zero", "one", "three", "six"].includes(params.get("preset"))) {
+        currentPreset = params.get("preset");
+        currentSave = buildPreset(currentPreset);
+        persistedJson = JSON.stringify(currentSave);
+      }
+      if (params.get("screen") && ["shop", "tavern", "status", "settings"].includes(params.get("screen"))) {
+        currentScreen = params.get("screen");
+      }
+
+      window.__menuTest = {
+        setPreset(p) {
+          currentPreset = p;
+          currentSave = buildPreset(p);
+          persistedJson = JSON.stringify(currentSave);
+          lastError = null;
+          mountCurrent();
+        },
+        openScreen(s) {
+          currentScreen = s;
+          mountCurrent();
+        },
+        setFailSave(v) {
+          failToggle.checked = Boolean(v);
+        },
+      };
+
+      mountCurrent();
+    </script>
+  </body>
+</html>
