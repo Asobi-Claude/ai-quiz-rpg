@@ -1,0 +1,72 @@
+{
+ "genaiCategories": [
+  {
+   "id": "c1",
+   "name": "AI・機械学習の基礎",
+   "short": "AI・ML基礎"
+  },
+  {
+   "id": "c2",
+   "name": "LLMの仕組みと特性",
+   "short": "LLMの仕組み"
+  },
+  {
+   "id": "c3",
+   "name": "プロンプトとコンテキスト設計",
+   "short": "プロンプト設計"
+  },
+  {
+   "id": "c4",
+   "name": "RAG・エージェント構築",
+   "short": "RAG・エージェント"
+  },
+  {
+   "id": "c5",
+   "name": "評価・運用・改善",
+   "short": "評価・運用"
+  },
+  {
+   "id": "c6",
+   "name": "ガバナンスと組織展開",
+   "short": "ガバナンス・展開"
+  }
+ ],
+ "exams": {
+  "ccao-f": {
+   "code": "CCAO-F",
+   "name": "Claude Certified Associate - Foundations",
+   "domains": [
+    {
+     "domain": 1,
+     "ja": "タスク定義とプロンプト",
+     "weight": 15
+    },
+    {
+     "domain": 2,
+     "ja": "出力の評価と品質管理",
+     "weight": 20
+    },
+    {
+     "domain": 3,
+     "ja": "機能・モデル・コンテキストの選択",
+     "weight": 15
+    },
+    {
+     "domain": 4,
+     "ja": "ワークフロー設計と統合",
+     "weight": 18
+    },
+    {
+     "domain": 5,
+     "ja": "設定と知識管理",
+     "weight": 15
+    },
+    {
+     "domain": 6,
+     "ja": "責任ある利用・データ保護・ガバナンス",
+     "weight": 17
+    }
+   ]
+  }
+ }
+}
