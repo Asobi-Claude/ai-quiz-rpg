@@ -1,8 +1,59 @@
-// Stub (T0). Implemented in T8.
+// T8: location list (locked / cleared) and floor picker. Starts Battle {locationId, kind, floor}.
 import Phaser from "phaser";
+import { LOCATIONS, isUnlocked, BOSS_FLOOR } from "../core/world.js";
+import { txt, button, GAME_WIDTH } from "./Boot.js";
+
+/** floor 1-3 = "floor", BOSS_FLOOR = "boss"; the final boss is always "final". */
+export const kindFor = (locationId, floor) =>
+  locationId === "ccao-f-final" ? "final" : floor >= BOSS_FLOOR ? "boss" : "floor";
 
 export default class World extends Phaser.Scene {
   constructor() {
     super("World");
+  }
+
+  create() {
+    this.add.image(GAME_WIDTH / 2, 422, "bg-field").setDisplaySize(GAME_WIDTH, 844);
+    this.layer = this.add.container(0, 0);
+    this.list();
+  }
+
+  /** Redraw the screen: location list, or the floors of one location. */
+  clear() { this.layer.removeAll(true); }
+  put(objs) { this.layer.add(objs.flat()); }
+
+  list() {
+    this.clear();
+    const save = this.registry.get("save");
+    const cx = GAME_WIDTH / 2;
+    this.put([txt(this, cx, 40, "どこへ行く？", 24)]);
+    Object.values(LOCATIONS).forEach((loc, i) => {
+      const y = 110 + i * 78;
+      const open = isUnlocked(save, loc.id);
+      const c = save.clears[loc.id];
+      const label = open ? loc.name : `${loc.name}`;
+      this.put(button(this, cx, y, label, () => (open ? this.pick(loc) : null), { h: 60, key: open ? "ui-button" : "ui-button-blue", size: 17 }));
+      if (!open) this.put([this.add.image(cx + 120, y, "ui-icon-lock").setDisplaySize(28, 28)]);
+      else if (c?.boss) this.put([this.add.image(cx + 120, y, "ui-icon-check").setDisplaySize(28, 28)]);
+      else if (c?.floors) this.put([txt(this, cx + 112, y, `${c.floors}/3`, 14, "#444444")]);
+    });
+    this.put(button(this, cx, 780, "町にもどる", () => this.scene.start("Town"), { w: 200, h: 48, size: 16 }));
+  }
+
+  pick(loc) {
+    const save = this.registry.get("save");
+    const cx = GAME_WIDTH / 2;
+    const go = (floor) => this.scene.start("Battle", { locationId: loc.id, floor, kind: kindFor(loc.id, floor) });
+    if (loc.floors === 0) return go(BOSS_FLOOR); // final: boss only
+    this.clear();
+    const done = save.clears[loc.id]?.floors ?? 0;
+    this.put([txt(this, cx, 60, loc.name, 24)]);
+    for (let f = 1; f <= loc.floors; f++) {
+      const open = f <= done + 1;
+      this.put(button(this, cx, 150 + (f - 1) * 80, `${f}かいそう${f <= done ? "  ✓" : ""}`, () => open && go(f), { key: open ? "ui-button" : "ui-button-blue" }));
+    }
+    const bossOpen = done >= loc.floors;
+    this.put(button(this, cx, 150 + loc.floors * 80, `ボス${save.clears[loc.id]?.boss ? "  ✓" : ""}${bossOpen ? "" : "  (鍵)"}`, () => bossOpen && go(BOSS_FLOOR), { key: bossOpen ? "ui-button" : "ui-button-blue" }));
+    this.put(button(this, cx, 700, "もどる", () => this.list(), { w: 200, h: 48, size: 16 }));
   }
 }
