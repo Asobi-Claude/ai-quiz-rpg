@@ -43,7 +43,19 @@
     "ui-icon-potion": "./assets/ui/ui-icon-potion.png",
     "ui-icon-water": "./assets/ui/ui-icon-water.png",
     "ui-icon-sword": "./assets/ui/ui-icon-sword.png",
-    "ui-icon-coin": "./assets/ui/ui-icon-coin.png"
+    "ui-icon-coin": "./assets/ui/ui-icon-coin.png",
+    "mate-d1": "./assets/companions/mate-d1.png",
+    "mate-d1-face": "./assets/companions/mate-d1-face.png",
+    "mate-d2": "./assets/companions/mate-d2.png",
+    "mate-d2-face": "./assets/companions/mate-d2-face.png",
+    "mate-d3": "./assets/companions/mate-d3.png",
+    "mate-d3-face": "./assets/companions/mate-d3-face.png",
+    "mate-d4": "./assets/companions/mate-d4.png",
+    "mate-d4-face": "./assets/companions/mate-d4-face.png",
+    "mate-d5": "./assets/companions/mate-d5.png",
+    "mate-d5-face": "./assets/companions/mate-d5-face.png",
+    "mate-d6": "./assets/companions/mate-d6.png",
+    "mate-d6-face": "./assets/companions/mate-d6-face.png"
   },
   "sprites": {
     "hero-idle": {
