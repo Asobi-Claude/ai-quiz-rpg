@@ -1,7 +1,7 @@
 // T8: title. "つづきから" only when an unfinished run exists.
 import Phaser from "phaser";
 import { txt, button, GAME_WIDTH } from "./Boot.js";
-import { kindFor } from "./World.js";
+import { enter } from "../flow/launch.js";
 
 export default class Title extends Phaser.Scene {
   constructor() {
@@ -16,7 +16,7 @@ export default class Title extends Phaser.Scene {
     const run = this.registry.get("save").run;
     let y = 480;
     if (run) {
-      button(this, cx, y, "つづきから", () => this.scene.start("Battle", { locationId: run.locationId, floor: run.floor, kind: kindFor(run.locationId, run.floor) }), { key: "ui-button-blue" });
+      button(this, cx, y, "つづきから", () => enter(this, run.locationId, run.floor), { key: "ui-button-blue" });
       y += 80;
     }
     button(this, cx, y, "町へ", () => this.scene.start("Town"));
