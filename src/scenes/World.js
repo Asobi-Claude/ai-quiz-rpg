@@ -2,6 +2,8 @@
 import Phaser from "phaser";
 import { LOCATIONS, isUnlocked, BOSS_FLOOR } from "../core/world.js";
 import { txt, button, GAME_WIDTH } from "./Boot.js";
+import { enter } from "../flow/launch.js";
+import { FIELD } from "../flow/dungeon.js";
 
 /** floor 1-3 = "floor", BOSS_FLOOR = "boss"; the final boss is always "final". */
 export const kindFor = (locationId, floor) =>
@@ -37,13 +39,15 @@ export default class World extends Phaser.Scene {
       else if (c?.boss) this.put([this.add.image(cx + 120, y, "ui-icon-check").setDisplaySize(28, 28)]);
       else if (c?.floors) this.put([txt(this, cx + 112, y, `${c.floors}/3`, 14, "#444444")]);
     });
+    const party = save.tavern.length > 0; // 修行の野: questions from the tavern party's domains
+    this.put(button(this, cx, 722, party ? "修行の野" : "修行の野 (酒場で仲間をえらぶ)", () => party && enter(this, FIELD, 1), { w: 280, h: 48, key: party ? "ui-button" : "ui-button-blue", size: 15 }));
     this.put(button(this, cx, 780, "町にもどる", () => this.scene.start("Town"), { w: 200, h: 48, size: 16 }));
   }
 
   pick(loc) {
     const save = this.registry.get("save");
     const cx = GAME_WIDTH / 2;
-    const go = (floor) => this.scene.start("Battle", { locationId: loc.id, floor, kind: kindFor(loc.id, floor) });
+    const go = (floor) => enter(this, loc.id, floor);
     if (loc.floors === 0) return go(BOSS_FLOOR); // final: boss only
     this.clear();
     const done = save.clears[loc.id]?.floors ?? 0;

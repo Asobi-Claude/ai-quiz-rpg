@@ -6,6 +6,7 @@ import { pickQuestions } from "../core/picker.js";
 import { createHud, showErrorBox } from "../ui/battleHud.js";
 import { showExplanation, showQuestion } from "../ui/quizPanel.js";
 import { afterAnswer, withVitals } from "./battleLogic.js";
+import { txt, button, GAME_WIDTH } from "./Boot.js";
 
 const FX_MS = 900; // one hit effect; whole question stays well under 3 s
 
@@ -19,7 +20,8 @@ async function retrying(fn) {
 /**
  * Scene data: { locationId, kind, floor, returnTo?="Town",
  *   nextBattle?: (save) => {enemy:{name}, questions:Question[]} | null   // T11's flow.nextBattle
- *   onAnswered?: (save, {correct}) => save }                              // T11 hook to advance `run`
+ *   onAnswered?: (save, {correct, q}) => save                             // T11 hook to advance `run`
+ *   onFinish?: (save, {defeated}) => {save, lines:string[]} }             // T11: payout after the last enemy
  * Registry: `store` and `save` (set by Boot). With ?debug=1 and no nextBattle: one fixed fight.
  */
 export default class Battle extends Phaser.Scene {
@@ -29,11 +31,15 @@ export default class Battle extends Phaser.Scene {
 
   init(data) {
     this.params = data ?? {};
+    this.dead = false; // scene instances are reused: a stale flag froze the second battle
+    this.debugDone = false;
   }
 
   create() {
     this.cameras.main.setBackgroundColor("#141a30");
-    this.enemyView = this.add.text(195, 330, "", { fontSize: "72px" }).setOrigin(0.5);
+    const bg = `bg-${this.params.locationId}`;
+    if (this.textures.exists(bg)) this.add.image(195, 422, bg).setDisplaySize(GAME_WIDTH, 844).setAlpha(0.5);
+    this.enemyView = this.add.image(195, 330, "monster-slime");
     this.hud = createHud({ onSkill: (id) => this.skill(id), onItem: (id) => this.item(id) });
     this.events.once("shutdown", () => { this.hud.destroy(); this.dead = true; });
     this.play().catch((e) => retrying(() => { throw e; })); // unexpected failure: show it, nothing is lost (saved per question)
@@ -61,7 +67,7 @@ export default class Battle extends Phaser.Scene {
     const bank = await (await fetch("./data/ccao-f.json")).json();
     const multi = bank.find((q) => q.kind === "multi");
     const qs = [multi, ...pickQuestions(bank, this.save, 2, Math.random, Date.now())];
-    return { enemy: { name: enemyName(Math.random, true) }, questions: qs };
+    return { enemy: { name: enemyName(Math.random, true), sprite: "monster-cyclops" }, questions: qs };
   }
 
   async play() {
@@ -71,7 +77,22 @@ export default class Battle extends Phaser.Scene {
     let defeated = false;
     for (let b; !defeated && (b = await next(this.save)); ) defeated = await this.fight(b);
     if (this.dead) return;
+    if (this.params.onFinish) {
+      const r = this.params.onFinish(this.save, { defeated });
+      await this.persist(r.save);
+      await this.showResult(r.lines);
+      if (this.dead) return;
+    }
     this.scene.start(this.params.returnTo ?? "Town", { defeated });
+  }
+
+  showResult(lines) {
+    this.enemyView.setVisible(false);
+    const shade = this.add.rectangle(195, 422, GAME_WIDTH, 844, 0x000000, 0.7);
+    const t = txt(this, 195, 330, lines.join("\n"), 20);
+    return new Promise((res) => {
+      const b = button(this, 195, 620, "もどる", () => { [shade, t, ...b].forEach((o) => o.destroy()); res(); });
+    });
   }
 
   persist(save) {
@@ -87,7 +108,8 @@ export default class Battle extends Phaser.Scene {
 
   async fight(b) {
     this.state = startBattle(this.save, b.enemy, b.questions);
-    this.enemyView.setText(this.state.enemy.strong ? "👹" : "👾").setTint?.(0xffffff);
+    this.enemyView.setTexture(b.enemy.sprite ?? "monster-slime").setVisible(true).setAlpha(1);
+    this.enemyView.setScale(200 / Math.max(this.enemyView.width, this.enemyView.height));
     this.seeds = new Map();
     while (!this.dead) {
       const { q, selected } = await this.ask();
@@ -96,7 +118,7 @@ export default class Battle extends Phaser.Scene {
       const a = afterAnswer(withVitals(this.save, r.state), q, selected, Date.now());
       this.state = r.state;
       let save = a.save;
-      if (this.params.onAnswered) save = this.params.onAnswered(save, { correct: r.correct }) ?? save;
+      if (this.params.onAnswered) save = this.params.onAnswered(save, { correct: r.correct, q }) ?? save;
       this.refresh(true);
       await this.persist(withVitals(save, r.state, r.state.heroHp === 0));
       if (!r.correct || before.detail) {

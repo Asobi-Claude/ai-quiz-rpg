@@ -1,0 +1,59 @@
+import { COMPANIONS } from "../core/party.js";
+import { showErrorBox } from "../ui/battleHud.js";
+import { advance, canResume, finishFloor, kindOf, nextBattle, startRun } from "./dungeon.js";
+import { weightsFromMeta } from "./final.js";
+
+let dataP;
+const getJson = async (f) => {
+  const r = await fetch(`./data/${f}`);
+  if (!r.ok) throw new Error(`${f} を読めませんでした (${r.status})`);
+  return r.json();
+};
+const loadData = () => (dataP ??= Promise.all([getJson("genai-lv1.json"), getJson("ccao-f.json"), getJson("meta.json")])
+  .then(([genai, ccaoF, meta]) => ({ genai, ccaoF, weights: weightsFromMeta(meta) }))
+  .catch((e) => { dataP = null; throw e; }));
+
+/** Run `fn`; show the reason and wait for a retry tap on failure (never continue silently). */
+async function retrying(fn) {
+  for (;;) {
+    try { return await fn(); } catch (e) { await showErrorBox(e?.message || String(e)); }
+  }
+}
+
+function summary({ passed, rewards }, run, kind) {
+  const lines = [passed ? "クリア!" : "ざんねん…(7割でクリア)", `せいかい ${run.correct}/${run.qIds.length}`];
+  if (kind === "field") return [...lines.slice(1), "けいけんちを つんだ!"];
+  lines.push(`けいけんち +${rewards.exp}  ${rewards.gold}G`);
+  for (const [k, n] of Object.entries(rewards.items)) if (n) lines.push(`${k === "potion" ? "ポーション" : "まほうの水"} ×${n}`);
+  rewards.joined.forEach((id) => lines.push(`${COMPANIONS[id].name} が なかまになった!`));
+  if (passed && kind === "boss" && run.locationId === "kingdom") lines.push("ダンジョンが ひらいた!");
+  if (passed && kind === "final") lines.push("CCAO-F せいは おめでとう!");
+  return lines;
+}
+
+/** Start (or resume) a floor / boss / final / field in the Battle scene. Saves the new run first. */
+export async function enter(scene, locationId, floor) {
+  const store = scene.registry.get("store");
+  const data = await retrying(loadData);
+  let save = scene.registry.get("save");
+  const kind = kindOf(locationId, floor);
+  const r = save.run;
+  if (!(r && r.locationId === locationId && r.floor === floor && canResume(save, data))) {
+    save = await retrying(async () => {
+      const next = startRun(save, locationId, kind, floor, Date.now(), Math.random, data);
+      await store.save(next);
+      return next;
+    });
+    scene.registry.set("save", save);
+  }
+  scene.scene.start("Battle", {
+    locationId, floor, kind,
+    nextBattle: (s) => nextBattle(s, data, Math.random),
+    onAnswered: (s, { correct, q }) => advance(s, q, correct),
+    onFinish: (s, { defeated }) => {
+      if (defeated || !s.run) return { save: { ...s, run: null }, lines: defeated ? ["やられてしまった…", "きろくは のこっているよ"] : ["おつかれさま"] };
+      const run = s.run, res = finishFloor(s, Date.now());
+      return { save: res.save, lines: summary(res, run, kind) };
+    },
+  });
+}
