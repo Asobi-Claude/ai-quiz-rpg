@@ -19,8 +19,6 @@ export default class Town extends Phaser.Scene {
     }
     const { hero } = save;
     txt(this, cx, 105, `Lv${hero.level}  HP ${hero.hp}/${hero.maxHp}  ${hero.gold}G`, 16);
-    this.add.image(100, 230, "building-shop").setScale(1.5);
-    this.add.image(290, 230, "building-tavern").setScale(1.5);
     [["店", "Shop"], ["酒場", "Tavern"], ["ステータス", "Status"]].forEach(([label, scene], i) =>
       button(this, cx, 400 + i * 80, label, () => this.scene.start(scene)));
     const go = button(this, cx, 660, "▶ 出発する ◀", () => this.scene.start("World"), { w: 300, h: 64, size: 22, tint: 0xffb340 });

@@ -25,7 +25,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `bg-kingdom` | `assets/tiles/bg-kingdom.png` | Tiny Town タイル合成 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-town |
 | `bg-field` | `assets/tiles/bg-field.png` | Tiny Town タイル合成 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-town |
-| `bg-town` | `assets/tiles/bg-town.png` | Tiny Town タイル合成 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-town |
+| `bg-town` | `assets/tiles/bg-town-v2.png` | 町の背景（道具屋・噴水・城門・酒場込み、390x844） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
 | `bg-ccao-f-d1` | `assets/tiles/bg-ccao-f-d1.png` | Tiny Dungeon タイル合成・色調調整 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
 | `bg-ccao-f-d2` | `assets/tiles/bg-ccao-f-d2.png` | Tiny Dungeon タイル合成・色調調整 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
 | `bg-ccao-f-d3` | `assets/tiles/bg-ccao-f-d3.png` | Tiny Dungeon タイル合成・色調調整 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
@@ -44,15 +44,15 @@
 | --- | --- | --- | --- | --- | --- |
 | `hero` | `assets/monsters/hero.png` | Tiny Dungeon `tile_0098.png` (64x64 拡大) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
 | `hero-idle` | `assets/monsters/hero-idle.png` | Tiny Dungeon `tile_0098.png` (2フレーム 128x64) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
-| `monster-slime` | `assets/monsters/monster-slime.png` | Tiny Dungeon `tile_0108.png` (64x64 拡大) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
+| `monster-slime` | `assets/monsters/monster-slime-v2.png` | 結晶背負い不定形ゼリー（64x64 独自造形） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
 | `monster-cyclops` | `assets/monsters/monster-cyclops.png` | Tiny Dungeon `tile_0109.png` (64x64 拡大) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
 | `monster-crab` | `assets/monsters/monster-crab.png` | Tiny Dungeon `tile_0110.png` (64x64 拡大) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
-| `monster-bat` | `assets/monsters/monster-bat.png` | Tiny Dungeon `tile_0120.png` (64x64 拡大) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
-| `monster-ghost` | `assets/monsters/monster-ghost.png` | Tiny Dungeon `tile_0121.png` (64x64 拡大) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
+| `monster-bat` | `assets/monsters/monster-bat-v2.png` | 洞窟コウモリ（64x64） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
+| `monster-ghost` | `assets/monsters/monster-ghost-v2.png` | ランタン亡霊（64x64） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
 | `monster-spider` | `assets/monsters/monster-spider.png` | Tiny Dungeon `tile_0122.png` (64x64 拡大) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
 | `monster-rat` | `assets/monsters/monster-rat.png` | Tiny Dungeon `tile_0123.png` (64x64 拡大) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
 | `monster-mimic` | `assets/monsters/monster-mimic.png` | Tiny Dungeon `tile_0092.png` (64x64 拡大) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
-| `boss-kingdom` | `assets/monsters/boss-kingdom.png` | Tiny Dungeon `tile_0096.png` (96x96 拡大) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
+| `boss-kingdom` | `assets/monsters/boss-kingdom-v2.png` | 王国の試練のルーン騎士ボス（96x96） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
 | `boss-dungeon` | `assets/monsters/boss-dungeon.png` | Tiny Dungeon `tile_0111.png` (96x96 拡大) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
 | `boss-final` | `assets/monsters/boss-final.png` | Tiny Dungeon `tile_0111.png` 色調調整 (112x112 拡大) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
 

@@ -133,6 +133,7 @@ describe("assets manifest and CREDITS", () => {
     const licensePattern = /(CC0\s*1\.0|SIL Open Font License 1\.1|OFL-1\.1)/i;
     const urlPattern = /https:\/\/[^\s|)]+/;
     const companionCreditPattern = /AI生成・NOTES\.md 参照/;
+    const redrawCreditPattern = /AI生成・ART_REDRAW_NOTES\.md 参照/;
 
     for (const entry of entries) {
       const cleanPath = entry.assetPath.replace(/^\.\//, "");
@@ -151,6 +152,18 @@ describe("assets manifest and CREDITS", () => {
         expect(
           hasCompanionNote,
           `CREDITS.md entry for companion ${entry.key} must include "AI生成・NOTES.md 参照"`,
+        ).toBe(true);
+      } else if (entry.assetPath.endsWith("-v2.png")) {
+        expect(
+          fs.existsSync(path.join(PUBLIC_DIR, "assets", "ART_REDRAW_NOTES.md")),
+          "public/assets/ART_REDRAW_NOTES.md is missing",
+        ).toBe(true);
+        const hasRedrawNote = matchingLines.some((line) =>
+          redrawCreditPattern.test(line),
+        );
+        expect(
+          hasRedrawNote,
+          `CREDITS.md entry for AI-redrawn ${entry.key} must include "AI生成・ART_REDRAW_NOTES.md 参照"`,
         ).toBe(true);
       } else {
         const hasLicenseAndUrl = matchingLines.some(
