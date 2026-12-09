@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `mate-d1` | CCAO-F 分野1「タスク定義とプロンプト」 (`Task Definition and Prompting`) | プロンプトの書記官（青いベレー帽と金バッジ、コバルトブルーのローブ＆マント、金の羽根ペンと羊皮紙の巻物） | `public/assets/companions/mate-d1.png` | `public/assets/companions/mate-d1-face.png` | T6a 作成・オーナー承認済 |
 | `mate-d2` | CCAO-F 分野2「出力の評価と品質管理」 (`Output Evaluation and Quality Control`) | 品質の鑑定士（エメラルドグリーンの帽子とマント、赤茶のボブ髪、丸い金縁めがね、真鍮の虫眼鏡とチェックリスト板） | `public/assets/companions/mate-d2.png` | `public/assets/companions/mate-d2-face.png` | T6b 作成済 |
-| `mate-d3` | CCAO-F 分野3「機能・モデル・コンテキストの選択」 (`Capability, Model, and Context Selection`) | 星見の選者（深いティール色のとんがり帽子と星バッジ、銀金髪、真鍮の羅針盤とシアン水晶の杖） | `public/assets/companions/mate-d3.png` | `public/assets/companions/mate-d3-face.png` | T6b 作成済 |
+| `mate-d3` | CCAO-F 分野3「機能・モデル・コンテキストの選択」 (`Capability, Model, and Context Selection`) | 星見の選者（明るい夕焼けオレンジのとんがり帽子＆ローブ、黄昏の藍紫の帯・マント裏地の差し色と星バッジ、銀金髪、真鍮の羅針盤とシアン水晶の杖） | `public/assets/companions/mate-d3.png` | `public/assets/companions/mate-d3-face.png` | T6b 作成・色変更済 |
 | `mate-d4` | CCAO-F 分野4「ワークフロー設計と統合」 (`Workflow Design and Integration`) | 歯車の技師（濃紺のツンツン髪、額の真鍮ゴーグル、琥珀オレンジの服と革エプロン、金の歯車とスパナ） | `public/assets/companions/mate-d4.png` | `public/assets/companions/mate-d4-face.png` | T6b 作成済 |
 | `mate-d5` | CCAO-F 分野5「設定と知識管理」 (`Configuration and Knowledge Management`) | 大書庫の司書（こげ茶の肩髪と深紅のリボン、深紅と金のローブ＆革鞄、金留め具の魔導書と金の鍵） | `public/assets/companions/mate-d5.png` | `public/assets/companions/mate-d5-face.png` | T6b 作成済 |
 | `mate-d6` | CCAO-F 分野6「責任ある利用・データ保護・ガバナンス」 (`Responsible Use, Data Protection, and Governance`) | 守護の聖騎士（金髪と銀のサークレット、白と鋼青のタバード＆金マント、南京錠紋章の盾と金のランタン杖） | `public/assets/companions/mate-d6.png` | `public/assets/companions/mate-d6-face.png` | T6b 作成済 |
@@ -21,8 +21,8 @@
   - `mate-d1-face.png`: 32×32 RGBA PNG / 21色 / 二値アルファ / 1,312 bytes / マゼンタ縁残り 0 px
   - `mate-d2.png`: 64×64 RGBA PNG / 24色 / 二値アルファ / 4,183 bytes / マゼンタ縁残り 0 px
   - `mate-d2-face.png`: 32×32 RGBA PNG / 21色 / 二値アルファ / 1,344 bytes / マゼンタ縁残り 0 px
-  - `mate-d3.png`: 64×64 RGBA PNG / 24色 / 二値アルファ / 4,393 bytes / マゼンタ縁残り 0 px
-  - `mate-d3-face.png`: 32×32 RGBA PNG / 23色 / 二値アルファ / 1,144 bytes / マゼンタ縁残り 0 px
+  - `mate-d3.png`: 64×64 RGBA PNG / 23色 / 二値アルファ / 4,171 bytes / マゼンタ縁残り 0 px
+  - `mate-d3-face.png`: 32×32 RGBA PNG / 20色 / 二値アルファ / 1,033 bytes / マゼンタ縁残り 0 px
   - `mate-d4.png`: 64×64 RGBA PNG / 24色 / 二値アルファ / 5,144 bytes / マゼンタ縁残り 0 px
   - `mate-d4-face.png`: 32×32 RGBA PNG / 24色 / 二値アルファ / 1,262 bytes / マゼンタ縁残り 0 px
   - `mate-d5.png`: 64×64 RGBA PNG / 24色 / 二値アルファ / 4,580 bytes / マゼンタ縁残り 0 px
@@ -64,7 +64,7 @@ T6b で `assets/manifest.json` の `images` へ以下12キーを登録済みで�
 
 - **`mate-d1` (タスク定義とプロンプト):** Spell-Scribe / Prompt Sage — short warm brown hair, cobalt-blue scholar beret with gold badge, cobalt-blue tunic & short cape with gold trim, holding an unrolled cream parchment scroll and a golden-amber feather quill pen.
 - **`mate-d2` (出力の評価と品質管理):** Quality Appraiser / Inspector — cheerful young female companion, warm auburn bob hair, round gold-rimmed spectacles, emerald-green scholar cap/vest/cape with gold trim over cream blouse, holding a brass magnifying glass and an inspection checklist board.
-- **`mate-d3` (機能・モデル・コンテキストの選択):** Model Navigator / Star Sage — calm young companion, silver-blonde hair, deep teal pointed wizard hat with a golden star emblem, teal robe & cloak with silver/gold trim, holding a golden brass compass/astrolabe and a wooden staff topped with a crisp cyan crystal prism.
+- **`mate-d3` (機能・モデル・コンテキストの選択):** Model Navigator / Star Sage — calm young companion, silver-blonde hair, pointed wizard hat with a golden star emblem, traveler's robe & cloak, holding a golden brass compass/astrolabe and a wooden staff topped with a crisp cyan crystal prism. ※初回生成のティール系から、オーナー要望（`mate-d1` の青との重複回避・`mate-d4` の茶＋琥珀オレンジとの区別）に合わせて、帽子・マント・服の主色を明るい夕焼けオレンジ、帯・裏地・ズボンを黄昏の藍紫の差し色へパレット置換（杖のシアン水晶と銀金髪・デザイン形状は維持）。
 - **`mate-d4` (ワークフロー設計と統合):** Workflow Artificer / Gear Engineer — energetic young companion, spiky dark-navy hair, chunky brass workshop goggles resting on forehead, warm amber-orange tunic with rolled cream sleeves, brown leather craftsman apron & utility belt, holding a steel-and-brass wrench and a golden brass cogwheel.
 - **`mate-d5` (設定と知識管理):** Grand Archivist / Knowledge Keeper — gentle young companion, dark-brown shoulder-length hair with a warm crimson-red headband/ribbon, warm crimson-red robe & capelet with gold trim, cream collar scarf, brown leather satchel, holding a thick gold-clasped leather tome and an ornate golden key.
 - **`mate-d6` (責任ある利用・データ保護・ガバナンス):** Guardian Paladin / Aegis Knight — noble friendly young companion, golden-blonde hair, steel-silver knight's open-face circlet with gold emblem, ivory-white & steel-blue tabard with gold trim, steel pauldrons, short royal-gold cape, holding a steel-and-gold heater shield with a golden padlock emblem and a golden guardian lantern scepter.
