@@ -177,12 +177,21 @@ export default class Battle extends Phaser.Scene {
     this.refresh(false);
   }
 
-  fx({ correct, damageDealt, damageTaken }) {
+  fx({ correct, critical, damageDealt, damageTaken }) {
     const txt = correct ? `-${damageDealt}` : `-${damageTaken}`;
-    const t = this.add.text(195, correct ? this.enemyView.y : 120, txt, { fontFamily: UI_FONT, fontStyle: "bold", fontSize: "40px", color: correct ? "#ffe066" : "#ff6b6b", stroke: "#000000", strokeThickness: 5 }).setOrigin(0.5);
+    const t = this.add.text(195, correct ? this.enemyView.y : 120, txt, { fontFamily: UI_FONT, fontStyle: "bold", fontSize: critical ? "56px" : "40px", color: correct ? "#ffe066" : "#ff6b6b", stroke: "#000000", strokeThickness: 5 }).setOrigin(0.5);
+    const extra = [];
+    if (critical) { // 会心の一撃: white flash, short shake, banner that pops in above the monster
+      const y = Math.min(780, this.enemyView.y + this.enemyView.displayHeight / 2 + 40); // below the monster: the HUD covers the top, the panel is closed now
+      const banner = this.add.text(195, y, "かいしんの いちげき!", { fontFamily: UI_FONT, fontStyle: "bold", fontSize: "30px", color: "#fff27a", stroke: "#7a2a00", strokeThickness: 7, backgroundColor: "rgba(10,14,28,0.6)", padding: { x: 10, y: 4 } }).setOrigin(0.5).setScale(0.3);
+      this.tweens.add({ targets: banner, scale: 1, duration: 180, ease: "Back.easeOut" });
+      this.cameras.main.flash(160, 255, 255, 230);
+      this.cameras.main.shake(220, 0.012);
+      extra.push(banner);
+    }
     if (correct) this.tweens.add({ targets: this.enemyView, alpha: 0.2, yoyo: true, duration: 120, repeat: 2 });
     else this.cameras.main.shake(300, 0.02);
     this.refresh(true);
-    return new Promise((res) => this.time.delayedCall(FX_MS, () => { t.destroy(); res(); }));
+    return new Promise((res) => this.time.delayedCall(critical ? FX_MS + 400 : FX_MS, () => { [t, ...extra].forEach((o) => o.destroy()); res(); }));
   }
 }

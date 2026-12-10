@@ -1,4 +1,4 @@
-import { DAMAGE_TO_ENEMY, DAMAGE_TO_HERO, ELIMINATE_MP_COST } from "./balance.js";
+import { CRITICAL_MULTIPLIER, DAMAGE_TO_ENEMY, DAMAGE_TO_HERO, ELIMINATE_MP_COST } from "./balance.js";
 import { isCorrect } from "./progress.js";
 
 export const MAX_ENEMY_QUESTIONS = 3;
@@ -15,6 +15,18 @@ export const enemyName = (rng, strong) => {
  * so answering all of them correctly always defeats the enemy.
  * @returns {import('../contracts.js').BattleState & {detail:boolean, lastWrong:object|null}}
  */
+/**
+ * "Hard" question: the data has no difficulty field, so hard = multi-select (exact set needed)
+ * or a question this player got wrong before (answering it now is beating a weak spot).
+ */
+export const isHard = (q, save) => q.kind === "multi" || (save.history[q.id]?.wrong ?? 0) > 0;
+
+/** Damage for one answer: 0 if wrong, doubled (critical) for a hard question. */
+export function hitDamage(correct, hard) {
+  if (!correct) return { damage: 0, critical: false };
+  return hard ? { damage: DAMAGE_TO_ENEMY * CRITICAL_MULTIPLIER, critical: true } : { damage: DAMAGE_TO_ENEMY, critical: false };
+}
+
 export function startBattle(save, enemy, questions) {
   const qs = questions.slice(0, MAX_ENEMY_QUESTIONS);
   if (qs.length === 0) throw new Error("battle needs at least 1 question");
@@ -29,13 +41,14 @@ export function startBattle(save, enemy, questions) {
     log: [],
     detail: false,
     lastWrong: null,
+    hardIds: qs.filter((q) => isHard(q, save)).map((q) => q.id),
   };
 }
 
 export function answer(state, selected) {
   const q = state.questions[state.qIdx];
   const correct = isCorrect(q, selected);
-  const damageDealt = correct ? DAMAGE_TO_ENEMY : 0;
+  const { damage: damageDealt, critical } = hitDamage(correct, (state.hardIds ?? []).includes(q.id));
   const damageTaken = correct ? 0 : Math.min(DAMAGE_TO_HERO, state.heroHp);
   const next = {
     ...state,
@@ -48,7 +61,7 @@ export function answer(state, selected) {
     log: [...state.log, correct ? "せいかい!" : "ざんねん…"],
   };
   const finished = next.enemy.hp === 0 || next.heroHp === 0 || next.qIdx >= next.questions.length;
-  return { state: next, correct, damageDealt, damageTaken, finished };
+  return { state: next, correct, critical, damageDealt, damageTaken, finished };
 }
 
 /** Refused skills (no MP, nothing to do) return the same state object unchanged. */

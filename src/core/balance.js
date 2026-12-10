@@ -7,6 +7,7 @@ export const EXP_PER_CORRECT = 10;
 export const EXP_TO_LEVEL = (level) => 20 * level; // exp needed to leave `level`
 export const FLOOR_BONUS_EXP = 30; // scaled by floor correct rate
 export const DAMAGE_TO_ENEMY = 10;
+export const CRITICAL_MULTIPLIER = 2; // "会心の一撃": correct answer to a hard question
 export const DAMAGE_TO_HERO = 5;
 export const PASS_RATE = 0.7;
 export const FLOOR_QUESTIONS = 10;

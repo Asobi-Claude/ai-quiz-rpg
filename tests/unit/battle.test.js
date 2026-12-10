@@ -4,7 +4,8 @@ import { createSave } from "../../src/contracts.js";
 vi.mock("../../src/core/progress.js", () => ({
   isCorrect: (q, sel) => sel.length === q.answers.length && sel.every((i) => q.answers.includes(i)),
 }));
-const { startBattle, answer, useSkill } = await import("../../src/core/battle.js");
+const { startBattle, answer, useSkill, isHard, hitDamage } = await import("../../src/core/battle.js");
+const { DAMAGE_TO_ENEMY } = await import("../../src/core/balance.js");
 
 const q = (id, kind = "single", answers = [1]) => ({
   id, pool: "ccao-f", group: "d1", kind, question: "?", choices: ["a", "b", "c", "d"],
@@ -78,5 +79,28 @@ describe("battle", () => {
   it("detail flags source link", () => {
     const s = startBattle(save, enemy, [q(1)]);
     expect(useSkill(s, "detail").detail).toBe(true);
+  });
+});
+
+describe("critical hit (会心の一撃)", () => {
+  const multi = { id: "m", kind: "multi", choices: ["a", "b", "c"], answers: [0, 2] };
+  const single = { id: "s", kind: "single", choices: ["a", "b"], answers: [1] };
+  it("isHard: multi-select, or a question the player missed before", () => {
+    const s = createSave(0);
+    expect(isHard(multi, s)).toBe(true);
+    expect(isHard(single, s)).toBe(false);
+    expect(isHard(single, { ...s, history: { s: { seen: 1, wrong: 1, lastAt: 0, lastCorrect: false } } })).toBe(true);
+  });
+  it("hitDamage: critical doubles damage, wrong does none", () => {
+    expect(hitDamage(true, true)).toEqual({ damage: DAMAGE_TO_ENEMY * 2, critical: true });
+    expect(hitDamage(true, false)).toEqual({ damage: DAMAGE_TO_ENEMY, critical: false });
+    expect(hitDamage(false, true)).toEqual({ damage: 0, critical: false });
+  });
+  it("answer: correct on a hard question is a critical, normal otherwise", () => {
+    const st = startBattle(createSave(0), { name: "x" }, [multi, single]);
+    const r1 = answer(st, [0, 2]);
+    expect(r1).toMatchObject({ correct: true, critical: true, damageDealt: DAMAGE_TO_ENEMY * 2 });
+    const r2 = answer(r1.state, [1]);
+    expect(r2).toMatchObject({ correct: true, critical: false, damageDealt: DAMAGE_TO_ENEMY });
   });
 });
