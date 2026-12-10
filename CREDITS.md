@@ -24,19 +24,19 @@
 | キー | ファイル | 元素材・加工内容 | 作者 | ライセンス | URL |
 | --- | --- | --- | --- | --- | --- |
 | `bg-kingdom` | `assets/tiles/bg-kingdom-v2.png` | 王国背景（青空・王国の城・石橋・石畳街道、390x844） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
-| `bg-field` | `assets/tiles/bg-field.png` | Tiny Town タイル合成 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-town |
+| `bg-field` | `assets/tiles/bg-field-v2.png` | 草原・世界地図背景（夕方の穏やかな街道と丘、390x844） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
 | `bg-town` | `assets/tiles/bg-town-v2.png` | 町の背景（道具屋・噴水・城門・酒場込み、390x844） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
-| `bg-ccao-f-d1` | `assets/tiles/bg-ccao-f-d1.png` | Tiny Dungeon タイル合成・色調調整 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
-| `bg-ccao-f-d2` | `assets/tiles/bg-ccao-f-d2.png` | Tiny Dungeon タイル合成・色調調整 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
-| `bg-ccao-f-d3` | `assets/tiles/bg-ccao-f-d3.png` | Tiny Dungeon タイル合成・色調調整 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
-| `bg-ccao-f-d4` | `assets/tiles/bg-ccao-f-d4.png` | Tiny Dungeon タイル合成・色調調整 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
-| `bg-ccao-f-d5` | `assets/tiles/bg-ccao-f-d5.png` | Tiny Dungeon タイル合成・色調調整 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
-| `bg-ccao-f-d6` | `assets/tiles/bg-ccao-f-d6.png` | Tiny Dungeon タイル合成・色調調整 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
-| `bg-ccao-f-final` | `assets/tiles/bg-ccao-f-final.png` | Tiny Dungeon タイル合成・色調調整 (390x844) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
-| `building-shop` | `assets/tiles/building-shop.png` | Tiny Town タイル合成 (96x96) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-town |
-| `building-tavern` | `assets/tiles/building-tavern.png` | Tiny Town + Tiny Dungeon (`tile_0082`) 合成 (96x96) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-town |
-| `building-dungeon` | `assets/tiles/building-dungeon.png` | Tiny Town + Tiny Dungeon タイル合成 (96x96) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-dungeon |
-| `building-castle` | `assets/tiles/building-castle.png` | Tiny Town タイル合成 (128x96) | Kenney | CC0 1.0 Universal | https://kenney.nl/assets/tiny-town |
+| `bg-ccao-f-d1` | `assets/tiles/bg-ccao-f-d1-v2.png` | ダンジョン1背景（濃紺アーケイン石回廊・青松明、390x844） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
+| `bg-ccao-f-d2` | `assets/tiles/bg-ccao-f-d2-v2.png` | ダンジョン2背景（翡翠水晶の洞窟・苔むす遺跡門、390x844） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
+| `bg-ccao-f-d3` | `assets/tiles/bg-ccao-f-d3-v2.png` | ダンジョン3背景（黄昏紫×夕焼け琥珀の水晶洞窟、390x844） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
+| `bg-ccao-f-d4` | `assets/tiles/bg-ccao-f-d4-v2.png` | ダンジョン4背景（青銅歯車の鍛冶聖域、390x844） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
+| `bg-ccao-f-d5` | `assets/tiles/bg-ccao-f-d5-v2.png` | ダンジョン5背景（深紅の古代大書庫回廊・金松明、390x844） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
+| `bg-ccao-f-d6` | `assets/tiles/bg-ccao-f-d6-v2.png` | ダンジョン6背景（銀鋼×黄金の守護聖域、390x844） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
+| `bg-ccao-f-final` | `assets/tiles/bg-ccao-f-final-v2.png` | 最終ボス聖域背景（星空の黒曜×黄金神殿回廊、390x844） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
+| `building-shop` | `assets/tiles/building-shop-v2.png` | 道具屋建物アイコン（96x96 RGBA） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
+| `building-tavern` | `assets/tiles/building-tavern-v2.png` | 酒場建物アイコン（96x96 RGBA） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
+| `building-dungeon` | `assets/tiles/building-dungeon-v2.png` | ダンジョン入口アイコン（96x96 RGBA） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
+| `building-castle` | `assets/tiles/building-castle-v2.png` | 王国の城アイコン（128x96 RGBA） | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・ART_REDRAW_NOTES.md 参照 | `public/assets/ART_REDRAW_NOTES.md` |
 
 ### 主人公・モンスター・ボス (`public/assets/monsters/`)
 
