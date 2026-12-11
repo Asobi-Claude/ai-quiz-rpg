@@ -191,7 +191,7 @@ export default class Battle extends Phaser.Scene {
     const extra = [];
     if (critical) { // 会心の一撃: flash, shake, enemy knocked back, sparks, banner (about 1.3 s in total)
       this.cameras.main.flash(180, 255, 255, 230);
-      this.cameras.main.shake(260, 0.015);
+      this.cameras.main.shake(260, 0.015 / this.cameras.main.zoom);
       t.setScale(0.4);
       this.tweens.add({ targets: t, scale: 1, duration: 200, ease: "Back.easeOut" });
       this.tweens.add({ targets: ex, y: ex.y - 24, scaleX: ex.scaleX * 0.82, scaleY: ex.scaleY * 0.82, duration: 110, yoyo: true, hold: 120, ease: "Quad.easeOut" });
@@ -206,7 +206,7 @@ export default class Battle extends Phaser.Scene {
       this.tweens.add({ targets: banner, scale: 1, duration: 180, ease: "Back.easeOut" });
       extra.push(banner);
     } else if (correct) this.tweens.add({ targets: ex, alpha: 0.2, yoyo: true, duration: 120, repeat: 2 });
-    else this.cameras.main.shake(300, 0.02);
+    else this.cameras.main.shake(300, 0.02 / this.cameras.main.zoom);
     this.refresh(true);
     return new Promise((res) => this.time.delayedCall(critical ? FX_MS + 400 : FX_MS, () => { [t, ...extra].forEach((o) => o.destroy()); res(); }));
   }
