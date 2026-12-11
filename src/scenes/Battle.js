@@ -183,18 +183,29 @@ export default class Battle extends Phaser.Scene {
   }
 
   fx({ correct, critical, damageDealt, damageTaken }) {
-    const txt = correct ? `-${damageDealt}` : `-${damageTaken}`;
-    const t = this.add.text(195, correct ? this.enemyView.y : 120, txt, { fontFamily: UI_FONT, fontStyle: "bold", fontSize: critical ? "56px" : "40px", color: correct ? "#ffe066" : "#ff6b6b", stroke: "#000000", strokeThickness: 5 }).setOrigin(0.5);
+    const ex = this.enemyView, txt = correct ? `-${damageDealt}` : `-${damageTaken}`;
+    const style = critical // critical damage: bigger, red-orange on a white outline so "more damage" reads at a glance
+      ? { fontSize: "68px", color: "#ff4a1c", stroke: "#ffffff", strokeThickness: 7 }
+      : { fontSize: "40px", color: correct ? "#ffe066" : "#ff6b6b", stroke: "#000000", strokeThickness: 5 };
+    const t = this.add.text(195, correct ? ex.y : 120, txt, { fontFamily: UI_FONT, fontStyle: "bold", ...style }).setOrigin(0.5);
     const extra = [];
-    if (critical) { // 会心の一撃: white flash, short shake, banner that pops in above the monster
-      const y = Math.min(780, this.enemyView.y + this.enemyView.displayHeight / 2 + 40); // below the monster: the HUD covers the top, the panel is closed now
+    if (critical) { // 会心の一撃: flash, shake, enemy knocked back, sparks, banner (about 1.3 s in total)
+      this.cameras.main.flash(180, 255, 255, 230);
+      this.cameras.main.shake(260, 0.015);
+      t.setScale(0.4);
+      this.tweens.add({ targets: t, scale: 1, duration: 200, ease: "Back.easeOut" });
+      this.tweens.add({ targets: ex, y: ex.y - 24, scaleX: ex.scaleX * 0.82, scaleY: ex.scaleY * 0.82, duration: 110, yoyo: true, hold: 120, ease: "Quad.easeOut" });
+      for (let i = 0; i < 14; i++) { // star/spark burst from the hit point
+        const a = (i / 14) * Math.PI * 2, r = 90 + (i % 3) * 25;
+        const s = this.add.text(195, ex.y, i % 2 ? "★" : "✦", { fontSize: `${18 + (i % 3) * 6}px`, color: i % 2 ? "#fff27a" : "#ffb347", stroke: "#7a2a00", strokeThickness: 3 }).setOrigin(0.5);
+        this.tweens.add({ targets: s, x: 195 + Math.cos(a) * r, y: ex.y + Math.sin(a) * r, alpha: { value: 0, delay: 350, duration: 350 }, angle: 180, duration: 700, ease: "Cubic.easeOut" });
+        extra.push(s);
+      }
+      const y = Math.min(780, ex.y + ex.displayHeight / 2 + 48); // below the monster: the HUD covers the top, the panel is closed now
       const banner = this.add.text(195, y, "かいしんの いちげき!", { fontFamily: UI_FONT, fontStyle: "bold", fontSize: "30px", color: "#fff27a", stroke: "#7a2a00", strokeThickness: 7, backgroundColor: "rgba(10,14,28,0.6)", padding: { x: 10, y: 4 } }).setOrigin(0.5).setScale(0.3);
       this.tweens.add({ targets: banner, scale: 1, duration: 180, ease: "Back.easeOut" });
-      this.cameras.main.flash(160, 255, 255, 230);
-      this.cameras.main.shake(220, 0.012);
       extra.push(banner);
-    }
-    if (correct) this.tweens.add({ targets: this.enemyView, alpha: 0.2, yoyo: true, duration: 120, repeat: 2 });
+    } else if (correct) this.tweens.add({ targets: ex, alpha: 0.2, yoyo: true, duration: 120, repeat: 2 });
     else this.cameras.main.shake(300, 0.02);
     this.refresh(true);
     return new Promise((res) => this.time.delayedCall(critical ? FX_MS + 400 : FX_MS, () => { [t, ...extra].forEach((o) => o.destroy()); res(); }));

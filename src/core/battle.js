@@ -1,4 +1,4 @@
-import { CRITICAL_MULTIPLIER, DAMAGE_TO_ENEMY, DAMAGE_TO_HERO, ELIMINATE_MP_COST } from "./balance.js";
+import { CRITICAL_CHANCE, CRITICAL_MULTIPLIER, DAMAGE_TO_ENEMY, DAMAGE_TO_HERO, ELIMINATE_MP_COST } from "./balance.js";
 import { isCorrect } from "./progress.js";
 
 export const MAX_ENEMY_QUESTIONS = 3;
@@ -21,10 +21,10 @@ export const enemyName = (rng, strong) => {
  */
 export const isHard = (q, save) => q.kind === "multi" || (save.history[q.id]?.wrong ?? 0) > 0;
 
-/** Damage for one answer: 0 if wrong, doubled (critical) for a hard question. */
-export function hitDamage(correct, hard) {
+/** Damage for one answer: 0 if wrong; doubled (critical) always for a hard question, else with CRITICAL_CHANCE. */
+export function hitDamage(correct, hard, rng = Math.random) {
   if (!correct) return { damage: 0, critical: false };
-  return hard ? { damage: DAMAGE_TO_ENEMY * CRITICAL_MULTIPLIER, critical: true } : { damage: DAMAGE_TO_ENEMY, critical: false };
+  return hard || rng() < CRITICAL_CHANCE ? { damage: DAMAGE_TO_ENEMY * CRITICAL_MULTIPLIER, critical: true } : { damage: DAMAGE_TO_ENEMY, critical: false };
 }
 
 export function startBattle(save, enemy, questions) {
@@ -45,10 +45,10 @@ export function startBattle(save, enemy, questions) {
   };
 }
 
-export function answer(state, selected) {
+export function answer(state, selected, rng = Math.random) {
   const q = state.questions[state.qIdx];
   const correct = isCorrect(q, selected);
-  const { damage: damageDealt, critical } = hitDamage(correct, (state.hardIds ?? []).includes(q.id));
+  const { damage: damageDealt, critical } = hitDamage(correct, (state.hardIds ?? []).includes(q.id), rng);
   const damageTaken = correct ? 0 : Math.min(DAMAGE_TO_HERO, state.heroHp);
   const next = {
     ...state,

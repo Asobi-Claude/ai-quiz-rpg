@@ -93,14 +93,26 @@ describe("critical hit (会心の一撃)", () => {
   });
   it("hitDamage: critical doubles damage, wrong does none", () => {
     expect(hitDamage(true, true)).toEqual({ damage: DAMAGE_TO_ENEMY * 2, critical: true });
-    expect(hitDamage(true, false)).toEqual({ damage: DAMAGE_TO_ENEMY, critical: false });
+    expect(hitDamage(true, false, () => 0.99)).toEqual({ damage: DAMAGE_TO_ENEMY, critical: false });
+    expect(hitDamage(true, false, () => 0.1)).toEqual({ damage: DAMAGE_TO_ENEMY * 2, critical: true }); // lucky roll (< 1/6)
+    expect(hitDamage(true, true, () => 0.99).critical).toBe(true); // hard: always
     expect(hitDamage(false, true)).toEqual({ damage: 0, critical: false });
   });
   it("answer: correct on a hard question is a critical, normal otherwise", () => {
     const st = startBattle(createSave(0), { name: "x" }, [multi, single]);
     const r1 = answer(st, [0, 2]);
     expect(r1).toMatchObject({ correct: true, critical: true, damageDealt: DAMAGE_TO_ENEMY * 2 });
-    const r2 = answer(r1.state, [1]);
+    const r2 = answer(r1.state, [1], () => 0.99);
     expect(r2).toMatchObject({ correct: true, critical: false, damageDealt: DAMAGE_TO_ENEMY });
+  });
+});
+
+describe("critical chance", () => {
+  it("about 1/6 of normal correct answers are critical", () => {
+    let seed = 1;
+    const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const n = 6000, hits = Array.from({ length: n }, () => hitDamage(true, false, rng).critical).filter(Boolean).length;
+    expect(hits / n).toBeGreaterThan(0.14);
+    expect(hits / n).toBeLessThan(0.19);
   });
 });
