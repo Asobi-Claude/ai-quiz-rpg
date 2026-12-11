@@ -3,7 +3,8 @@ import { createSave } from "./contracts.js";
 import { enter, loadData } from "./flow/launch.js";
 import { startRun, kindOf } from "./flow/dungeon.js";
 
-const D = [1, 2, 3, 4, 5, 6].map((i) => `ccao-f-d${i}`);
+import { dungeonsOf } from "./core/world.js";
+const D = dungeonsOf("ccao-f");
 const cleared = (ids) => Object.fromEntries(ids.map((id) => [id, { floors: 3, boss: true, bestRate: [] }]));
 
 export function installDebug(game) {
@@ -19,6 +20,7 @@ export function installDebug(game) {
       return save;
     },
     clearedAll: () => cleared(["kingdom", ...D]),
+    clearedCcao: () => cleared(["kingdom", ...D, "ccao-f-final"]),
     clearedKingdom: () => cleared(["kingdom"]),
     /** Start a floor/boss/final/field with only `left` questions still to answer. */
     async play(locationId, floor, left = 3, opts = {}) {

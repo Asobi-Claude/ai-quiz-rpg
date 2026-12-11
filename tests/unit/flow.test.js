@@ -6,7 +6,8 @@ import { weightsFromMeta } from "../../src/flow/final.js";
 import { isUnlocked } from "../../src/core/world.js";
 
 const load = (f) => JSON.parse(readFileSync(`public/data/${f}`, "utf8"));
-const data = { genai: load("genai-lv1.json"), ccaoF: load("ccao-f.json"), weights: weightsFromMeta(load("meta.json")) };
+const data = { genai: load("genai-lv1.json"), banks: { "ccao-f": load("ccao-f.json"), "ccdv-f": load("ccdv-f.json") }, weights: weightsFromMeta(load("meta.json")) };
+data.ccaoF = data.banks["ccao-f"]; // shorthand for the CCAO-F tests below
 const rng = () => 0.37;
 const ids = (save, loc, kind, floor) => startRun(save, loc, kind, floor, 1, rng, data);
 
@@ -39,7 +40,7 @@ describe("flow", () => {
   it("boss draws at least half multi when the bank has enough", () => {
     const mk = (i, kind) => ({ id: `x${i}`, pool: "ccao-f", group: "d1", kind, question: "q", choices: ["a", "b"], answers: [0], explanation: "", source: null, volatile: false });
     const bank = Array.from({ length: 40 }, (_, i) => mk(i, i < 20 ? "multi" : "single"));
-    const run = startRun(createSave(0), "ccao-f-d1", "boss", 4, 1, rng, { ...data, ccaoF: bank }).run;
+    const run = startRun(createSave(0), "ccao-f-d1", "boss", 4, 1, rng, { ...data, banks: { ...data.banks, "ccao-f": bank } }).run;
     expect(run.qIds.filter((id) => Number(id.slice(1)) < 20).length).toBeGreaterThanOrEqual(8);
     expect(new Set(run.qIds).size).toBe(15);
   });
@@ -115,5 +116,40 @@ describe("flow", () => {
     let s = ids(createSave(0), "kingdom", "boss", 4);
     s = finishFloor(play(s, 99).save, 2).save;
     expect(isUnlocked(s, "ccao-f-d1")).toBe(true);
+  });
+
+  it("CCDV-F: locked until the CCAO-F final, 8 dungeons + final, boss adds no companion", () => {
+    const all = (ids) => Object.fromEntries(ids.map((id) => [id, { floors: 3, boss: true, bestRate: [] }]));
+    const ccao = ["kingdom", ...[1, 2, 3, 4, 5, 6].map((i) => `ccao-f-d${i}`)];
+    let s = { ...createSave(0), clears: all(ccao) };
+    expect(isUnlocked(s, "ccdv-f-d1")).toBe(false);
+    s = { ...s, clears: all([...ccao, "ccao-f-final"]), party: [1, 2, 3, 4, 5, 6].map((i) => `mate-d${i}`) };
+    for (let i = 1; i <= 8; i++) expect(isUnlocked(s, `ccdv-f-d${i}`)).toBe(true);
+    expect(isUnlocked(s, "ccdv-f-final")).toBe(false);
+    s = ids(s, "ccdv-f-d8", "boss", 4);
+    const m = new Map(data.banks["ccdv-f"].map((q) => [q.id, q]));
+    expect(s.run.qIds.every((id) => m.get(id).group === "d8")).toBe(true);
+    const b = nextBattle(s, data, rng);
+    expect(b.enemy.tint).toBeTruthy();
+    const r = finishFloor(play(s, 99).save, 2);
+    expect(r.save.clears["ccdv-f-d8"].boss).toBe(true);
+    expect(r.rewards.joined).toEqual([]);
+  });
+
+  it("CCDV-F final draws 15 across its 8 domains by weight and opens after all 8 bosses", () => {
+    const ids8 = ["kingdom", ...[1, 2, 3, 4, 5, 6].map((i) => `ccao-f-d${i}`), "ccao-f-final", ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `ccdv-f-d${i}`)];
+    const s = { ...createSave(0), clears: Object.fromEntries(ids8.map((id) => [id, { floors: 3, boss: true, bestRate: [] }])) };
+    expect(isUnlocked(s, "ccdv-f-final")).toBe(true);
+    const run = ids(s, "ccdv-f-final", "final", 4).run;
+    const m = new Map(data.banks["ccdv-f"].map((q) => [q.id, q]));
+    expect(run.qIds).toHaveLength(15);
+    expect(run.qIds.every((id) => m.has(id))).toBe(true);
+    expect(new Set(run.qIds.map((id) => m.get(id).group)).size).toBeGreaterThanOrEqual(6);
+  });
+
+  it("an old save (no CCDV-F clears) still resumes its CCAO-F run", () => {
+    const s0 = JSON.parse(JSON.stringify(ids(createSave(0), "ccao-f-d1", "floor", 1)));
+    expect(canResume(s0, data)).toBe(true);
+    expect(nextBattle(s0, data, rng).questions[0].id).toBe(s0.run.qIds[0]);
   });
 });

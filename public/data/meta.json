@@ -67,6 +67,52 @@
      "weight": 17
     }
    ]
+  },
+  "ccdv-f": {
+   "code": "CCDV-F",
+   "name": "Claude Certified Developer - Foundations",
+   "domains": [
+    {
+     "domain": 1,
+     "ja": "エージェントとワークフロー",
+     "weight": 17
+    },
+    {
+     "domain": 2,
+     "ja": "アプリケーションと統合",
+     "weight": 20
+    },
+    {
+     "domain": 3,
+     "ja": "Claude Code",
+     "weight": 8
+    },
+    {
+     "domain": 4,
+     "ja": "評価・テスト・デバッグ",
+     "weight": 10
+    },
+    {
+     "domain": 5,
+     "ja": "モデル選択と最適化",
+     "weight": 12
+    },
+    {
+     "domain": 6,
+     "ja": "プロンプトとコンテキスト設計",
+     "weight": 15
+    },
+    {
+     "domain": 7,
+     "ja": "セキュリティと安全性",
+     "weight": 8
+    },
+    {
+     "domain": 8,
+     "ja": "ツールと MCP",
+     "weight": 10
+    }
+   ]
   }
  }
 }

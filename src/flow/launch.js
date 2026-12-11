@@ -1,3 +1,4 @@
+import { EXAMS } from "../contracts.js";
 import { COMPANIONS } from "../core/party.js";
 import { showErrorBox } from "../ui/battleHud.js";
 import { advance, canResume, finishFloor, kindOf, nextBattle, startRun } from "./dungeon.js";
@@ -9,8 +10,8 @@ const getJson = async (f) => {
   if (!r.ok) throw new Error(`${f} を読めませんでした (${r.status})`);
   return r.json();
 };
-export const loadData = () => (dataP ??= Promise.all([getJson("genai-lv1.json"), getJson("ccao-f.json"), getJson("meta.json")])
-  .then(([genai, ccaoF, meta]) => ({ genai, ccaoF, weights: weightsFromMeta(meta) }))
+export const loadData = () => (dataP ??= Promise.all([getJson("genai-lv1.json"), getJson("meta.json"), ...EXAMS.map((e) => getJson(`${e.id}.json`))])
+  .then(([genai, meta, ...banks]) => ({ genai, banks: Object.fromEntries(EXAMS.map((e, i) => [e.id, banks[i]])), weights: weightsFromMeta(meta) }))
   .catch((e) => { dataP = null; throw e; }));
 
 /** Run `fn`; show the reason and wait for a retry tap on failure (never continue silently). */
@@ -27,7 +28,9 @@ function summary({ passed, rewards }, run, kind) {
   for (const [k, n] of Object.entries(rewards.items)) if (n) lines.push(`${k === "potion" ? "ポーション" : "まほうの水"} ×${n}`);
   rewards.joined.forEach((id) => lines.push(`${COMPANIONS[id].name} が なかまになった!`));
   if (passed && kind === "boss" && run.locationId === "kingdom") lines.push("ダンジョンが ひらいた!");
-  if (passed && kind === "final") lines.push("CCAO-F せいは おめでとう!");
+  const i = EXAMS.findIndex((e) => run.locationId === `${e.id}-final`);
+  if (passed && kind === "final") lines.push(`${EXAMS[i].code} せいは おめでとう!`);
+  if (passed && kind === "final" && EXAMS[i + 1]) lines.push(`${EXAMS[i + 1].code} の ダンジョンが ひらいた!`);
   return lines;
 }
 

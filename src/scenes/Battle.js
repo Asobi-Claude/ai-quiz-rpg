@@ -7,6 +7,7 @@ import { createHud, showErrorBox } from "../ui/battleHud.js";
 import { showExplanation, showQuestion } from "../ui/quizPanel.js";
 import { afterAnswer, withVitals } from "./battleLogic.js";
 import { txt, button, GAME_WIDTH, UI_FONT } from "./Boot.js";
+import { lookFor } from "../flow/dungeon.js";
 
 const FX_MS = 900; // one hit effect; whole question stays well under 3 s
 
@@ -37,8 +38,11 @@ export default class Battle extends Phaser.Scene {
 
   create() {
     this.cameras.main.setBackgroundColor("#141a30");
-    const bg = `bg-${this.params.locationId}`;
-    if (this.textures.exists(bg)) this.add.image(195, 422, bg).setDisplaySize(GAME_WIDTH, 844).setAlpha(0.5);
+    const { bg, tint } = lookFor(this.params.locationId ?? "");
+    if (this.textures.exists(bg)) {
+      const img = this.add.image(195, 422, bg).setDisplaySize(GAME_WIDTH, 844).setAlpha(0.5);
+      if (tint) img.setTint(tint);
+    }
     this.enemyView = this.add.image(195, 330, "monster-slime");
     this.hud = createHud({ onSkill: (id) => this.skill(id), onItem: (id) => this.item(id) });
     this.events.once("shutdown", () => { this.hud.destroy(); this.dead = true; });
@@ -109,6 +113,7 @@ export default class Battle extends Phaser.Scene {
   async fight(b) {
     this.state = startBattle(this.save, b.enemy, b.questions);
     this.enemyView.setTexture(b.enemy.sprite ?? "monster-slime").setVisible(true).setAlpha(1);
+    if (b.enemy.tint) this.enemyView.setTint(b.enemy.tint); else this.enemyView.clearTint();
     this.layoutEnemy();
     this.seeds = new Map();
     while (!this.dead) {

@@ -5,6 +5,7 @@ import os
 import sys
 
 VOLATILE_NOTE = "※この内容は情報が変わりうる"
+EXAMS = ("ccao-f", "ccdv-f")  # cert/data/<exam>.json, in unlock order
 DEFAULT_SRC = os.path.join(os.path.expanduser("~"), "quiz_generation_kit")
 
 
@@ -40,25 +41,26 @@ def convert(src_root, out_dir):
             if q.get("status") != "reviewed" or q.get("difficulty") != 1:
                 continue
             genai.append(_question(q["id"], "genai", q["category_id"], [q["answer"]], q))
-    ccao = [
-        _question(q["id"], "ccao-f", f"d{q['domain']}", list(q["answers"]), q)
-        for q in _load(os.path.join(src_root, "cert", "data", "ccao-f.json"))
-    ]
-    for name, bank in (("genai-lv1", genai), ("ccao-f", ccao)):
+    exams_src = _load(os.path.join(src_root, "cert", "exams.json"))
+    certs = {
+        ex: [_question(q["id"], ex, f"d{q['domain']}", list(q["answers"]), q)
+             for q in _load(os.path.join(src_root, "cert", "data", f"{ex}.json"))]
+        for ex in EXAMS
+    }
+    for name, bank in (("genai-lv1", genai), *certs.items()):
         ids = [q["id"] for q in bank]
         assert len(ids) == len(set(ids)), f"duplicate ids in {name}"
         _dump(bank, os.path.join(out_dir, name + ".json"))
     cats = _load(os.path.join(src_root, "data", "categories.json"))
-    exam = _load(os.path.join(src_root, "cert", "exams.json"))["ccao-f"]
     meta = {
         "genaiCategories": [{"id": c["id"], "name": c["name"], "short": c["short_name"]} for c in cats],
-        "exams": {"ccao-f": {
-            "code": exam["code"], "name": exam["name"],
-            "domains": [{"domain": d["domain"], "ja": d["ja"], "weight": d["weight"]} for d in exam["domains"]],
-        }},
+        "exams": {ex: {
+            "code": exams_src[ex]["code"], "name": exams_src[ex]["name"],
+            "domains": [{"domain": d["domain"], "ja": d["ja"], "weight": d["weight"]} for d in exams_src[ex]["domains"]],
+        } for ex in EXAMS},
     }
     _dump(meta, os.path.join(out_dir, "meta.json"))
-    return {"genai-lv1": len(genai), "ccao-f": len(ccao)}
+    return {"genai-lv1": len(genai), **{ex: len(b) for ex, b in certs.items()}}
 
 
 if __name__ == "__main__":

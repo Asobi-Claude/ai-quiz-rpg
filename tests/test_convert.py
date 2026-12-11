@@ -30,6 +30,7 @@ before = snapshot(DEFAULT_SRC)
 with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as out2:
     counts = convert(DEFAULT_SRC, out)
     genai, ccao, meta = read(out, "genai-lv1.json"), read(out, "ccao-f.json"), read(out, "meta.json")
+    ccdv = read(out, "ccdv-f.json")
 
     # source lookups by id
     src = {}
@@ -53,7 +54,11 @@ with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as out2
     assert {q["group"] for q in genai} <= {f"c{i}" for i in range(1, 7)}
     assert {q["group"] for q in ccao} == {f"d{i}" for i in range(1, 7)}
     # 6 unique ids
-    assert len({q["id"] for q in genai + ccao}) == len(genai + ccao)
+    assert len({q["id"] for q in genai + ccao + ccdv}) == len(genai + ccao + ccdv)
+    # CCDV-F: 8 domains, own pool, multi present
+    assert counts["ccdv-f"] == len(ccdv) >= 239, counts
+    assert {q["group"] for q in ccdv} == {f"d{i}" for i in range(1, 9)} and {q["pool"] for q in ccdv} == {"ccdv-f"}
+    assert any(q["kind"] == "multi" for q in ccdv) and len(meta["exams"]["ccdv-f"]["domains"]) == 8
     # 7 counts
     assert counts["ccao-f"] == len(ccao) == 182
     c = collections.Counter(q["group"] for q in ccao)
@@ -65,7 +70,7 @@ with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as out2
     assert len(meta["genaiCategories"]) == 6 and len(meta["exams"]["ccao-f"]["domains"]) == 6
     # idempotent
     convert(DEFAULT_SRC, out2)
-    for n in ("genai-lv1.json", "ccao-f.json", "meta.json"):
+    for n in ("genai-lv1.json", "ccao-f.json", "ccdv-f.json", "meta.json"):
         assert read(out, n) == read(out2, n)
 # 8 source untouched
 assert snapshot(DEFAULT_SRC) == before

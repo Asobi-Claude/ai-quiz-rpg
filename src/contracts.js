@@ -7,7 +7,7 @@
 /**
  * @typedef {Object} Question
  * @property {string} id
- * @property {"genai"|"ccao-f"} pool
+ * @property {"genai"|"ccao-f"|"ccdv-f"} pool
  * @property {string} group  genai: "c1".."c6"; exam: "d1".."d6"
  * @property {"single"|"multi"} kind
  * @property {string} question
@@ -53,7 +53,11 @@ export const LOCATION_IDS = [
   "kingdom",
   "ccao-f-d1", "ccao-f-d2", "ccao-f-d3", "ccao-f-d4", "ccao-f-d5", "ccao-f-d6",
   "ccao-f-final",
+  "ccdv-f-d1", "ccdv-f-d2", "ccdv-f-d3", "ccdv-f-d4", "ccdv-f-d5", "ccdv-f-d6", "ccdv-f-d7", "ccdv-f-d8",
+  "ccdv-f-final",
 ];
+/** Certification exams in unlock order: each one opens after the previous exam's final boss. */
+export const EXAMS = [{ id: "ccao-f", code: "CCAO-F" }, { id: "ccdv-f", code: "CCDV-F" }];
 export const COMPANION_IDS = ["mate-d1", "mate-d2", "mate-d3", "mate-d4", "mate-d5", "mate-d6"];
 
 export const SAVE_VERSION = 1;

@@ -1,0 +1,4611 @@
+[
+ {
+  "id": "ccdv-f-d1-001",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "金融機関の開発チームが、顧客向けの月次レポートを生成する機能を実装している。手順は「構成案の作成 → 必須項目の網羅チェック → 本文の執筆 → 英語への翻訳」の4段階で固定されており、各段階の結果を監査ログに残し、再現性の高い出力を得る必要がある。最も適切なアーキテクチャはどれか。",
+  "choices": [
+   "並列化(parallelization)の投票(voting)パターンで同じプロンプトを複数回実行し、多数決で最終レポートを採用する",
+   "プロンプトチェーン(prompt chaining)で構成し、各ステップ間にプログラムによる検証ゲート(gate)を挟んで順次処理する",
+   "単一のLLM呼び出しにすべての手順と制約を詰め込み、1回の推論で監査チェックと翻訳まで同時に完了させる",
+   "自律型エージェント(autonomous agent)に目標とツールだけを渡し、実行順序と完了判断をモデルの裁量に委ねる"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "手順が固定されたサブタスクに明確に分解でき、予測可能性や監査性が求められる場合は、各LLM呼び出しを直列につなぎ中間チェック(gate)を挟むプロンプトチェーン(prompt chaining)が適している。自律型エージェントは手順を予測できない開放型タスク向けであり、固定工程に使うとコストと挙動のばらつきが増える。投票パターンは同一タスクの多角的検証向けで工程分割に向かず、単一呼び出しへの集約は中間検証ができず精度も落ちやすい。",
+  "source": "https://www.anthropic.com/engineering/building-effective-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-002",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "SaaS企業のサポートシステムでは、一般質問・返金申請・技術トラブルの3種類の問い合わせが届く。単一のプロンプトで全種類に対応しようとしたところ、返金手順の厳密化を行うと技術トラブルの回答品質が下がる現象が起きている。また、簡単なFAQは低コストなモデルで処理したい。最も適切なワークフローパターンはどれか。",
+  "choices": [
+   "ルーティング(routing)を導入し、入力を分類して種別ごとの専用プロンプト・ツール・モデルへ振り分ける",
+   "セクション分割(sectioning)で問い合わせを複数の観点へ分解し、各観点を並列処理して回答を統合する",
+   "評価・最適化ループ(evaluator-optimizer)で初回回答を批評モデルに点検させ、品質基準を満たすまで改善する",
+   "プロンプトチェーン(prompt chaining)で意図抽出・下書き作成・表現調整の3段階を順次実行して出力する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "明確に分かれる複数カテゴリの入力があり、片方への最適化が他方の性能を下げる場合や、難易度に応じてモデルを使い分けたい場合はルーティング(routing)で関心事を分離するのが適切である。セクション分割は独立観点の並列分析向け、評価・最適化ループは単一出力の反復改善向け、プロンプトチェーンは固定工程の直列処理向けであり、種別ごとの専用プロンプト・モデル分岐の要件には合致しない。",
+  "source": "https://www.anthropic.com/engineering/building-effective-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-003",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "社内チャットボットでユーザー入力に対する回答生成と、不適切な要求やポリシー違反の検知（ガードレール）の両方を実装する必要がある。1つのLLM呼び出しに回答生成と安全性審査の両方を兼任させたところ、審査漏れや回答品質の低下が目立っている。レイテンシの増加も抑えたい場合、最も適切なパターンはどれか。",
+  "choices": [
+   "オーケストレーター・ワーカー(orchestrator-workers)を使い、中央のLLMに審査タスクの分割方法を動的に計画させる",
+   "評価・最適化ループ(evaluator-optimizer)を使い、回答を出力した後に別モデルから改善フィードバックを受けて書き直させる",
+   "並列化(parallelization)のセクション分割(sectioning)を使い、回答生成と不適切入力の審査を別々のLLM呼び出しで同時実行する",
+   "プロンプトチェーン(prompt chaining)を使い、まず安全性審査を実行してから回答生成、最後に再審査を直列で行う"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "独立した複数観点を同時に処理したい場合、セクション分割(sectioning)の並列化(parallelization)により、一方のLLM呼び出しでユーザー回答を生成しつつ別インスタンスでガードレール審査を並列実行できる。単一呼び出しで兼任するより各観点に集中でき精度が高く、直列チェーンや反復ループと比べてレイテンシ増も抑えられる。オーケストレーター・ワーカーはサブタスクを事前に定義できない動的分割向けのパターンである。",
+  "source": "https://www.anthropic.com/engineering/building-effective-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-005",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "出版社向けの文芸翻訳パイプラインを構築している。初回の翻訳ではニュアンスの取りこぼしが生じやすいが、明確な評価基準に基づいてフィードバックを与えると翻訳品質が着実に向上することが検証済みであり、LLM自身もその批評を適切に生成できる。最も適切なワークフローパターンはどれか。",
+  "choices": [
+   "評価・最適化(evaluator-optimizer)で生成と批評を基準到達まで反復する",
+   "ルーティング(routing)で文体やジャンルに応じて専用の翻訳プロンプトへ振り分けて出力する",
+   "セクション分割(sectioning)で長文を段落単位に並列翻訳し、結合して最終原稿を作成する",
+   "プロンプトチェーン(prompt chaining)で直訳・意訳・校正の3工程を直列に1回ずつ実行する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "明確な評価基準があり、フィードバックによる反復修正で測定可能な改善が見込め、LLM自身も批評を生成できる場合は評価・最適化(evaluator-optimizer)が最適である。ルーティングは分類分岐、セクション分割は並列処理、プロンプトチェーンは固定の直列工程であり、批評を受けて基準到達まで反復する用途には評価・最適化が合致する。",
+  "source": "https://www.anthropic.com/engineering/building-effective-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-006",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "少人数のプロダクトチームが、数十分から数時間かかる非同期のデータ分析・コード実行エージェントを自社アプリに組み込みたい。インフラ運用人員が限られており、エージェントループ、サンドボックス環境、ツール実行基盤、プロンプトキャッシュ(prompt caching)やコンパクション(compaction)を自前で構築・保守したくない。最も適切な選択肢はどれか。",
+  "choices": [
+   "Claude Code CLIの非対話モードをサーバー上のバッチジョブから起動し、コンテナとキューを自社で管理する",
+   "Claude Agent SDKをKubernetesクラスタへ配備し、サンドボックスのイメージ強化とスケーリングを運用する",
+   "Claude Managed Agentsを採用し、Anthropicが運用するマネージドなハーネスとサンドボックスで実行する",
+   "クライアントSDK(Client SDK)でMessages APIを直接呼び出し、エージェントループと実行基盤を実装する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "長時間・非同期の自律エージェントを最小限のインフラ運用で動かしたい場合、エージェントループ、サンドボックス、ツール実行基盤、プロンプトキャッシュやコンパクションの最適化が組み込まれたClaude Managed Agentsが最適である。Client SDKでの実装、Agent SDKのホスト運用、CLIのバッチ運用はいずれもインフラやループの保守負荷をチーム側が負うことになる。",
+  "source": "https://platform.claude.com/docs/en/managed-agents/overview",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-007",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "企業の開発チームがClaude Managed Agentsの利用を検討している。エージェントは社内VPC内にある非公開のデータベースや社内ファイルにアクセスしてシェルコマンドを実行する必要があり、処理中のファイルやプロセスは自社ネットワーク内に留めたい。一方で、エージェント定義やセッション管理はManaged Agentsの仕組みを活用したい。最も適切な環境構成はどれか。",
+  "choices": [
+   "クラウド環境のままMCPトンネルを使い、Bashやファイル操作の実行プロセスを自社ネットワーク内に置く",
+   "クラウド環境でカスタムツールと送信許可リストを設定し、Anthropic側コンテナからVPC内DBへ接続する",
+   "セルフホストサンドボックスを使い、自社インフラ上のワーカーでBashやファイル操作を実行する",
+   "Agent SDKを自社サーバーへ配備し、Managed Agentsのクラウド環境APIと共有コンテナを直接併用する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "Claude Managed AgentsでBashやファイル操作のプロセスを自社ネットワーク内に留め、非公開の社内サービスへアクセスしたい場合は、セルフホストサンドボックス(self-hosted sandbox)を選択して自社インフラ上のワーカーでツールを実行する。MCPトンネルは非公開MCPサーバーへの接続手段でありBash・ファイル操作を自社側へ移すものではない。クラウド環境の送信許可リストでは非公開VPC内DBへ到達できず、Agent SDKとManaged Agentsのクラウド環境を混在させる構成も要件と異なる。",
+  "source": "https://platform.claude.com/docs/en/managed-agents/choosing-an-environment",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-010",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKを自社インフラでホストしてカスタマーサポート向けエージェントを構築している。1件の問い合わせは数時間から数日にわたり断続的にやり取りされるが、ユーザーからの返信待ちでアイドル時間が非常に長い。アイドル中のコンテナ維持コストを抑えつつ、再開時に過去の会話コンテキストを復元したい。最も適切なセッション運用パターンはどれか。",
+  "choices": [
+   "常駐セッション(long-running sessions)で複数ユーザーのサブプロセスをコンテナに集約し、アイドル中もメモリ上に保持する",
+   "エフェメラルセッション(ephemeral sessions)で毎回コンテナを起動し、ローカルディスク上のトランスクリプトから自動復元する",
+   "ハイブリッドセッション(hybrid sessions)でアイドル時にコンテナを停止し、再開時にSessionStoreから履歴を復元する",
+   "マルチエージェントコンテナ(multi-agent container)で複数顧客のセッションを1コンテナ内の共有環境で常時稼働させる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "複数回のやり取りにまたがりつつ合間のアイドル時間が長いワークロードには、アイドル時にコンテナを停止し再開時にSessionStoreからトランスクリプトを復元するハイブリッドセッション(hybrid sessions)が最適である。エフェメラルセッションはコンテナ破棄でローカル履歴が失われるため再開できず、常駐セッションやマルチエージェントコンテナはアイドル中も稼働コストが発生し顧客分離にも向かない。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/hosting",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-012",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKの常駐セッション(long-running sessions)を複数コンテナで水平スケールさせ、ロードバランサー配下で運用している。ユーザーから同一セッションへの続行メッセージが届いた際、別のコンテナに振り分けられると稼働中のサブプロセスに接続できずエラーになる。最も適切なスケーリング設計はどれか。",
+  "choices": [
+   "SessionStoreを接続すればロードバランサーはラウンドロビンのまま稼働中サブプロセスへ接続できる",
+   "全コンテナでローカルのトランスクリプト保存先を共有ボリュームにし、別コンテナから稼働中サブプロセスを引き継ぐ",
+   "ロードバランサーでsessionIdのコンシステントハッシングを行い、同一セッションを同じコンテナに固定する",
+   "リクエストごとに別コンテナで新しいサブプロセスを起動し、SDKの自動同期機能でメモリ上の実行状態を引き継ぐ"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "Agent SDKは1セッションにつき1つのclaude CLIサブプロセスをstdio経由で維持するステートフルな構造である。常駐セッションを複数コンテナで水平スケールする場合は、ロードバランサーでsessionIdに基づくコンシステントハッシングを行い同一コンテナへ固定(pinning)する必要がある。SessionStoreや共有ボリューム、自動同期によって別コンテナの稼働中サブプロセスへ直接引き継ぐことはできない。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/hosting",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-013",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKのアプリで、機密情報を含む.envファイルの変更を確実に防ぐため、PreToolUseフックにmatcher=\"Write|Edit\"を設定して.envへの書き込みをdenyするようにした。テストしたところ、モデルがBashツールでechoコマンドのリダイレクトを使って.envを上書きできてしまった。この事象の説明と対策として最も適切なものはどれか。",
+  "choices": [
+   "プロンプトの安全指示が不足しているため、システムプロンプトに.env変更禁止ルールを追記してBash経由の書き込みを防ぐ",
+   "matcher=\"Write|Edit\"はBash呼び出しに発火しないため、Bashも対象にするフックやサンドボックス制限を併用する",
+   "matcherの正規表現記法が解釈されていないため、[\"Write\", \"Edit\"]の配列形式へ書き換えて全ファイル書き込みを捕捉する",
+   "PreToolUseフックはBashのリダイレクト先を解析しないため、PostToolUseフックに同じmatcherを追加して変更を巻き戻す"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "PreToolUseフックのmatcher=\"Write|Edit\"はWriteとEditツールの呼び出しにのみ一致するため、ClaudeがBash経由で.envを書き換える場合はフックが発火しない。Bashも監視・制限するフックやOSレベルのサンドボックス設定を併用する必要がある。matcherのパイプ区切りは有効な記法であり、PostToolUseは実行後のため事前阻止できず、プロンプト指示だけでは決定論的に防げない。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/hooks",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-015",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKで1つのPreToolUseイベントに対して2つのフックを登録している。フック1はプロジェクト内ファイルであることを確認してpermissionDecision: \"allow\"を返し、フック2は機密ディレクトリ配下であることを検知してpermissionDecision: \"deny\"を返した。このツール呼び出しはどう扱われるか。",
+  "choices": [
+   "登録順で先に評価されたフック1のallowが優先され、そのままツールが実行される",
+   "後から登録されたフックの判定が上書きするため、登録順を入れ替えるとallowになる",
+   "競合時は最も制限の強いdenyが優先され、順序にかかわらずツール呼び出しは拒否される",
+   "allowとdenyが衝突したためSDKが例外を送出し、セッション全体が中断終了する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "複数のPreToolUseフックが異なる判定を返した場合、優先順位はdeny > defer > ask > allowと定められている。そのため登録順序にかかわらずdenyが優先され、ツール呼び出しはブロックされる。順序依存の上書きや衝突によるセッション中断ではない。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/hooks",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-016",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "ある開発者がPreToolUseフックのレイテンシを削減しようとして、危険コマンド検査のコールバックから{\"async\": true, \"asyncTimeout\": 30000}を返し、バックグラウンドでポリシーAPIを呼んで違反時にdenyを返す実装にした。この実装の問題点として正しいものはどれか。",
+  "choices": [
+   "非同期出力(async: true)はPostToolUseフック専用であり、PreToolUseフックでは無視される",
+   "非同期出力(async: true)は完了を待たず処理を進めるため、ブロックや入力変更には使えない",
+   "asyncTimeoutの単位は秒であり、30000を指定すると長時間待機してタイムアウト停止する",
+   "非同期出力(async: true)を返すと、そのツール呼び出しのPostToolUseフックが発火しなくなる"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "非同期出力(async: true / Pythonではasync_: True)は、エージェントがコールバックの完了を待たず即座に続行するための仕組みであり、ログ送信や通知などの副作用専用である。エージェントはすでに次へ進んでいるため、非同期フックからブロックや入力変更・コンテキスト注入は行えない。なおasyncTimeoutの単位はミリ秒であり、PreToolUseでも利用可能である。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/hooks",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-017",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKで外部ツールや組み込みツールが返す結果に機密トークンが含まれる場合があり、モデルがその出力を読む前にマスク処理済みの内容へ差し替えたい。また、別の要件としてWriteツール実行前に保存先パスを/sandbox配下へ書き換えたい。最も適切なフックと出力フィールドの組み合わせはどれか。",
+  "choices": [
+   "出力差し替えにはPreToolUseでupdatedToolOutputを返し、Writeパスの書き換えにはPostToolUseでupdatedInputを返す",
+   "どちらもNotificationフックを使い、イベント発生時にtool_inputとtool_responseのオブジェクトを直接書き換える",
+   "どちらもPostToolUseフック内でsystemMessageを返すことで、モデルへの入力とツールの実行引数の両方を書き換える",
+   "出力差し替えにはPostToolUseでupdatedToolOutputを返し、Writeパスの書き換えにはPreToolUseでupdatedInputを返す"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "ツールの実行前に引数を書き換えるにはPreToolUseフックのhookSpecificOutputでupdatedInputを返す。ツール実行後にモデルへ渡す出力を差し替えるにはPostToolUseフックのhookSpecificOutputでupdatedToolOutputを返す（組み込み・MCPツールの両方に対応）。PreToolUseの時点ではまだ出力が存在せず、PostToolUseではすでにツール実行後であり、systemMessageやNotificationでは入出力の書き換えはできない。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/hooks",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-018",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "multi",
+  "question": "Claude Agent SDKにおける権限評価フロー(permission evaluation flow)の挙動について正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "permission_modeにbypassPermissionsを設定しても、disallowed_toolsなどのdenyルールに一致したツール呼び出しは拒否される",
+   "denyルールはcanUseToolコールバックの後に評価されるため、canUseToolが許可すればdenyルールを上書きできる",
+   "permission_modeにbypassPermissionsを設定しallowed_tools=[\"Read\"]を指定すれば、Read以外のツールはすべて自動拒否される",
+   "PreToolUseフックがallowを返しても、その後に評価されるdenyルール(disallowed_tools等)やaskルールはスキップされない",
+   "allowed_toolsに列挙したツールでも、必ず最終ステップのcanUseToolコールバックが呼び出されて二重チェックされる"
+  ],
+  "answers": [
+   0,
+   3
+  ],
+  "explanation": "Agent SDKの権限評価は「1. Hooks → 2. Deny rules → 3. Ask rules → 4. Permission mode → 5. Allow rules → 6. canUseTool」の順で行われる。フックがallowを返してもdeny/askルールは評価され、denyルールはbypassPermissionsモードでも常に拒否として働く。逆にallowed_tools等で事前承認された通常の呼び出しはcanUseToolをスキップし、allowed_toolsはbypassPermissionsの許可対象を制限する仕組みではない。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/permissions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-019",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "CIパイプライン上で人間の承認操作なしに動く読み取り専用のコード監査エージェントをClaude Agent SDKで構築したい。Read・Glob・Grepは自動許可し、それ以外の承認が必要なツール呼び出し（EditやWrite、変更系Bashなど）はプロンプト待ちで停止させず即座に拒否したい。最も適切な設定はどれか。",
+  "choices": [
+   "allowed_tools=[\"Read\", \"Glob\", \"Grep\"]とpermission_mode=\"bypassPermissions\"を組み合わせる",
+   "allowed_tools=[\"Read\", \"Glob\", \"Grep\"]とpermission_mode=\"acceptEdits\"を組み合わせる",
+   "allowed_tools=[\"Read\", \"Glob\", \"Grep\"]とpermission_mode=\"dontAsk\"を組み合わせる",
+   "allowed_tools=[\"*\"]とpermission_mode=\"default\"を組み合わせ、canUseToolコールバックを未設定にする"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "ヘッドレス環境で特定ツールのみ自動許可し、承認が必要なその他ツールをすべて拒否するロックダウン構成では、allowed_toolsとpermission_mode=\"dontAsk\"の組み合わせが推奨される。bypassPermissionsはallowed_tools外のツールも自動許可してしまい、acceptEditsはファイル編集を自動許可してしまう。またallowed_tools=[\"*\"]のようなアンカーなしのワイルドカードは無視される。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/permissions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-020",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKで作業ディレクトリ配下のsecretsディレクトリへの書き込みを禁止するため、開発者がdisallowed_tools=[\"Write(/secrets/**)\"]を設定したところ、Writeツールによる書き込みがブロックされなかった。原因と正しい修正はどれか。",
+  "choices": [
+   "組み込みツールのパス単位の禁止はdisallowed_toolsで定義できないため、必ずcanUseToolコールバック側で実装する",
+   "作業ディレクトリ相対パスでは先頭に//を付ける仕様のため、ルールをWrite(//secrets/**)という記法へ変更する",
+   "Edit(path)がWrite・Edit・NotebookEditの書き込みツール全体を対象とするため、Edit(/secrets/**)へ変更する",
+   "disallowed_toolsではワイルドカード**が解釈されない仕様のため、保護対象ファイル名を1件ずつフルパスで列挙する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "パスパターン付きルールではEdit(path)がEdit・Write・NotebookEditのすべての組み込みファイル書き込みツールを統括する。Write(path)やNotebookEdit(path)と書いても一致せず効果がないため、Edit(/secrets/**)と指定する。なお//pathは絶対パス、単一の/pathは作業ディレクトリ基準のパスを表す。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/permissions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-021",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "メインセッションをpermissionMode: \"plan\"で実行し、大きな変更の前に必ず計画レビューを挟む運用にしている。このセッション内で、AgentDefinitionにpermissionMode: \"acceptEdits\"を指定したサブエージェントを起動した場合、そのサブエージェントによるソースファイルへのEdit呼び出しはどう扱われるか。",
+  "choices": [
+   "サブエージェントはメインのplanモードを引き継がずdefaultモードへ戻るため、allowedToolsにEditがあれば自動承認される",
+   "サブエージェント個別のacceptEdits設定がメインより優先されるため、承認プロンプトなしで即座にファイルが編集される",
+   "サブエージェントの権限モード指定がメインセッションのplanと競合するため、サブエージェントの起動自体がエラーになる",
+   "メインセッションのplanモードが継承されるため、Edit呼び出しは自動承認されずcanUseToolコールバックへ回る"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "メインセッションがplan、acceptEdits、auto、bypassPermissionsのいずれかの場合、サブエージェントはメインセッションの権限モードを継承する。したがってメインがplanモードならサブエージェントにacceptEditsを指定していてもplanモードが維持され、ファイル編集はcanUseToolコールバックへ回り計画レビューを迂回できない。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/permissions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-022",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "multi",
+  "question": "本番のClaude Agent SDKエージェントで暴走と過剰課金を防ぐため、max_turnsとmax_budget_usd(TypeScriptではmaxTurnsとmaxBudgetUsd)を設定する。これらの制限の動作仕様として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "max_turnsはツール実行ターンに加え最終テキスト応答も数えるため、余裕がないとerror_max_turnsとなりresultは得られない",
+   "上限エラーで終了した場合はResultMessageを返さず例外を送出するため、ResultMessageからsession_idを取得できない",
+   "max_budget_usdはメインエージェントのAPI呼び出し分のみを計上するため、サブエージェントの消費分は別途合算して監視する",
+   "max_budget_usdは応答のトークン使用量受信後に比較するため、到達時の応答分や停止前のサブエージェント分だけ上限を超える場合がある",
+   "error_max_turnsやerror_max_budget_usdで終了した場合でも、ResultMessageのresultフィールドに直前の途中結果テキストが格納される"
+  ],
+  "answers": [
+   0,
+   3
+  ],
+  "explanation": "max_turnsはツール実行ターンだけでなく最終テキスト応答のターンもカウントし、上限到達時のResultMessage(error_max_turns)にはresultフィールドが存在しない。またmax_budget_usdは応答受信後に消費額を比較するため、到達時の応答分や停止前のサブエージェント分だけ上限を超える可能性がありヘッドルームを見込む必要がある。なお予算上限はサブエージェントの消費も含み、単発query()はエラー結果のResultMessage（session_id等を含む）をyieldした後に例外を送出する。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-023",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Messages APIでクライアント実行型ツール(client-executed tools)を使うカスタムエージェントループを実装している。現在、モデルがテキストを含む応答を返したらループを終了する判定にしていたところ、テキストとtool_useブロックが同時に返ったターンでツールが実行されず処理が途中で止まってしまった。最も適切なループ継続・終了条件はどれか。",
+  "choices": [
+   "応答のcontent配列の先頭ブロックがtool_useである間はループを続け、textが先頭に来たら完了とする",
+   "HTTPステータスが200の間はループを続け、content配列が空になった応答を受け取った時点で完了とする",
+   "stop_reasonが\"tool_use\"の間はツールを実行してtool_resultを返し、それ以外の値で終了・分岐する",
+   "stop_reasonが\"end_turn\"になるまで無条件にループを継続し、max_tokensやrefusalでも次ターンを送る"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "クライアント実行型ツールの標準的なエージェントループは、stop_reason == \"tool_use\"を継続条件とするwhileループで組む。Claudeはテキストブロックとtool_useブロックを同時に返すことがあるためテキストの有無で終了判定してはならず、end_turn・max_tokens・stop_sequence・refusalなど\"tool_use\"以外のstop_reasonでループを抜けて適切に分岐処理する。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-024",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Messages APIでweb_searchなどのサーバー実行型ツール(server-executed tools)を有効にして複雑な調査リクエストを送ったところ、応答のstop_reasonが\"pause_turn\"で返り、最終回答が未完了の状態だった。アプリケーション側で取るべき最も適切な対応はどれか。",
+  "choices": [
+   "サーバー側の反復上限による一時停止なので、返された応答を会話履歴に含めて再送し続行させる",
+   "モデルが安全ポリシーにより応答を拒否した状態なので、エラーを表示して会話セッションを終了する",
+   "server_tool_useに対応する空のtool_resultをクライアント側で作成し、ユーザーメッセージとして返す",
+   "サーバー実行型ツールの1ターン上限を超えたため、ユーザーへ質問を複数に分割して再入力してもらう"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "サーバー実行型ツールはAnthropic側のループで複数回反復実行されるが、内部の反復上限に達するとstop_reason: \"pause_turn\"で一時停止した応答を返す。クライアントはサーバーツールのtool_resultを作る必要はなく、一時停止した応答を含む会話履歴をそのまま再送することで続きを実行できる。なお拒否は\"refusal\"であり\"pause_turn\"ではない。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-025",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Messages APIでクライアント実行型ツールとサーバー実行型ツールを併用している。あるターンでClaudeが両方のツールを並列呼び出しした結果、stop_reason: \"tool_use\"とともに、クライアント用のtool_useブロックと、まだ結果ブロックが存在しないserver_tool_useブロックが返ってきた。次のリクエストでアプリが送るべき内容はどれか。",
+  "choices": [
+   "server_tool_useブロックをアシスタントの履歴から削除し、クライアント用ツールのtool_resultを返送する",
+   "クライアント用とサーバー用の両ツールを自社側で実行し、両方の結果に対応するtool_resultを返送する",
+   "server_tool_useの結果が欠落しているため一時障害とみなし、直前のユーザーメッセージから再送する",
+   "server_tool_useを含むアシスタント応答をそのまま履歴に残し、クライアント用ツールのtool_resultのみ返送する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "同一の並列呼び出しグループにクライアントツールとサーバーツールが混在すると、APIはサーバーツール実行前にstop_reason: \"tool_use\"で制御をクライアントへ返し、結果未添付のserver_tool_useブロックを含める。クライアントは自社側のツールだけを実行してtool_resultを返送すればよく、サーバーツール用のtool_resultを作成したりブロックを削除したりしてはいけない。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-026",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKで、メインエージェントが特定ファイル群の調査結果を踏まえて非フォーク型のカスタムサブエージェント(security-reviewer)を呼び出した。ところがサブエージェントは「対象ファイルパスや直前のエラー内容がわからない」と応答して分析に失敗している。原因と修正方法として最も適切なものはどれか。",
+  "choices": [
+   "親の会話履歴は引き継がれないため、必要なファイルパスやエラー情報をAgentツールのプロンプトへ含める",
+   "サブエージェントの既定ターン数が少ないため、AgentDefinitionのmaxTurnsを引き上げて再探索させる",
+   "プロジェクトのCLAUDE.mdが読み込まれないため、設定ファイル全文をAgentDefinitionのpromptへ複製する",
+   "親のツール定義が引き継がれないため、AgentDefinitionのtools配列に組み込みツールを明示的に列挙する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "フォーク(fork)以外のサブエージェントは新しいコンテキストウィンドウで開始し、親の会話履歴・ツール結果・親のシステムプロンプトを受け取らない。親から渡される情報はAgentツールのプロンプト文字列だけであるため、ファイルパスやエラー詳細、判断事項はそのプロンプトに明示的に含める必要がある。なおCLAUDE.mdはsettingSources経由で読み込まれ、tools省略時はサブエージェント利用可能ツールを継承する。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/subagents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-027",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKでカスタムサブエージェントに詳細な脆弱性診断レポートを作成させたところ、サブエージェント自体は全項目を網羅した報告を返したのに、メインエージェントの最終回答では重要な指摘が要約・省略されてユーザーに届かない。またログ上でどのメッセージがサブエージェント内から出たかも判別したい。最も適切な対応はどれか。",
+  "choices": [
+   "AgentDefinitionのbackgroundをtrueへ変更し、サブエージェント出力を親経由せず直接ユーザーへ返す",
+   "メインのprompt等で原文保持を指示し、parent_tool_use_idでサブエージェント由来のメッセージを判別する",
+   "サブエージェントのmodelを\"inherit\"へ統一し、親エージェント側の要約処理を無効化してログも統合する",
+   "サブエージェントの出力へ<system-reminder>タグを付けさせ、親の要約を抑止しつつタグで由来を判別する"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "親エージェントはサブエージェントの最終報告を受け取った後に自身で要約して回答することがあるため、原文をそのままユーザーへ返したい場合はメインのquery()のpromptやsystemPromptに明示的に指示する。またサブエージェント内から出力されたメッセージにはparent_tool_use_idが付与されるためそれで判別できる。なお<system-reminder>のような制御タグ模倣はハーネスの出力スキャンで無害化される。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/subagents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-028",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKのアプリケーションで、機密情報を含む親セッションの会話履歴全体がサブエージェントへそのまま複製されることを防ぎたい。一方で、明示的に定義した読み取り専用のカスタムサブエージェントは引き続き利用できるようにしたい。最も適切な設定はどれか。",
+  "choices": [
+   "AgentDefinitionのomitClaudeMdをtrueに設定し、親セッションからサブエージェントへの履歴複製を止める",
+   "環境変数CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=0を設定し、カスタムサブエージェント以外の起動を止める",
+   "disallowed_tools=[\"Agent\"]を設定し、メインエージェントからのサブエージェント委譲ツールを無効化する",
+   "disallowed_tools=[\"Agent(fork)\"]を設定し、親会話を複製するフォーク型サブエージェントの起動を拒否する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "フォーク型サブエージェント(subagent_type: \"fork\")は親のこれまでの会話履歴を丸ごと複製して開始するが、disallowed_tools(TypeScriptではdisallowedTools)に\"Agent(fork)\"を指定するとフォークだけをピンポイントで禁止でき、他のカスタムサブエージェントは引き続き実行できる。\"Agent\"全体を禁止するとカスタムサブエージェントも使えなくなり、omitClaudeMdはCLAUDE.md読み込みの抑止用である。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/subagents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-029",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKでカスタムサブエージェント(endpoint-finder)が大量のAPI定義を調査した直後にmaxTurnsへ達して途中終了した。前の調査コンテキストを活かして同じサブエージェントの続きを実行させたい。プログラム側からサブエージェントを再開(resume)するために必要な手順はどれか。",
+  "choices": [
+   "2回目のquery()で組み込みのExploreエージェントへ切り替え、途中終了したカスタム定義の履歴を引き継ぐ",
+   "Agentツール結果のagentIdを新しいquery()のresumeオプションへ直接渡し、単独で続きを実行させる",
+   "初回のsession_idとagentIdを取得し、resumeと同一agents定義を渡してプロンプトで再開を指示する",
+   "サブエージェントのトランスクリプトはメイン終了時に破棄されるため、新しいセッションで再調査を行う"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "サブエージェントのトランスクリプトは別ファイルに永続化されており、再開するには初回query()のsession_idとAgentツール結果内のagentIdを取得し、2回目のquery()にresume=session_idおよび同一のagents定義を渡したうえでプロンプトから該当agentIdの再開を指示する。なおExplore/Planの組み込みエージェントはagentIdを出力しない場合があるため再開用途にはカスタムまたはgeneral-purposeを使う。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/subagents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-030",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "multi",
+  "question": "Claude Agent SDKのアプリで、1つのプロンプトを契機にサブエージェントがさらに孫サブエージェントを連鎖起動し、同時実行数とAPI費用が急増する事象が発生した。サブエージェントのネスト深さ・同時実行数・総コストを抑制するための仕様として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "TypeScript SDKのoptions.envは既存環境とマージされるため、対象変数のみを渡して設定する",
+   "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=\"1\"でサブエージェントからの孫起動を禁止する",
+   "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTSとmax_budget_usdで同時数と総支出を制限する",
+   "max_budget_usdの上限到達後もバックグラウンド稼働中のサブエージェントは完了まで継続する",
+   "query()のmax_turnsを小さく設定すると、配下のサブエージェントの深さと同時数も1へ連動制限される"
+  ],
+  "answers": [
+   1,
+   2
+  ],
+  "explanation": "サブエージェントの成長を抑えるには、CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH(1にすると孫サブエージェント起動を禁止)、CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS(同時実行数上限)、およびサブエージェントの消費も含むmax_budget_usd / maxBudgetUsdを組み合わせる。上限到達時はバックグラウンドのサブエージェントも停止される。またTypeScript SDKのenvは環境を置き換えるため...process.envの展開が必要である。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/subagents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-031",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKで複数の社内APIからメトリクスを照会する読み取り専用のカスタムツールを作成した。モデルが1ターンに5件のメトリクス照会ツールを同時要求しているにもかかわらず、トレースを見ると1件ずつ直列実行されてレイテンシが伸びている。並列実行を有効にするための最も適切な修正はどれか。",
+  "choices": [
+   "カスタムツールはSDK仕様上並列実行できないため、Bashツールからcurlをバックグラウンド実行する構成へ移す",
+   "permission_modeを\"bypassPermissions\"へ変更し、カスタムツールや状態変更ツールも並列実行対象に含める",
+   "query()のオプションでinclude_partial_messages=Trueを有効にし、ツールハンドラを非同期並列化させる",
+   "カスタムツールのアノテーションにreadOnlyHintを設定し、複数呼び出しを安全に並列実行できるようにする"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "Agent SDKはRead・Glob・Grepなど読み取り専用ツールを並列実行できる一方、状態を変更するツール(Edit・Write・Bash等)やカスタムツールは既定で直列実行する。カスタムツールを並列実行させるには、ツール定義のアノテーションにreadOnlyHintを設定する。permission_modeやストリーミング設定では並列化は切り替わらない。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-033",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKで複数ユーザーが同時に利用するWebアプリを構築している。あるユーザーが認証モジュールの分析を終えたセッションから、元のJWT案の履歴を壊さずにOAuth2案を別枝で試したいと要望した。最も適切なセッション操作と注意点の組み合わせはどれか。",
+  "choices": [
+   "resumeに元IDを渡しfork_session=Trueで分岐するが、ファイル変更は分岐されない点に注意する",
+   "fork_session=Trueで分岐すると元のsession_idは上書きされるため、事前に履歴を別ファイルへ退避する",
+   "continue_conversation=Trueで最新セッションを複製すると、複数ユーザー環境でも履歴とファイルが分岐される",
+   "TypeScriptのpersistSession: falseで元IDへ再接続すると、メモリ上で履歴が分岐しディスク変更も元に戻る"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "元の履歴を保持したまま別アプローチを試すには、元のsession_idをresumeに渡しつつfork_session=True(TypeScriptではforkSession: true)で分岐する。分岐後は新しいsession_idが発行され元のセッションはそのまま残るが、フォークが分岐するのは会話履歴のみでありファイルシステム上の編集は共通ディスクへ反映される点に注意が必要である。またマルチユーザー環境で特定セッションを扱う場合は最新セッションを拾うcontinueではなくresumeを使う。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/sessions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-034",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKのコード編集エージェントでファイルチェックポイント(file checkpointing)を有効にし、意図しない変更が起きた際にrewind_files()(TypeScriptではrewindFiles())でロールバックできるようにした。この機能の挙動と制約として正しいものはどれか。",
+  "choices": [
+   "rewind_files()はディスク上のファイルと会話履歴の両方を巻き戻し、Bashのsed -iによる変更も元に戻す",
+   "replay-user-messagesと組み合わせて復元点を得るが、Bash単独変更やサブエージェント編集・会話履歴は戻らない",
+   "ファイルチェックポイントはgit管理下のコミット済みファイルが対象のため、Writeで新規作成したファイルは残る",
+   "ツール結果を運ぶUserMessageのUUIDをrewind_files()へ渡すことで、1ターン内のツール単位で巻き戻しができる"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "ファイルチェックポイントはenable_file_checkpointing=Trueとextra_argsのreplay-user-messagesを有効にし、ターン開始プロンプトのUserMessage UUIDを復元点として使う（ツール結果のUserMessage UUIDはチェックポイントではない）。rewind_files()はWrite・Edit・NotebookEditによる変更の復元と新規作成ファイルの削除を行うが、会話履歴は巻き戻さず、Bash単独の変更やサブエージェントの編集も追跡対象外である。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/file-checkpointing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-035",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "長時間稼働するClaude Agent SDKエージェントで、自動コンパクション(automatic compaction)が発生した直後から、初回プロンプトに書いていた「型チェックを通してから完了報告すること」などの永続ルールをモデルが守らなくなった。根本的な再発防止策として最も適切なものはどれか。",
+  "choices": [
+   "初回ユーザープロンプトの冒頭と末尾の両方に重要ルールを重複記載し、要約時の欠落を防ぐ",
+   "auto-compactの発火を抑えるためeffortを\"max\"に設定し、初期指示の保持精度を高める",
+   "永続ルールと要約時の保持項目をsettingSources経由のCLAUDE.mdに配置する",
+   "compact_boundaryを受信したら現在セッションを終了し、新しいセッションで最初からやり直す"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "自動コンパクションは古い会話履歴を要約で置き換えるため、初回プロンプトに書いた細かなルールが欠落することがある。永続的に守らせたいルールは毎リクエスト再注入されるCLAUDE.md(settingSources経由)に置き、コンパクション時に残すべき情報(現在の目標、変更ファイル、テスト結果など)もCLAUDE.mdに記述するのが公式の推奨パターンである。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-036",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "multi",
+  "question": "Messages APIのコンパクション(compaction)機能を用いて長時間エージェントのコンテキスト長を管理しようとしている。オンデマンドコンパクション(compaction on demand)とトークン閾値コンパクション(compaction at a token threshold)の比較として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "オンデマンドコンパクションはメッセージスレッド機能と併用でき、通常呼び出しには非対応である",
+   "どちらの方式もサーバー側では要約を実行しないため、アプリ側で要約呼び出しと履歴書き換えを行う",
+   "トークン閾値コンパクションでは、再挿入した直近ターンのpreserved thinkingが自動で維持される",
+   "オンデマンドコンパクションはアプリが時期を制御でき、作業を止めずバックグラウンドで要約できる",
+   "トークン閾値コンパクションは通常リクエストで自動実行するが、到達リクエスト内で動くためバックグラウンド実行はできない"
+  ],
+  "answers": [
+   3,
+   4
+  ],
+  "explanation": "コンパクションはどちらもClaudeがサーバー側で要約を生成する機能である。オンデマンドコンパクションはアプリが実行タイミングを制御でき、バックグラウンド実行や直近ターンとpreserved thinkingの保持にも対応する（ただしmessage threadsとは併用不可）。一方、閾値コンパクションは通常リクエストにパラメータを付けるだけで簡便だが、閾値到達リクエスト内で同期的に実行され、再挿入ターンのthinkingは保持されない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/compaction",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-037",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Messages APIのメモリツール(memory tool: type=\"memory_20250818\", name=\"memory\")を組み込んだ業務エージェントを実装している。このツールの動作仕組みと実装時に必須となるセキュリティ対策の組み合わせとして最も適切なものはどれか。",
+  "choices": [
+   "メモリファイルはAnthropic側のマネージド領域へ保存されるため、アプリ側でのハンドラ実装やパス検証は不要である",
+   "メモリツールではinput_schemaに全コマンドのJSONスキーマを手動定義し、ツール名もアプリ固有の識別子へ変更する",
+   "クライアント実行型として/memories配下の操作ハンドラを実装し、/memories外へのパストラバーサルを拒否する",
+   "メモリツールを有効にすると全メモリファイルが毎ターンシステムプロンプトへ全量挿入されるため、ファイルサイズ上限を監視する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "メモリツールはクライアント実行型のAnthropic提供スキーマツール（type: \"memory_20250818\", name: \"memory\"で入力スキーマの自前定義は不要）であり、Claudeがオンデマンドで/memories配下を読み書きする操作を要求し、アプリ側のハンドラが自社ストレージに対して実行する。そのためハンドラでは/memoriesディレクトリ外へのパストラバーサルを必ず防ぐ必要がある。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-038",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "複数のコンテキストウィンドウにまたがる大規模Webアプリ開発を自律コーディングエージェントに任せたところ、初回のセッションで全機能を一気に実装しようとして途中でコンテキスト切れになり、後続セッションが半端な状態を見て「完了した」と誤認する失敗が頻発している。この失敗パターンを防ぐためのハーネス設計として最も適切なものはどれか。",
+  "choices": [
+   "初回イニシャライザでJSON機能リスト・進捗ログ・init.shを作り、以降は1機能ずつ進める",
+   "機能要件をMarkdownチェックリストで管理し、後続エージェントが不要テストを整理・削減できるようにする",
+   "単一セッションの自動コンパクション閾値を上限まで引き上げ、全機能を1つのコンテキスト内で一括実装する",
+   "進捗ログの作成を省略してgitの最新差分だけを参照させ、後続エージェントに全体を再探索させて進める"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "複数コンテキストウィンドウにまたがる長期タスクでは、初回にイニシャライザエージェントがJSON形式の機能リスト（全項目passes: false）、claude-progress.txt、init.sh、初期gitコミットを整備し、後続のコーディングエージェントは1機能ずつ進めてクリーンな状態でコミット・進捗記録を残す2段階ハーネスが有効である。なおMarkdownよりJSONの方がモデルの不要な書き換えを防ぎやすく、テスト項目の削除や改変は禁止する。",
+  "source": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-040",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "オーケストレーター・ワーカー型のマルチエージェント調査システムを運用しているが、単純な事実確認の質問に対してリードエージェントが数十体のサブエージェントを起動してしまったり、サブエージェント同士が同じWeb検索を重複実行したりする問題が発生している。プロンプト設計による最も適切な改善策はどれか。",
+  "choices": [
+   "リードエージェントの拡張思考を無効化し、ユーザー質問をそのまま複数サブエージェントへ配布する",
+   "重複検索を避けるため並列起動をやめて1体ずつ直列実行し、前の検索ログ全文を次へ引き渡す",
+   "タスク難易度にかかわらず起動数を固定数とし、重複した検索結果は統合段階でフィルタリングする",
+   "複雑度別の起動数ルールと、目的・形式・ツール・担当境界の委譲指針をプロンプトに組む"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "マルチエージェントシステムでは、抽象的な委譲指示が重複検索や抜け漏れを招き、複雑度の判断基準がないと単純質問に過剰なサブエージェントを起動してしまう。リードエージェントのプロンプトに明確なスケーリング規則（単純調査は1体・比較は2〜4体など）と、目的・出力形式・利用ツール・担当境界を明示する委譲ルールを組み込むことで改善できる。",
+  "source": "https://www.anthropic.com/engineering/multi-agent-research-system",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-041",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "マルチエージェントシステムで、複数の専門サブエージェントが作成した大規模なコードや詳細レポートをテキストでリードエージェントへ返却し、リードエージェントがそれを再出力してユーザーへ渡している。その結果、トークン消費が膨大になり、伝言ゲームのように細部の情報欠落や劣化が起きている。最も適切なアーキテクチャ改善はどれか。",
+  "choices": [
+   "サブエージェントを廃止して単一エージェントへ統合し、全調査ログと最終成果物を1つの会話で扱う",
+   "各サブエージェントの出力を別の中間要約エージェントへ中継させ、段階的に圧縮してからリードへ渡す",
+   "リードエージェントのコンテキスト上限に近づいた時点で、サブエージェントへ出力文字数の削減を指示する",
+   "サブエージェントが成果物を外部ストレージへ直接保存し、リードには軽量な参照だけを返す"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "専門サブエージェントが生成した大きな成果物（コード・レポート・可視化データなど）を会話履歴経由でコーディネーターに丸ごとコピーすると、トークン浪費と「伝言ゲーム(game of telephone)」による情報劣化が起きる。サブエージェントが外部ストレージやファイルシステムへ直接成果物を保存し、軽量な参照だけをリードエージェントへ返すアーティファクト方式が有効である。",
+  "source": "https://www.anthropic.com/engineering/multi-agent-research-system",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-042",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "multi",
+  "question": "本番環境で長時間稼働するステートフルなマルチエージェントシステムを運用・更新する際、障害からの回復性と安全なデプロイを両立するための実践として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "ツール失敗時はエラー連鎖を防ぐため、例外捕捉時にセッションを破棄して最初から全手順を再実行する",
+   "非決定的な動作を調査するため、本番のユーザー会話全文を平文で集中ログへ記録して常時参照する",
+   "更新時は旧版と新版を並行稼働させ、段階的にトラフィックを移すレインボーデプロイを採用する",
+   "障害時はチェックポイントから再開しつつ、ツール失敗情報をモデルへ伝えて代替手段へ適応させる",
+   "無停止更新のため、稼働中セッションの途中でシステムプロンプトとツール定義を直接上書きする"
+  ],
+  "answers": [
+   2,
+   3
+  ],
+  "explanation": "ステートフルな長時間エージェントを安全に更新するには、稼働中セッションを壊さないよう新旧バージョンを並行稼働させて段階移行するレインボーデプロイ(rainbow deployments)が有効である。またエラー発生時は最初からやり直すのではなく、チェックポイントと再開機能に加えてツール失敗をモデルにフィードバックして適応させる設計を組み合わせる。なお監視ではユーザー会話の中身を直接見ずに意思決定パターンや構造をトレースしてプライバシーを保つ。",
+  "source": "https://www.anthropic.com/engineering/multi-agent-research-system",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-044",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "multi",
+  "question": "Claude Agent SDKをステートレスなコンテナ群で運用するにあたり、セッション再開のためにSessionStoreアダプタを導入した。SessionStoreの動作仕様と運用上の注意点として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "SessionStoreを設定するとサブプロセスはローカルディスクへ書き込まず、全状態をリモートへ直接同期保存する",
+   "SessionStoreから再開したセッションが終了した後も、コンテナのローカルディスク上の履歴コピーは常に残る",
+   "ミラーリング対象は会話トランスクリプトであり、CLAUDE.mdや作業ディレクトリの成果物は別で永続化する",
+   "ストア配信に失敗したバッチはローカルへキュー蓄積され、セッション終了時にSDKが一括再送して欠損を防ぐ",
+   "ストア配信失敗時はバッチを破棄しsubtypeが\"mirror_error\"の通知を出して続行するため、監視設定を行う"
+  ],
+  "answers": [
+   2,
+   4
+  ],
+  "explanation": "SessionStoreはトランスクリプトのみをミラーリングするため、CLAUDE.mdや作業ディレクトリの成果物は別の永続化手段が要る。また書き込みはローカルディスク先行のデュアルライト（ベストエフォート）であり、配信失敗時はバッチを破棄しsubtype: \"mirror_error\"のシステムメッセージを出力してクエリを続行するためアラート監視が重要である。なおストアから再開したセッションのローカルコピーは実行終了時に削除される。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/hosting",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-045",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Python版のClaude Agent SDKでチャットUIを構築している。既定のquery()ループでAssistantMessageを表示したところ、テキストが1文字ずつではなくコンテンツブロック完了単位でまとめて表示されてしまう。生成途中のテキストデルタやツール入力チャンクをリアルタイムに受け取るための最も適切な設定はどれか。",
+  "choices": [
+   "include_partial_messages=Trueを設定し、ストリームから届くStreamEventメッセージを処理する",
+   "permission_modeを\"acceptEdits\"へ変更し、AssistantMessageの分割配信を有効にして処理する",
+   "max_turnsを1に固定して複数回query()を呼び出し、UserMessageから途中テキストを取り出す",
+   "SystemMessageのinformationalイベントを購読し、生成途中のトークン差分を逐次画面へ反映する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "Claude Agent SDKでは、既定のAssistantMessageは各コンテンツブロック単位で出力される。リアルタイムにテキストデルタやツール入力チャンクを受け取るにはinclude_partial_messages=True(TypeScriptではincludePartialMessages: true)を指定し、生のAPIストリーミングイベントを含むStreamEventメッセージを処理する。権限モード変更やSystemMessageのinformationalでは部分メッセージ配信は有効にならない。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-049",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKの業務自動化エージェントで、本番データベースへの変更ツール呼び出しが発生した際に現在のターンをいったん終了し、外部の承認ワークフロー完了後にそのツール呼び出しを再開したい。PreToolUseフックがhookSpecificOutput.permissionDecisionとして返すべき値と、その結果得られるstop_reasonの組み合わせはどれか。",
+  "choices": [
+   "permissionDecisionに\"ask\"を返すと、stop_reasonが\"pause_turn\"のResultMessageでセッションが一時停止する",
+   "permissionDecisionに\"allow\"とcontinue: falseを返すと、ツール未実行のまま\"end_turn\"で一時保留される",
+   "permissionDecisionに\"deny\"を返すと、stop_reasonが\"tool_deferred\"となり承認後に同じ呼び出しを再開できる",
+   "permissionDecisionに\"defer\"を返すと、stop_reasonが\"tool_deferred\"のResultMessageでターンが終了する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "PreToolUseフックのhookSpecificOutput.permissionDecisionにはallow・deny・ask・deferの4値を指定できる。\"defer\"を返すと、stop_reasonが\"tool_deferred\"の結果メッセージでターンが終了し、外部承認などの後にツール呼び出しを再開できる。\"ask\"は確認フローへ進み、\"deny\"は拒否として扱われる。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/hooks",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-051",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "Claude Agent SDKのメインセッションでは複雑な設計判断のために推論深度を高く保ちたい一方、ファイル一覧取得や単純なgrep検索だけを担うサブエージェントのトークン消費とレイテンシは抑えたい。推論深度(effort)の最も適切な設定方法はどれか。",
+  "choices": [
+   "サブエージェントのAgentDefinitionでmax_tokensを下げれば、effort未指定でも\"low\"相当になる",
+   "effortを\"low\"にすると拡張思考とツール呼び出しが両方無効になるため、検索系は\"medium\"以上にする",
+   "effortはセッション単位の固定値でサブエージェント別に上書きできないため、全体を\"low\"へ統一する",
+   "メインのeffortを高めにし、単純作業サブエージェントのAgentDefinitionでeffortを\"low\"にする"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "Agent SDKのeffortオプションはquery()のトップレベルでセッション全体に設定できるほか、サブエージェントごとにAgentDefinitionのeffortフィールドでセッション設定を上書きできる。ディレクトリ一覧や単純な検索のような定型作業を担うサブエージェントに\"low\"を指定することで、メインの推論品質を落とさずコストとレイテンシを削減できる。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-052",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "single",
+  "question": "単一プロセス内で動く開発者支援CLIをPython版とTypeScript版のClaude Agent SDKでそれぞれ実装する。同一プロセス内で1つのマルチターン会話を連続実行する際、セッションIDを手動管理せずに会話を継続するための各SDKの標準的な手法の組み合わせはどれか。",
+  "choices": [
+   "Pythonではfork_session=Trueを毎ターン指定して履歴を引き継ぎ、TypeScriptではClaudeSDKClientのインスタンスで接続を維持する",
+   "Python・TypeScriptともにセッションIDの手動保存とresume指定が必須であり、IDなしで会話を継続する仕組みは提供されていない",
+   "PythonはClaudeSDKClientの同一インスタンスを使い、TypeScriptは後続query()にcontinue: trueを渡す",
+   "Pythonではquery()の自動メモリに任せてオプション未指定で連続呼び出し、TypeScriptではV2セッションAPIのcreateSession()を使う"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "単一プロセス内のマルチターン会話では、Python SDKは内部でセッションIDを保持するClaudeSDKClientを使ってclient.query()とclient.receive_response()を繰り返す。TypeScript SDKには同等のクライアントクラスがなく、V2セッションAPIも削除されているため、後続のquery()にcontinue: trueを指定してカレントディレクトリの最新セッションを継続する。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/sessions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d1-053",
+  "pool": "ccdv-f",
+  "group": "d1",
+  "kind": "multi",
+  "question": "Claude Managed Agentsのmultiagent_20261001構成で、エージェントが任意にインラインエージェントを定義することを禁止し、事前登録したエージェントまたは自身のコピーだけに委譲先を限定したい。predefined_agentsおよびinline_agentsの仕様として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "predefined_agentsにバージョン未指定でagent.idを書くと、実行のたびに最新バージョンへ動的に追従する",
+   "subagents.predefined_agentsに登録したエージェントは、workflows.predefined_agentsへも共有登録される",
+   "inline_agentsは既定でdisabledのため、事前定義エージェントを使わない場合のみ明示的にenabledへ変更する",
+   "predefined_agentsに{\"type\": \"self\"}を入れると自身のコピーへ委譲でき、セッション設定上書きも適用される",
+   "inline_agentsをdisabledにする場合はpredefined_agentsに1件以上必要で、空だと400エラーになる"
+  ],
+  "answers": [
+   3,
+   4
+  ],
+  "explanation": "Managed Agentsのmultiagent_20261001ではinline_agentsは既定で有効であり、無効化(disabled)する際は対応するpredefined_agentsに1件以上の登録が必須（空配列は400エラー）である。また{\"type\": \"self\"}を使うと自身のコピーへ委譲でき、セッションのagent構成オーバーライドも引き継がれる。なおsubagentsとworkflowsのpredefined_agentsは別リストであり、version未指定のID参照は作成・更新時の最新バージョンに固定される。",
+  "source": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-001",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "Messages APIで思考機能(thinking)とツール呼び出しを併用するマルチターン対話を実装している。開発者がトークン節約のため、前ターンのアシスタント応答からthinkingブロックを取り除き、textブロックだけを抽出して次ターンのmessages配列へ渡したところ、ツール継続処理で異常が起きた。Messages APIの仕様に沿った正しい履歴の構築方法はどれか。",
+  "choices": [
+   "前ターンのthinkingブロックから署名を除いてテキスト化し、userメッセージの冒頭へ結合する",
+   "アシスタント応答からtextブロックを文字列結合して履歴に残し、tool_useはsystem欄へ移す",
+   "Messages APIはサーバー側で直近ターンを保持するため、次ターンは新しいuser発話を送る",
+   "アシスタント応答のcontent配列を加工せずmessagesへ追加し、次のuserメッセージを送る"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "Messages APIは既定でステートレスであり、毎リクエストで会話履歴全体を送信する必要がある。応答のcontent配列にはthinkingブロックやtool_useブロックが含まれることがあり、特にツール利用中はこれらを変更せずそのままassistantメッセージとして履歴へ追加し、次のuserメッセージを続けて送らなければならない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-002",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "既存のアプリケーションをAPIバージョン2026-10-21およびClaude 5系モデルへ移行したところ、これまで正常に動いていたMessages APIリクエストが400エラーで拒否されるようになった。ペイロードにはmodel、max_tokens、temperature: 0.2、messagesが含まれている。原因と最も適切な修正はどれか。",
+  "choices": [
+   "temperatureの既定値が0.0に変更されたため、temperature: 0.0とtop_p: 1.0を明示指定して再送する",
+   "temperature・top_p・top_kは非対応となったためリクエストから除外し、出力傾向はプロンプトで制御する",
+   "2026-10-21ではmax_tokensが廃止されたため、max_tokensを削除してmax_output_lengthへ置き換える",
+   "Claude 5系ではmessages配列のroleにsystemロールが必須となったため、先頭へsystemメッセージを追加する"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "Claude 4.7以降のモデルおよびAPIバージョン2026-10-21以降では、temperature・top_p・top_kのサンプリングパラメータはサポートされておらず、2026-10-21では既定値を含め値を指定すると400エラーになる。ペイロードからこれらのパラメータを除外し、プロンプトの指示でモデルの振る舞いを制御するのが正しい対処である。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-003",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "Messages APIでツール実行後にClaudeへ結果を返したところ、本文が空（2〜3トークン程度）のままstop_reason: \"end_turn\"で応答が終了してしまう現象が多発している。リクエストのuserメッセージを確認すると、tool_resultブロックの直後に{\"type\": \"text\", \"text\": \"結果です\"}という補足テキストブロックを毎回追加していた。最も適切な修正はどれか。",
+  "choices": [
+   "tool_resultブロックの直後に余分なtextブロックを付けず、tool_resultブロックを直接送信する",
+   "max_tokensの値を2倍に引き上げ、モデルが空応答で終了せず本文を生成する余白を確保する",
+   "stop_sequencesに空文字列を指定し、モデルが本文なしでend_turnを返せないように制約する",
+   "tool_resultのroleをuserからtoolへ変更し、直後に空文字のassistantメッセージを追加する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "tool_resultブロックの直後にテキストブロックを付け加えると、会話履歴上「ツール結果の直後にユーザー発話が続く」パターンが形成され、Claudeが自身のターンを完了したと判断して空のend_turn応答を返す原因になる。不要なテキストブロックを添えず、tool_resultブロックをそのまま送ることで防げる。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-004",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "Messages APIのレスポンスでHTTPステータスは200だが、stop_reasonが\"refusal\"で返ってくるケースを適切に処理したい。拒否の理由となったポリシーカテゴリを特定し、フォールバック処理へ分岐させるための最も適切な実装はどれか。",
+  "choices": [
+   "HTTP 403例外を捕捉するcatchブロックを追加し、エラー本文のmessage文字列を正規表現で解析する",
+   "content配列の先頭thinkingブロックを復号し、内部の推論ログから安全フィルタのスコアを算出する",
+   "レスポンスのstop_sequenceフィールドを参照して拒否理由を取得し、同じモデルへ指数バックオフで再送する",
+   "レスポンスのstop_detailsオブジェクトを確認してポリシーカテゴリを特定し、フォールバックモデル等で対処する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "モデルが応答を拒否した場合、Messages APIはHTTPエラーではなく正常レスポンス(HTTP 200)でstop_reason: \"refusal\"を返し、ポリシーカテゴリを示すstop_detailsオブジェクトを含める。アプリではstop_detailsを確認して適切にフォールバックモデルへの再試行や案内処理へ分岐させる。thinkingブロックの署名は暗号化されており復号できない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-005",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "長文レポートを生成するMessages API統合で、応答のstop_reasonとして\"model_context_window_exceeded\"が返された。この値の意味と、アプリケーション側での扱いとして正しいものはどれか。",
+  "choices": [
+   "サーバー実行型ツールの反復上限に達して一時停止したため、応答をそのまま再送すれば続きが出る",
+   "モデルのコンテキストウィンドウ全体を使い切って停止したため、出力が途中で切れたものとして扱う",
+   "指定したstop_sequencesのいずれかに一致して終了したため、応答は正常完了としてそのまま利用する",
+   "リクエストのmax_tokens指定が小さすぎたため、入力履歴を減らさずmax_tokensだけ増やして再送する"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "stop_reason: \"model_context_window_exceeded\"は、生成途中でモデルのコンテキストウィンドウ上限を満たして停止したことを示すため、応答は途中で切れた(truncated)ものとして扱う必要がある。max_tokens到達時は\"max_tokens\"、停止文字列一致は\"stop_sequence\"、サーバーツール反復上限は\"pause_turn\"が返る。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-006",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "バックエンドのバッチ処理で、max_tokensに128000を設定した長文解析リクエストをPython SDKのMessages APIへ送りたい。画面への逐次表示は不要で、最終的に完成したMessageオブジェクトを受け取ればよいが、非ストリーミング呼び出しではHTTPタイムアウトが発生しやすい。最も適切な実装方法はどれか。",
+  "choices": [
+   "client.messages.stream()のコンテキストでstream.get_final_message()を呼ぶ",
+   "stream=TrueでSSEイベントを自前パースし、デルタ受信のたびにDBへ保存して結合する",
+   "max_tokensを4096へ分割し、同じプロンプトを複数回並列送信してテキストを連結する",
+   "client.messages.create()のままtimeoutを延長し、タイムアウト発生時に最初から再送する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "大きなmax_tokensを指定する長時間生成ではHTTPタイムアウトを避けるためストリーミングが求められる。逐次処理が不要な場合でも、Python SDKのstream.get_final_message()（TypeScriptではstream.finalMessage()）を使えば内部的にストリーミング通信を行いつつ、create()と同一形式の完成したMessageオブジェクトを取得できる。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-007",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "Messages APIのストリーミング応答(SSE)でツール呼び出しを自前処理している。content_block_deltaイベントでinput_json_deltaが届くたびにjson.loads()でパースしたところ、JSONDecodeErrorが頻発してツール実行が失敗している。原因と正しい実装はどれか。",
+  "choices": [
+   "ツール利用時はストリーミング非対応のため、toolsを指定するリクエストではstreamをfalseにする",
+   "input_json_deltaは部分JSON文字列のため、content_block_stopまで連結してパースする",
+   "ツール引数はcontent_block_startに一括格納されるため、input_json_deltaは読み飛ばす",
+   "input_json_deltaの値はBase64エンコードされているため、各デルタを復号してからパースする"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "ストリーミング時のtool_useブロックに対するinput_json_deltaは、最大粒度の配信のため部分的なJSON文字列片(partial JSON strings)として送られる。そのため各デルタ単体では有効なJSONにならない。content_block_stopまで文字列を連結してからパースするか、部分JSONパーサやSDKのストリーミングヘルパーを利用する。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-008",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "multi",
+  "question": "Messages APIのSSEストリーミングを本番アプリへ組み込むにあたり、異常系や将来の仕様拡張に耐えるイベントハンドラを設計している。ストリーミングのエラー処理およびイベント処理の仕様として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "任意回数のpingイベントや将来追加される未知イベント型が届き得るため、未知イベントを安全に処理する",
+   "pingイベントを受信したらサーバー側の無応答タイムアウトが切迫しているため、即座にストリームを再接続する",
+   "公式SDKでストリームを読む場合、生のerrorイベントオブジェクトが通常イベントと同じ形式でループへ渡される",
+   "ストリーム開始後にerrorイベントが発生した場合は、SDKがリクエストを再送して途切れた箇所から再開する",
+   "HTTP 200で開始後もoverloaded_error等のerrorイベントが届くことがあり、SDKは自動リトライしない"
+  ],
+  "answers": [
+   0,
+   4
+  ],
+  "explanation": "SSEストリーミングではHTTP 200応答後にもoverloaded_errorなどのerrorイベントが送られることがあり、SDKはストリームを終了させて例外を発生させるが自動リトライは行わない。またストリームには任意数のpingイベントが含まれ、APIバージョニング方針により新しいイベント型も追加され得るため、未知のイベント型を安全に扱える設計が必要である。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-009",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "本番サービスのMessages API呼び出しでHTTP 429(rate_limit_error)が継続的に発生し、バックオフ付きリトライを繰り返しても回復しない。レスポンスにはretry-afterヘッダーが付いておらず、error.details.error_codeに\"enforced_spend_limit_reached\"が含まれていた。このエラーの原因と適切な対処はどれか。",
+  "choices": [
+   "APIキーの署名検証に失敗した状態のため、新しいリクエストIDを発行して認証ヘッダーを付け直す",
+   "利用ティアの月間支出上限に達した状態であり回復まで失敗し続けるため、リトライを打ち切って管理者へ通知する",
+   "短時間の急激なトラフィック増によるランプ制限のため、retry-afterなしで5秒間隔のリトライを無制限に続ける",
+   "リクエストペイロードが128 MBの上限を超過した状態のため、入力テキストを圧縮して即時再送する"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "HTTP 429(rate_limit_error)は一時的なレート制限だけでなく、利用ティアの月間支出上限到達時にも返される。Messages APIではerror.details.error_codeに\"enforced_spend_limit_reached\"が付き、retry-afterヘッダーなしでアクセス再開まで失敗し続けるため、リトライ回数を制限して運用者へ通知・対処する必要がある。",
+  "source": "https://platform.claude.com/docs/en/api/errors",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-010",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "社内のフロントエンド開発者がブラウザのJavaScriptからClaude APIへ直接リクエストを送ったところ、HTTP 401(authentication_error)が返り、メッセージ冒頭に「CORS requests are not allowed for this Organization because of custom retention settings」と表示された。原因と正しい修正はどれか。",
+  "choices": [
+   "ブラウザのfetch呼び出しにanthropic-dangerous-direct-browser-accessヘッダーを追加してCORS許可を得る",
+   "組織のワークスペース権限が不足しているため、ブラウザ側でAdmin APIキーを使用してリクエストを再実行する",
+   "ZDRなどの保持設定によりブラウザ直接送信(Originヘッダー付き)が拒否されているため、自社バックエンド経由で呼び出す",
+   "APIキーが期限切れまたは失効しているため、Claude Consoleで新しいキーを発行してフロントエンドへ差し替える"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "メッセージが「CORS requests are not allowed for this Organization」で始まる401エラーは認証キー自体の不備ではなく、ブラウザが付与するOriginヘッダーを伴う直接リクエストが組織のデータ保持設定（ZDRなど）や組織設定により拒否されている状態である。ブラウザ側のリクエスト変更では解決せず、自社バックエンドサーバー経由でAPIを呼び出す必要がある。",
+  "source": "https://platform.claude.com/docs/en/api/errors",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-011",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "multi",
+  "question": "PythonおよびTypeScriptの公式Anthropic SDKを使ったAPI統合で、リトライ制御とエラー回復の設計を見直している。公式SDKの既定のリトライ動作として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "x-should-retryヘッダーがfalseのHTTP 500エラーであっても、5xx系は既定ルールにより2回まで再試行される",
+   "既定で最大2回リトライ(合計3試行)を行い、max_retries(maxRetries)を0にすると無効化できる",
+   "x-should-retryヘッダーがあればその指示に従い、待機時間はretry-afterヘッダーがあれば優先する",
+   "HTTP 400(invalid_request_error)や401(authentication_error)も既定で最大2回まで指数バックオフで再試行する",
+   "retry-afterヘッダーが無い場合は固定で60秒待機してから再試行するため、リアルタイム用途では調整が要る"
+  ],
+  "answers": [
+   1,
+   2
+  ],
+  "explanation": "公式SDKは既定で最大2回（合計3試行）リトライを行い、max_retries / maxRetries=0で無効化できる。リトライ可否はx-should-retryヘッダー（true/false）を最優先に従い、無い場合は接続エラー・タイムアウト・408・409・429・500以上を対象とする。待機時間はretry-afterヘッダーを優先し、無い場合は0.5〜8秒の指数バックオフを用いる。400や401はリトライ対象外である。",
+  "source": "https://platform.claude.com/docs/en/api/errors",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-012",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "Messages APIを自社HTTPクライアントで直接呼び出すラッパーで、エラー種別ごとのリトライ・フォールバック方針を整理している。HTTP 400(invalid_request_error)、HTTP 504(timeout_error)、HTTP 529(overloaded_error)の扱いとして最も適切な組み合わせはどれか。",
+  "choices": [
+   "400はリクエスト修正で対応し、504はストリーミング化を検討し、529はバックオフ再試行する",
+   "400・504・529はいずれも一時障害のため、同一ペイロードのまま固定回数だけ指数バックオフで再送する",
+   "529は組織の課金停止エラーのため再試行せず管理画面を確認し、400と504は瞬断として再送する",
+   "400は認証再取得で再送し、504は形式不備として破棄し、529はモデルIDの誤りとして設定を修正する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "HTTP 400(invalid_request_error)はリクエスト形式・内容の不備や設定済み支出上限到達であり同一内容の再送では直らない。HTTP 504(timeout_error)は処理タイムアウトであり長時間リクエストではストリーミング利用が推奨される。HTTP 529(overloaded_error)はAPI全体の一時的な高負荷による過負荷エラーであり、バックオフ付きリトライやフォールバックの対象となる。",
+  "source": "https://platform.claude.com/docs/en/api/errors",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-013",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "Python版Anthropic SDKでAPI例外を細分化して処理するため、try/except文を上から順に `except anthropic.APIError:`、`except anthropic.InternalServerError:`、`except anthropic.OverloadedError:`、`except anthropic.RateLimitError:`、`except anthropic.EnforcedSpendLimitReachedError:` と書いた。テストしたところ529過負荷や支出上限エラーの専用ハンドラが実行されない。最も適切な修正はどれか。",
+  "choices": [
+   "SDKのOverloadedErrorとEnforcedSpendLimitReachedErrorは廃止済みのため、status_codeを比較して分岐する",
+   "APIErrorを捕捉する前にHTTPErrorを1つ書けば、Pythonが最も具体的なサブクラスの節へ振り分ける",
+   "親クラスはサブクラスも捕捉するため、EnforcedSpendLimitReachedErrorやOverloadedErrorを先に並べる",
+   "max_retriesを0に設定しない限り個別例外クラスは送出されず、APIErrorへ集約される仕様のため無効化する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "Anthropic SDKの例外クラスは継承関係を持ち、親クラス（APIError、InternalServerError、RateLimitErrorなど）はサブクラスも捕捉してしまう。たとえばRateLimitErrorはEnforcedSpendLimitReachedErrorを、InternalServerErrorはOverloadedError(529)やGatewayTimeoutError(504)を捕捉するため、より具体的な狭い例外クラスを先のexcept節に配置する必要がある。",
+  "source": "https://platform.claude.com/docs/en/api/errors",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-014",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "ファーストパーティのClaude APIへ大容量のPDFや複数画像を直接Base64埋め込みで送信したところ、HTTP 413(request_too_large)エラーが発生した。エンドポイントごとのリクエストサイズ上限に基づく、このエラーの理解と対策として最も適切なものはどれか。",
+  "choices": [
+   "Messages APIの上限は500 MBでFiles APIは128 MBのため、分割してBase64のままMessages APIへ送る",
+   "Messages APIの上限は128 MBのため、上限500 MBのFiles APIへ上げてfile_idで参照する",
+   "全エンドポイント共通の上限は32 MBであるため、Files APIへ移行しても同じ413エラーを回避できない",
+   "413エラーは推論サーバーでコンテキスト超過時に返るため、max_tokensを減らせば同じサイズで通過する"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "ファーストパーティのClaude APIにおけるリクエストサイズ上限は、Messages APIおよびToken Counting APIが128 MB、Batch APIが256 MB、Files APIが500 MBであり、超過するとAPIサーバー到達前にCloudflareから413 request_too_largeが返される。大きなファイルはFiles APIへアップロードしてfile_idで参照することでMessages APIのペイロードを小さく保てる。",
+  "source": "https://platform.claude.com/docs/en/api/errors",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-015",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "ECサイトの商品カタログ5万件に対して毎晩AIで要約・カテゴリ分類を一括生成したい。即時応答は不要で翌朝までに結果が揃えばよく、APIコストを大幅に削減したい。ファーストパーティのClaude APIで最も適切な処理方式はどれか。",
+  "choices": [
+   "Token Counting APIへ5万件を送信して事前トークン化を済ませ、通常APIの入力トークン単価を半額にする",
+   "Message Batches APIで非同期バッチ投入し、通常APIの50%の料金で一括処理して結果をポーリング取得する",
+   "リアルタイムのMessages APIへstream=Trueで5万件を同時並列送信し、ストリーミング割引を適用する",
+   "Claude Managed Agentsのクラウドセッションを5万個同時起動し、各セッションで1件ずつ並列処理させる"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "即時応答が不要な大量リクエストの一括処理にはMessage Batches APIが最適である。1バッチあたり最大10万件または256 MBまで非同期処理でき、大半は1時間以内（最大24時間）に完了し、標準API料金の50%で利用できる。ストリーミングやToken Counting APIに50%割引はなく、Managed Agentsの5万セッション同時起動も過剰である。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-016",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "multi",
+  "question": "既存のリアルタイムMessages API呼び出しコードをMessage Batches APIへ移植したところ、バッチ作成時にバリデーションエラーが発生した。また、バッチ内の複数リクエストで共通の長いシステムプロンプトをキャッシュしたい。Message Batches APIの仕様と推奨設定として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "バッチ投入前にmax_tokens: 0のリクエストを先頭へ1件入れておくと、後続リクエスト向けにキャッシュを確実に事前ウォームできる",
+   "Message Batches APIではツール利用(tool use)や拡張思考(thinking)、Vision入力を含むリクエストは投入できずテキスト専用である",
+   "stream: true、speed(Fast mode)、fallbacks、max_tokens: 0はバッチリクエスト非対応のため指定するとバリデーションエラーになる",
+   "バッチ内の全リクエストは同じシステムプロンプトと同一のモデル構成に統一する必要があり、異なる種類のリクエストを混在できない",
+   "バッチ処理は5分以上かかる場合があるため、共通コンテキストのキャッシュヒット率を高めるには1時間キャッシュ期間の利用が推奨される"
+  ],
+  "answers": [
+   2,
+   4
+  ],
+  "explanation": "Message Batches APIはVision・ツール利用・マルチターン・思考機能など大半のリクエストに対応し異なる種類も混在できるが、stream: true・speed・fallbacks・max_tokens: 0（キャッシュ事前ウォーム）は非対応でバリデーションエラーになる。また処理が5分を超えることがあるため、プロンプトキャッシュには1時間のキャッシュ期間(1-hour cache duration)の併用が推奨されている。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-017",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "厳格なZero Data Retention(ZDR)契約が適用される機密データの夜間一括処理に、Message Batches APIの導入を検討している。またバッチ結果の保持期間と識別子(custom_id)の扱いも確認したい。Message Batches APIの仕様として正しいものはどれか。",
+  "choices": [
+   "ワークスペースの支出上限を超過しないよう厳密に1件ずつ直列実行されるため、ZDR環境でもそのまま利用可能である",
+   "バッチは組織全体で共有されるため他ワークスペースのキーからも取得でき、24時間で失効後も結果は永続保持される",
+   "処理完了と同時に結果が消去されるためZDR対象であり、custom_idには任意の日本語文字列やスペースを利用できる",
+   "結果が29日間保持されるためZDR対象外で、custom_idは1〜64文字の英数字・ハイフン・アンダースコアで一意にする"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "Message Batches APIは非同期処理のため結果が作成から29日間ダウンロード可能（24時間以内に未完了のバッチは失効）であり、ZDRの対象外である。各リクエストのcustom_idは1〜64文字の英数字・ハイフン・アンダースコアで一意に指定し、バッチの可視範囲は実行したワークスペース内に限定される。また高スループット並列処理のためワークスペース支出上限をわずかに超える場合がある。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-018",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "社内の業務文書処理アプリで、PDF・CSV・Word(.docx)・Excel(.xlsx)をMessages APIへ取り込んで要約やデータ集計を行いたい。Files APIへアップロードした.xlsxファイルをdocumentブロックのfile_idで直接渡したところエラーになった。多形式ファイル取り込みの正しい設計はどれか。",
+  "choices": [
+   "Files APIは画像専用であり文書ファイルには非対応のため、PDFも含めて全形式を画像化してimageブロックで送る",
+   ".xlsxや.docxをFiles APIへ上げる際にMIMEタイプをapplication/pdfへ変更すればdocumentブロックで読める",
+   ".csvや.mdなどのプレーンテキスト形式もdocumentブロック非対応のため、PDFへ変換してからBase64埋め込みで送る",
+   ".docx/.xlsxはdocument非対応のためテキスト・PDF変換するか、集計ならcontainer_uploadで渡す"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "documentブロックはPDFや明示的にtext/plainとしてアップロードした.txt/.csv/.md等には対応するが、.docxや.xlsxなどのバイナリ形式には非対応である。テキストやPDFへ変換して渡すか、データセットとして集計・分析させたい場合はコード実行ツール(code execution tool)向けにcontainer_uploadブロックでfile_idを渡すのが正しい設計である。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/files",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-019",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "マルチテナント型SaaSで、複数企業（テナント）のユーザーがアップロードした契約書PDFをClaude APIのFiles APIで管理し、Messages APIから参照する設計を進めている。ある実装案では全テナント共通のワークスペースを使い、フロントエンドから送られたfile_idをそのままMessages APIへ渡そうとしている。この設計のリスクと正しい対策はどれか。",
+  "choices": [
+   "Files APIはエンドユーザーIDごとに権限を分離する機能を持つため、アップロード時にuser_idヘッダーを付ければ共有ワークスペースで隔離できる",
+   "ファイルはワークスペース全体からアクセス可能なため、ユーザー指定のfile_idを信頼せずサーバー側でマッピング管理し、テナントごとに専用ワークスペースを分ける",
+   "file_idは会話セッション単位で自動隔離されるため共有ワークスペースでも安全であり、クライアントから受け取ったfile_idを直接渡してよい",
+   "Default Workspaceに保存したファイルは作成したAPIキー以外から読めないため、全テナントをDefault Workspaceへ集約してキーだけ分ける"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "Files APIのファイルはエンドユーザーやセッションではなくワークスペース単位で共有されるため、同一ワークスペースにアクセスできる任意のキーから参照できる（Default WorkspaceはAPI利用権を持つ全ユーザー・サービスアカウントから利用可能）。エンドユーザー由来のfile_idを直接受け入れると他ユーザーの文書を読み取られるリスクがあるため、サーバー側で所有権を管理し、マルチテナントではテナントごとにワークスペースを分離する。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/files",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-020",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "multi",
+  "question": "Files APIを使って入力データやコード実行ツールの生成ファイルを管理するパイプラインを構築している。Files APIのライフサイクル・ダウンロード可否・有効期限(expires_in_seconds)に関する仕様として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "開発者がアップロードしたPDFもGET /v1/files/{file_id}/contentから原本を再ダウンロードできるため、自社ストレージの代替として使える",
+   "アップロード済みファイルは上書きやリネームができず内容更新時は新規アップロードと旧ファイル削除が必要で、expires_in_secondsも作成後に変更できない",
+   "expires_in_secondsを指定したファイルは期限到達前にPATCHエンドポイントで有効期限を延長でき、期限切れ後も30日間はMessages APIから参照できる",
+   "開発者がアップロードしたファイルのdownloadableはfalseであり、ダウンロードできるのはスキルやコード実行ツールが生成したファイルである",
+   "Files APIにアップロードしたファイルはZero Data Retention(ZDR)の対象であり、Messages APIで1回参照された直後に自動削除される"
+  ],
+  "answers": [
+   1,
+   3
+  ],
+  "explanation": "Files APIで開発者がアップロードしたファイルはdownloadable: falseで再ダウンロードできず、ダウンロード可能なのはスキルやコード実行ツールが生成した出力ファイルに限られる。またファイルはイミュータブル（変更・改名不可）で、expires_in_seconds（3,600秒〜7,776,000秒）もアップロード時に1回だけ指定でき後から変更できない。期限切れ後はコンテンツ取得が404になりMessages参照も推論前に失敗する。なおFiles APIはZDR対象外である。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/files",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-021",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "複数クラウド環境（ファーストパーティのClaude APIおよびAmazon Bedrock）の両方に対応する必要がある画像解析アプリを設計している。画像ソースの指定方式とプロンプト内での配置順序について、公式ドキュメントの仕様・推奨に沿った設計はどれか。",
+  "choices": [
+   "Amazon BedrockではBase64画像ソースのみ対応しているため共通実装ではBase64を使い、コンテンツ配列では画像をテキスト質問の前に配置する",
+   "Amazon BedrockでもURL参照とFiles APIのfile_idが利用可能なためURL参照に統一し、テキスト質問を先に置いて画像を末尾へ配置する",
+   "Claude APIはURL参照とfile_id専用でBase64非対応のためプラットフォーム別に分岐し、画像とテキストの順序は品質に影響しない",
+   "Amazon Bedrockでは1画像あたり最大128 MBのURL画像を直接渡せるため、高解像度の原本URLをそのままテキストの後ろに並べる"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "Claude APIではBase64・URL・Files APIのfile_idの3方式で画像を送れるが、Amazon Bedrock（1画像あたり5 MB上限）およびGoogle管理のGoogle Cloud環境ではBase64ソースのみがサポートされる。また長い文書と同様に、画像ブロックをテキスト質問の前に配置するimage-then-text構造が推奨されている。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/vision",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-023",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "Python SDKのclient.messages.parse()とPydanticモデルを使い、メール本文から連絡先とメタデータを構造化出力(structured outputs)で抽出している。ところがメタデータ用に `metadata: dict` と定義したフィールドに対して、Claudeが毎回空の `{}` しか返さない。この挙動の原因と正しい修正はどれか。",
+  "choices": [
+   "additionalPropertiesをtrueへ変更すれば、properties未定義のままでもSDKの既定スキーマ変換で任意キーが自動推論される",
+   "client.messages.parse()は最上位の文字列フィールドしか解釈できないため、metadataをJSON文字列型ではなくCSV文字列として返させる",
+   "SDKがdict型をpropertiesが空のオブジェクトスキーマとして送信するためであり、キーが既知ならネストしたPydanticモデルで明示的に定義する",
+   "PydanticのBaseModelではネスト構造が非対応のため、output_config.formatを使わずプロンプト内のMarkdownコードブロックで抽出する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "Python SDKでPydanticのdictフィールドを使うと、SDKはそれをpropertiesが空のJSONオブジェクトスキーマとして送信するため、制約付きデコーディングによりClaudeは `{}` しか返せなくなる。キーが事前に分かっている場合はネストしたPydanticモデルを定義するのが公式の推奨方法である。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-024",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "Zero Data Retention(ZDR)要件のある業務システムで、Messages APIの構造化出力（output_config.formatによるJSON出力）と厳格ツール利用（strict: true）の導入を検討している。データ保持と併用仕様について正しいものはどれか。",
+  "choices": [
+   "JSON出力の結果はtextブロックではなく専用のstructured_jsonブロックに格納されるため、既存のtextブロック読み込み処理とは互換性がない",
+   "構造化出力は制約文法を永続保存するためプロンプト本文も29日間保持されてZDR対象外となり、strict: trueツールとは同一リクエストで併用できない",
+   "output_config.formatを指定したリクエストではツール利用自体が無効化されるため、JSON出力とツール呼び出しを別々のAPI呼び出しへ分離する",
+   "プロンプトや出力本文は保存されずJSONスキーマのみ最終利用から最大24時間キャッシュされるためZDR適格であり、両機能は同一リクエストで併用できる"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "構造化出力（output_config.format）と厳格ツール利用（strict: true）は同一の文法パイプラインを使い、プロンプトと出力は保存されずJSONスキーマのみ最終利用から最大24時間キャッシュされるためZDR適格（Covered Modelsを除く）である。また両機能は同一リクエストで併用でき、JSON出力は通常のtextコンテンツブロックに返される。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-025",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "multi",
+  "question": "Messages APIでClaude 5系モデル（Claude Opus 5.5など）の思考機能(thinking)を本番システムへ組み込んでいる。思考機能の動作・課金・パラメータ仕様として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "Claude 5系ではthinkingは既定でアダプティブ思考(adaptive)が有効であり、旧来のtype: \"enabled\"とbudget_tokensを送ると400エラーになる",
+   "displayを\"omitted\"にしておけば思考ブロックのトークンは無料になり、max_tokensの消費枠からも除外される",
+   "思考に消費されたトークンはdisplayが\"omitted\"で思考テキストが返らない場合でも出力トークンとして課金され、応答本文とともにmax_tokens上限に算入される",
+   "Claude Opus 5.5ではthinking: {\"type\": \"disabled\"}を指定することで思考機能をオフにし、レイテンシを最小化できる",
+   "displayを\"summarized\"にすると暗号化されていない生の思考連鎖(raw chain of thought)全文が返るため、signatureフィールドの返送は不要になる"
+  ],
+  "answers": [
+   0,
+   2
+  ],
+  "explanation": "思考トークンはdisplay設定が\"omitted\"（Claude 5系の既定）であっても出力トークンとして課金され、応答テキストとともにmax_tokensへ算入される。またClaude 5系では既定でadaptive thinkingが有効であり、budget_tokensを伴うtype: \"enabled\"を送ると400エラーになる（Opus 5.5では\"disabled\"も400エラー）。なお\"summarized\"で返るのは要約であり生の思考連鎖ではなく、signatureはマルチターン・ツール利用で変更せず返送する。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/thinking",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-026",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "大きなソースコード片をツール引数として受け取るWebアプリで、初動レイテンシ短縮のため対象ツールにeager_input_streaming: trueを設定して細粒度ツールストリーミング(fine-grained tool streaming)を有効にした。クライアント実装で新たに考慮すべき挙動として最も適切なものはどれか。",
+  "choices": [
+   "サーバー側のJSON検証やバッファリングが省かれるため、部分JSONや不正JSON・max_tokens途中切断に備えてパースを保護する",
+   "細粒度ストリーミングを有効にすると通常のcontent_block_deltaではなく専用バイナリ形式になるため、別プロトコルのデコーダを組む",
+   "eager_input_streaming: trueを有効にしたツールはサーバー側で完全なJSON検証を行うため、クライアント側の例外処理は簡略化できる",
+   "1つのリクエスト内で複数ツールを定義する場合は全ツールに同じ設定を揃える必要があり、ツール単位での有効・無効の混在はできない"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "細粒度ツールストリーミング(eager_input_streaming: true)はサーバー側のバッファリングとJSON検証を省いて生成途中の引数を配信するため、不完全・不正なJSONやmax_tokens到達による途中切断が起こり得る。クライアントは断片を蓄積してパース処理を保護し、解析不能時のハンドリングを用意する必要がある。なお同じStreaming messagesイベントで届き、ツール単位で個別に設定できる。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-027",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "従来のfine-grained-tool-streaming-2025-05-14ベータヘッダーを付与してMessages APIを呼び出しているアプリへ、新しくcomputer useツールセットを追加したところ、APIからリクエストが拒否されるようになった。カスタムツール側の細粒度ストリーミングを維持しつつ解消する最も適切な方法はどれか。",
+  "choices": [
+   "ベータヘッダーを削除し、細粒度ストリーミングが必要なユーザー定義ツールごとにeager_input_streaming: trueを設定する",
+   "ベータヘッダーを残したままcomputer useツールセットにeager_input_streaming: falseを指定して競合を回避する",
+   "computer useツールセット側にeager_input_streaming: trueを追加し、ベータヘッダーと設定を一致させる",
+   "APIバージョンを2023-06-01へダウングレードし、旧バージョンのヘッダー互換モードで両機能を併用する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "fine-grained-tool-streaming-2025-05-14ベータヘッダーはcomputer useやbrowser useツールセットと併用できず、両方を含むリクエストはAPIに拒否される。ベータヘッダーを削除し、細粒度ストリーミングが必要なユーザー定義ツールに個別でeager_input_streaming: trueを設定することで解消できる。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-028",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "multi",
+  "question": "ファーストパーティのClaude APIで高スループットな文書検索サービスを運用している。Messages APIのITPM(Input Tokens Per Minute)およびOTPM(Output Tokens Per Minute)レート制限の計算仕様として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "inference_geoを\"us\"と\"global\"で使い分けると別々のレート制限プールが割り当てられるため、上限を2倍に拡張できる",
+   "cache_read_input_tokensも通常のinput_tokensと同率でITPMへ算入されるため、プロンプトキャッシュは料金削減のみでスループット向上には寄与しない",
+   "OTPMレート制限は実際に生成された出力トークン数でリアルタイム評価され、リクエストのmax_tokens指定値はOTPM計算に含まれない",
+   "cache_read_input_tokensは既定のITPMレート制限へ算入されず、未キャッシュのinput_tokensとcache_creation_input_tokensが算入される",
+   "OTPMレート制限はリクエスト開始時にmax_tokensの全量を予約消費するため、max_tokensを大きく設定すると429エラーが増えやすくなる"
+  ],
+  "answers": [
+   2,
+   3
+  ],
+  "explanation": "既定のITPMレート制限にはinput_tokens（最後のキャッシュブレークポイント以降）とcache_creation_input_tokensが算入され、cache_read_input_tokensは算入されないため、プロンプトキャッシュは実効スループット向上にも大きく寄与する。またOTPMは実際に生成された出力トークン数で評価されmax_tokens値は影響しない。なおinference_geoを変えても同一レート制限プールを共有する。",
+  "source": "https://platform.claude.com/docs/en/api/rate-limits",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-029",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "利用量が少ない時間帯が続いた直後にキャンペーン開始でトラフィックが急増し、組織のITPM・OTPM上限を大きく下回っているにもかかわらずHTTP 429(rate_limit_error)が発生した。Messages APIのerror.details.error_codeには\"ramp_limit_exceeded\"が返っていた。この制限の仕様として正しいものはどれか。",
+  "choices": [
+   "入力トークンと出力トークンを合算した単一枠で判定され、Fast modeも同一のランプ枠を共有する",
+   "月間支出上限へ到達した際の専用コードであり、翌月1日の00:00 UTCまで全リクエストが止まる",
+   "急増を抑えるランプ制限であり、キャッシュ読込やMessage Batches APIは対象外である",
+   "数秒間のバースト送信は対象外であり、1時間平均の消費量が前日比を超えた場合のみ発動する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "ランプ制限(ramp limits)は直近ピークからの急激な利用量増や数秒間のバースト送信を抑える仕組みで、通常のITPM/OTPM上限未満でも429(error_code: \"ramp_limit_exceeded\")を返す。入力と出力は別集計、Fast modeも別枠であり、キャッシュ読み込みトークンおよびMessage Batches APIはランプ制限の対象外である。",
+  "source": "https://platform.claude.com/docs/en/api/rate-limits",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-030",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "Claude Consoleで組織の月間利用上限をティア上限より低く自主設定(user-configured spend limit)している環境と、自主設定なしでティア自体の月間支出上限(tier spend cap)に達した環境とで、Messages APIのエラー監視ロジックを実装する。それぞれ返されるHTTPステータスとエラー種別の組み合わせはどれか。",
+  "choices": [
+   "どちらの支出上限に達した場合もHTTP 403(permission_error)が返り、retry-afterへ解除時刻が入る",
+   "自主設定上限ではHTTP 402(billing_error)、ティア上限ではHTTP 400(invalid_request_error)が返る",
+   "自主設定上限ではHTTP 400(invalid_request_error)、ティア上限ではHTTP 429(rate_limit_error)が返る",
+   "自主設定上限ではHTTP 429(rate_limit_error)、ティア上限ではHTTP 402(billing_error)が返る"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "ユーザーが自主的に設定した組織・ワークスペースの支出上限に達すると（Claude Codeワークスペースの例外を除き）HTTP 400(invalid_request_error)が返される。一方、利用ティア自体の月間支出上限(spend cap)に達した場合はHTTP 429(rate_limit_error、Messages APIではerror_code: enforced_spend_limit_reached)が返される。",
+  "source": "https://platform.claude.com/docs/en/api/rate-limits",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-031",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "ファーストパーティのClaude APIを固定のanthropic-versionヘッダーで呼び出す本番クライアントを保守している。同一APIバージョンを固定している間でも、AnthropicのAPIバージョニング方針のもとで発生し得る変更に備えて実装しておくべき設計はどれか。",
+  "choices": [
+   "既存の入力パラメータが予告なく廃止される前提で、全リクエストパラメータを毎週自動検証するラッパーを組む",
+   "同一バージョン内では応答スキーマのフィールドも列挙値も固定されるため、未知フィールド検出時は即座に例外で落とす",
+   "エラー種別の発生条件はバージョン固定中も変化しないため、特定エラー文字列への完全一致で業務分岐をハードコードする",
+   "応答オブジェクトへの新規フィールド追加や列挙値・ストリーミングイベント種別の追加に耐えられるよう、未知の値を安全に扱う"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "AnthropicのAPIバージョニング方針では、同一バージョン内で既存の入出力パラメータは維持される一方、新しい任意入力パラメータの追加、出力への新規値追加、特定エラー種別の発生条件変更、列挙値（ストリーミングイベント型など）の新規バリアント追加は行われ得る。そのため未知のフィールドやイベント型を安全に無視・処理する設計が求められる。",
+  "source": "https://platform.claude.com/docs/en/api/versioning",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-032",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "Messages APIのanthropic-versionヘッダーを2023-06-01から2026-10-21へ引き上げたところ、これまで通っていた一部のリクエストが400エラーになった。2026-10-21で新たに400エラーとなる入力はどれか。",
+  "choices": [
+   "userメッセージに、base64ソースのdocumentブロックを直接含めたリクエスト",
+   "userメッセージに、citationsが空配列のtextブロックを含めたリクエスト",
+   "assistantメッセージに、documentブロックを直接置いたリクエスト",
+   "assistantメッセージに、citationsを持たないtextブロックを含めたリクエスト"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "2026-10-21では、assistantメッセージにdocumentブロックを直接置くリクエストと、userメッセージ(search_result内を含む)で空でないcitations配列を持つtextブロックを送るリクエストが400エラーになる。userメッセージのdocumentブロック、空のcitations配列、assistantの通常のtextブロックはこの変更の対象ではない。",
+  "source": "https://platform.claude.com/docs/en/api/versioning",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-033",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "ファーストパーティのClaude API、Claude Platform on AWS、Amazon Bedrockの複数環境へ同一アプリケーションをデプロイするため、モデルID管理とバージョン固定の方針を策定している。公式仕様に基づくモデルIDの扱いとして正しいものはどれか。",
+  "choices": [
+   "4.6以降の日付なしIDはローリングエイリアスで重みが更新されるため、本番では末尾に日付文字列を追記して固定する",
+   "4.6以降の日付なしIDはClaude API上で固定スナップショットであり、BedrockとはID形式が異なるため環境別に設定する",
+   "Claude Platform on AWSはAmazon Bedrockと同じanthropic.claude-プレフィックス形式を使うため、Bedrock設定を流用する",
+   "Amazon BedrockもClaude APIと同じモデルID文字列および同じ廃止スケジュールを採用しているため、環境別マッピングは不要である"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "Claude APIでは4.6世代以降の日付なしID(claude-opus-5-5等)を含め、すべてのモデルIDが固定スナップショット(pinned snapshot)である。プラットフォーム別では、Claude Platform on AWSはClaude APIと同じ形式のIDを使うのに対し、Amazon Bedrockはanthropic.claude-opus-5-5やglobal.anthropic.claude-fable-5-2のようなBedrock固有IDと独自のライフサイクル日程を用いるため環境別の設定管理が必要である。",
+  "source": "https://platform.claude.com/docs/en/models/overview",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-035",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "これまでCLIのclaude -pで運用していたリポジトリ改修自動化ツールをPython版のClaude Agent SDKへ移行し、さらに自社固有のコーディング規約を追記したい。system_promptを指定せずにquery()を実行したところ、CLI時と振る舞いが変わり安全性・ツール利用ガイダンスも弱くなった。最も低リスクで適切な構成はどれか。",
+  "choices": [
+   "system_promptにclaude_codeプリセットとappendを設定し、既存指示を保ったまま規約を追記する",
+   "system_promptへ自社規約のカスタム文字列を渡し、SDK側でclaude_codeプリセットが後ろへ結合されるのを使う",
+   "system_promptは未指定のまま、初回ユーザープロンプトの先頭へClaude Codeの安全ルールを記載する",
+   "setting_sourcesに[\"project\"]を指定し、system_prompt未指定のままclaude_codeプリセット全体を有効化する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "Claude Agent SDKでsystem_promptを省略すると、ツール呼び出しのみを扱う最小限の既定プロンプトが使われ、claude -pとは異なりclaude_codeプリセットのツール指針や安全・セキュリティ指示が含まれない。CLIに近い挙動を保ちつつ自社規約を足す最も低リスクな方法は、claude_codeプリセットにappendプロパティを組み合わせて追記することである。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-036",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "開発チームがClaude Agent SDKを使って2つの別アプリケーションを構築する。(A)はGitHub PRのlint修正や差分レビューを行うCI自動化ツール、(B)は顧客向けチャットUI上で自社ブランド名で応対しFAQ回答と注文照会を行う非コーディングのサポートボットである。それぞれのsystemPromptの出発点として最も適切な組み合わせはどれか。",
+  "choices": [
+   "(A)はシステムプロンプト未指定の最小既定、(B)は安全指示を引き継ぐためclaude_codeへappendする",
+   "(A)(B)ともにclaude_codeプリセットを採用し、コーディング指針はユーザープロンプト側で打ち消す",
+   "(A)はカスタム文字列でゼロから記述し、(B)はチャットUI向けのためsystemPromptを未指定にする",
+   "(A)はclaude_codeプリセット、(B)は自社ペルソナ・安全指針を備えたカスタム文字列を使う"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "claude_codeプリセットはリポジトリ上のコーディング作業向けに設計されており、無人実行のCI差分レビューやlint修正(A)には適合する。一方、サーフェス・アイデンティティ・権限モデルが異なる非コーディングの顧客サポートボット(B)ではコーディング指示が競合するため、独自のカスタムシステムプロンプト文字列を書き、必要なツール指針・安全指示を自ら定義する。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-037",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "TypeScript版Claude Agent SDKで、リポジトリの.claude/output-styles/code-reviewer.mdに定義したカスタム出力スタイル(output style)を有効化してコードレビューを行いたい。またclaude_codeプリセットのソフトウェア工学向け指示も残したい。正しい設定の組み合わせはどれか。",
+  "choices": [
+   "出力スタイルはCLIの/output-style専用機能のため、Agent SDKではsystemPromptへMarkdown本文を転記して再現する",
+   "カスタム出力スタイルは工学向け指示を既定で保持するため、settingSourcesを空配列にしてoutputStyleへ名前を渡す",
+   "frontmatter設定は不要で、query()のトップレベルoptions.outputStyleへファイルパスを直接渡せば適用される",
+   "keep-coding-instructions: trueを書き、settings.outputStyleとsettingSourcesを設定する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "カスタム出力スタイルは既定ではclaude_codeプリセットのソフトウェア工学向け指示を置き換えるため、残したい場合はfrontmatterにkeep-coding-instructions: trueを設定する。またTypeScript SDKではoutputStyleはトップレベルのOptionsフィールドではなくsettingsオブジェクト内に指定し、出力スタイルを読み込むためsettingSourcesに\"project\"(または\"user\")を含める必要がある。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-038",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "Claude Agent SDKを使う複数開発者の環境で、ユーザーの~/.claude/CLAUDE.mdには「コードコメントは英語で書く」とあり、プロジェクトのCLAUDE.mdには「コードコメントは日本語で書く」と書かれていた。settingSourcesに[\"user\", \"project\"]を指定した場合の読み込み挙動と対処として正しいものはどれか。",
+  "choices": [
+   "projectレベルのCLAUDE.mdが存在するとuserレベルの読み込みがスキップされ、競合は生じない",
+   "userレベルのCLAUDE.mdがプロジェクト規定を上書きする仕様のため、~/.claude/CLAUDE.mdを撤去する",
+   "CLAUDE.mdはclaude_codeプリセット指定時のみ読み込まれるため、カスタム文字列へ切り替えて回避する",
+   "両レベルは加算的に読み込まれ優先規定はないため、競合しない記述にするか優先関係を明記する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "Agent SDKではuser・project・localなど複数レベルのCLAUDE.mdはすべて加算的(additive)に読み込まれ、レベル間に厳格な優先順位ルールは存在しない。指示が競合するとモデルの解釈に依存するため、競合を避けて書くか、より具体的なファイル側で優先関係を明示する。なおCLAUDE.mdの読み込みはclaude_codeプリセットではなくsettingSourcesで制御される。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/claude-code-features",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-039",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "multi",
+  "question": "Claude Agent SDKでホスト環境の影響を遮断する目的でquery()にsettingSources: []を指定した。しかしsettingSourcesを空配列にしても引き続き読み込まれる入力が存在する。settingSourcesで制御されず読み込まれるものとして正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "プロジェクトの.claude/settings.jsonに定義されたシェルコマンドのフックと権限ルール",
+   "~/.claude/CLAUDE.mdと~/.claude/rules/*.mdに書かれたユーザー全体の指示ファイル",
+   "作業ディレクトリのCLAUDE.local.mdに書かれた、開発者個人のローカルな指示",
+   "ホストに配置されたmanaged policy settingsと、~/.claude.jsonのグローバル設定",
+   "~/.claude/projects/<project>/memory/に保存された自動メモリ(auto memory)"
+  ],
+  "answers": [
+   3,
+   4
+  ],
+  "explanation": "settingSourcesが対象にするのはuser・project・localの設定である。ホストのmanaged policy settings、~/.claude.jsonのグローバル設定、自動メモリはsettingSourcesの値に関係なく読み込まれる。~/.claude/CLAUDE.mdとrulesはuser、CLAUDE.local.mdはlocal、.claude/settings.jsonはprojectに属するため、空配列なら読み込まれない。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/claude-code-features",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-040",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "モノレポ構成のリポジトリで、ルートにCLAUDE.mdと.claude/settings.json（フックや権限ルール定義）を置き、サブパッケージpackages/apiを作業ディレクトリ(cwd)としてClaude Agent SDKをsettingSources: [\"project\"]で起動した。ところがルートのCLAUDE.mdは読み込まれるのに、ルートの.claude/settings.jsonのフックが実行されない。原因として正しいものはどれか。",
+  "choices": [
+   "モノレポのサブディレクトリをcwdにすると、ルートのCLAUDE.mdもsettings.jsonもオンデマンド読み込みになるため",
+   "settings.jsonは<cwd>/.claude/のみで親フォールバックがなく、CLAUDE.mdは親からも読むため",
+   "settingSourcesへ\"project\"に加えて\"local\"も同時に含めないと.claude/settings.jsonが有効にならないため",
+   "Agent SDKでは.claude/settings.jsonのフック自体が非対応であり、options.hooksへ書く必要があるため"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "Agent SDKの\"project\"ソースでは、CLAUDE.mdや.claude/rules/*.mdは<cwd>および全親ディレクトリから読み込まれる（子ディレクトリはオンデマンド）のに対し、プロジェクトのsettings.jsonとフックは<cwd>/.claude/からのみ読み込まれ親ディレクトリへのフォールバックはない。なおSDKではファイルシステムフックとプログラムフックの両方が併用できる。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/claude-code-features",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-041",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "Claude Agent SDKのアプリで、リポジトリの.claude/skills/review/SKILL.mdに定義したスキルをClaudeへ使わせたい。optionsでtoolsを明示的に絞り込んだところ、スキルが一覧に見えてもClaudeが実行できなくなった。またスキルをコード内のJSONオブジェクトだけで登録したいという要望もある。SDKのスキル仕様として正しいものはどれか。",
+  "choices": [
+   "スキル全文はセッション開始時にCLAUDE.mdと同様に全量ロードされるため、Skillツールは実行時に使われない",
+   "query()のoptions.skillsへMarkdown本文オブジェクトを直接渡して登録でき、\"Skill\"の追加は不要である",
+   "ファイルシステム(.claude/skills/<name>/SKILL.md)に配置し、tools明示時は\"Skill\"を含める",
+   "skillsオプションに\"all\"を指定すれば、settingSourcesが空配列のままでもリポジトリ内スキルが発見される"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "Agent SDKのスキルはプログラム登録APIを持たず、.claude/skills/<name>/SKILL.mdのようなファイルシステム成果物として作成しsettingSources経由で発見させる。開始時は説明のみが読み込まれ本文は実行時にオンデマンド読み込みされる。またtoolsリストを明示指定する場合は、Claudeがスキルを起動できるよう\"Skill\"を含める必要がある。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/claude-code-features",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-042",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "multi",
+  "question": "CIパイプラインのスクリプトから `claude --bare -p` を使って高速・決定論的にコード要約タスクを実行しようとしている。ベアモード(--bare)の動作仕様と制約として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "フック・スキル・カスタムコマンド・サブエージェント・MCP・自動メモリ・CLAUDE.mdの自動発見を省く",
+   "ベアモードではBash・ファイル読み取り・ファイル編集の組み込みツールも無効化され、純粋なテキスト生成専用になる",
+   "ベアモードではローカルのclaude.aiサブスクリプションのOAuthトークンを優先し、APIキーがあるとエラーになる",
+   "OAuthやキーチェーンを読まずANTHROPIC_API_KEY等を要し、--settingsで渡したフックも実行されない",
+   "ベアモードでも--settingsやプラグインのhooks.jsonで明示指定したフックであればPreToolUseを含め実行される"
+  ],
+  "answers": [
+   0,
+   3
+  ],
+  "explanation": "claude --bareはhooks・skills・カスタムコマンド・サブエージェント・MCPサーバー・自動メモリ・CLAUDE.mdの自動発見を省いて高速起動する。OAuthやシステムキーチェーンを読まないためClaude APIではANTHROPIC_API_KEYやapiKeyHelperが必要で、さらに--settingsやプラグイン経由で渡したフックおよびAgent SDKフックコールバックも実行されない。なおBashやファイル読み書きツール自体は利用できる。",
+  "source": "https://code.claude.com/docs/en/headless",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-044",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "CIジョブで15 MBのビルドログを`cat build.log | claude -p \"エラー原因を特定して\"`のように標準入力へ渡したところ、非ゼロの終了コードで失敗した。最も適切な対処はどれか。",
+  "choices": [
+   "--output-format jsonを付けて、標準入力で受け付けるサイズの上限を引き上げる",
+   "ログ本文をコマンドライン引数に展開し、プロンプトの一部としてそのまま渡す",
+   "ログをファイルに保存し、プロンプトでそのパスを指定してClaudeに読ませる",
+   "--bareを付けて起動時の読み込みを減らし、同じ入力をパイプで渡し直す"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "claude -pへのパイプ入力には10 MBの上限があり、超えると明確なエラーと非ゼロの終了ステータスで終了する。大きな入力はファイルに書き出し、プロンプトでパスを参照させる。出力形式や--bareの指定はこの上限を変えない。",
+  "source": "https://code.claude.com/docs/en/headless",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-045",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "CIランナーがタイムアウトで実行中の`claude -p`へSIGTERMを送る。後続ジョブは同じセッションを再開し、中断したターンを続きから実行させたい。正しい理解はどれか。",
+  "choices": [
+   "終了コード143で終わる。続行させるにはCLAUDE_CODE_RESUME_INTERRUPTED_TURN=1を設定する",
+   "終了コード143で終わる。続行させるには--resumeを指定すればよく、中断ターンは自動で再実行される",
+   "終了コード0で終わる。実行中のターンは完了まで処理されるため、再開時に続行させる作業は残らない",
+   "終了コード143で終わる。中断したセッションは再開できないため、新しいセッションで最初からやり直す"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "SIGTERMを受けたclaude -pは終了コード143で終了し、進行中のターンは未完了のまま結果が記録されない。セッションを再開すると既定では中断ターンはそのままで次のプロンプトから進むため、続行させるにはCLAUDE_CODE_RESUME_INTERRUPTED_TURN=1を設定する。",
+  "source": "https://code.claude.com/docs/en/headless",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-046",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "GitHub Actionsで `anthropics/claude-code-action@v1` を使ったワークフローを2種類構築している。1つ目はPRコメントの `@claude` メンションに応答させたいワークフロー、2つ目はPR作成時にメンションなしで自動チェックを走らせたいワークフローである。actionの動作モード切替の仕様として正しいものはどれか。",
+  "choices": [
+   "インタラクティブモードはissue_commentイベント専用であり、新規Issue本文やPRレビューコメントのメンションには反応しない",
+   "prompt省略でインタラクティブ(@claude・コメント出力)、prompt指定でオートメーション(既定はログ出力)になる",
+   "mode入力に\"interactive\"または\"automation\"を明示指定する必要があり、prompt入力の有無では切り替わらない",
+   "prompt入力を指定したオートメーションモードでも結果は既定でPRコメントへ投稿され、投稿用ツール指示は不要である"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "claude-code-actionはワークフロー設定から動作モードを自動判別する。prompt入力がなければインタラクティブモードとして@claudeメンション（Issue・PRコメント、PRレビュー、新規Issueのタイトル/本文）に応答してコメントへ結果を投稿する。prompt入力があればオートメーションモードとなりメンションなしで起動し、既定ではワークフロー実行ログへ出力する（PR投稿させるにはプロンプト指示と投稿ツールが必要）。",
+  "source": "https://code.claude.com/docs/en/github-actions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-047",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "multi",
+  "question": "GitHub Actionsで `anthropics/claude-code-action` を導入したところ、外部コントリビューターやDependabot、さらにBotが直前にcron定義を更新したスケジュール実行でジョブが起動直後に失敗するケースがあった。actionが実行前に行うトリガーアクター検証の仕様として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "ワークフロー権限にcontents: writeを付与しておけば、トリガーした外部ユーザーにwrite権限がなくても実行が許可される",
+   "Issue/PRではwrite権限が要り、非writeユーザー許可にはallowed_non_write_usersと自前github_tokenを設定する",
+   "Botによる実行を許可したい場合は、prompt入力を指定したオートメーションモードへ切り替えればBot拒否チェックが解除される",
+   "scheduleトリガーの定期実行ではアクター検証自体がスキップされるため、直前の編集者がBotでもallowed_botsは不要である",
+   "全イベントでBotは既定拒否され、Botが最後にcron変更したschedule実行も含めallowed_botsへの列挙が要る"
+  ],
+  "answers": [
+   1,
+   4
+  ],
+  "explanation": "claude-code-actionはインタラクティブ・オートメーションの両モードで、(1)Issue/PRイベントにおけるwrite権限チェック（scheduleは対象外、例外許可にはallowed_non_write_usersと自前github_token）と、(2)全イベントにおける人間アクターチェック（Botはallowed_bots指定なしでは拒否され、cronを最後に変更したユーザーがBotのschedule実行にも適用される）の2段階検証を行う。",
+  "source": "https://code.claude.com/docs/en/github-actions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-048",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "数十のリポジトリを抱える組織全体で `anthropics/claude-code-action` を展開しようとしている。長期有効なシークレットをGitHubに保存せず、かつ特定個人のサブスクリプションへ紐づかない安全な認証構成にしたい。最も適切な設定はどれか。",
+  "choices": [
+   "個人のclaude setup-tokenで発行したCLAUDE_CODE_OAUTH_TOKENを組織シークレットへ登録して共有する",
+   "チーム共有のAPIキーを各リポジトリの.github/workflows/claude.ymlへ直接記載し、ブランチ保護で閲覧を制限する",
+   "Claude GitHub Appを組織へ導入すればAPI課金認証も連動して完了するため、追加のシークレットやOIDC設定は省ける",
+   "id-token: write権限とanthropic_federation_rule_id等を設定し、GitHub OIDC連携で認証する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "組織全体で長期シークレットを持たずに安全に認証するには、GitHub OIDCトークンをClaude Consoleのサービスアカウント経由で交換するワークロードID連携(workload identity federation)を使い、ワークフローにid-token: write権限とanthropic_federation_rule_id・anthropic_organization_id等を設定する。OAuthトークン(claude setup-token)は発行者の個人サブスクリプションに紐づくため組織共有には向かない。",
+  "source": "https://code.claude.com/docs/en/github-actions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-049",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "GitHub Actionsの `anthropics/claude-code-action` で、リポジトリ内の `.claude/skills/` にあるスキルや、外部プラグインにパッケージされたスキルを実行する自動レビューワークフローを構成している。設定と実行制約として正しいものはどれか。",
+  "choices": [
+   "公開リポジトリへの外部フォークPRであっても、claude-code-actionはGitHub App権限でシークレットを読み込みレビューを実行する",
+   "repo内スキルはGitHub APIから直接取得されるためactions/checkoutは不要であり、plugins入力にはGitリポジトリURLを書く",
+   "prompt入力は自然言語テキスト専用であり、スラッシュコマンド形式(/skill-name)を渡すと構文エラーになり起動できない",
+   "repo内はcheckout後に/skill-name、プラグインはplugins指定後に/plugin-name:skill-nameを渡す"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "claude-code-actionのprompt入力はスキル呼び出しにも対応する。リポジトリ内スキルはactions/checkoutでランナーへ配置したうえで/skill-nameを渡し、プラグインスキルはplugin_marketplacesとplugins(マニフェスト上の名前を使ったplugin-name@marketplace-name)を指定して/plugin-name:skill-nameを渡す。なお公開リポジトリのフォークPRにはGitHubがシークレットを渡さないためレビューは実行されない。",
+  "source": "https://code.claude.com/docs/en/github-actions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d2-050",
+  "pool": "ccdv-f",
+  "group": "d2",
+  "kind": "single",
+  "question": "あるリポジトリで `anthropics/claude-code-action` の利用を終了することになり、担当者が `.github/workflows/claude.yml` とリポジトリの `ANTHROPIC_API_KEY` シークレットを削除した。同じ組織ではClaudeのCode Review機能も継続利用している。完全かつ安全なアンインストール手順として確認・実施すべき点はどれか。",
+  "choices": [
+   "Claude GitHub Appの権限設定からActions権限を個別にオフにすれば、Code Reviewを止めずにaction向け権限を撤回できる",
+   "GitHubシークレット削除でClaude Console上のAPIキーも失効するため、残りの手順としてClaude GitHub Appを組織から削除する",
+   "GitHubシークレット削除でもキーは有効なためClaude Consoleでも削除し、Code Review利用中のためGitHub Appは残す",
+   "ワークフロー削除後もGitHub Appがバックグラウンドでclaude-code-actionを起動し続けるため、最優先でGitHub Appを削除する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "GitHub Actionsのシークレットを削除しても、格納されていたAPIキー自体は失効せず有効なまま残るため、キーを完全に廃止するにはClaude Console側でも削除する必要がある。またClaude GitHub AppはCode ReviewやWeb auto-fixと共通の単一権限セットで共有される（一部権限のみの承認不可）ため、他機能を使っている場合はアンインストールしてはいけない。",
+  "source": "https://code.claude.com/docs/en/github-actions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-001",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "チームのリポジトリにある.claude/settings.jsonでspinnerTipsEnabledがtrueに設定されているが、ある開発者は~/.claude/settings.jsonでfalseにしており、このプロジェクトでも非表示にしたい。組織のmanaged設定ではこのキーは未定義である。チームメイトに影響を与えずに上書きする最も適切な方法はどれか。",
+  "choices": [
+   "プロジェクトの.claude/settings.local.jsonにfalseを設定し、共有プロジェクト設定より上位の優先度で上書きする",
+   "~/.claude/settings.jsonへforceOverrideフラグを追加し、共有プロジェクト設定よりユーザー設定を優先させる",
+   ".claude/settings.jsonの値をfalseへ書き換えてコミットし、他メンバーへは個別設定で戻すよう案内する",
+   "環境変数CLAUDE_USER_SETTINGS_FIRST=1を設定し、~/.claude/settings.jsonを最優先スコープへ昇格させる"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "Claude Codeの設定優先順位は高い順に「Managed settings → コマンドライン(--settings) → Project local(.claude/settings.local.json) → Shared project(.claude/settings.json) → User(~/.claude/settings.json)」である。共有プロジェクト設定はユーザー設定を上書きするため、個人だけ上書きするには.claude/settings.local.jsonに記述する。",
+  "source": "https://code.claude.com/docs/en/settings",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-003",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "チームメンバー全員が特定リポジトリで自動的にautoモードで起動できるようにするため、プロジェクトの `.claude/settings.json` に `\"permissions\": {\"defaultMode\": \"auto\"}` をコミットした。しかし別メンバーがこのリポジトリでClaude Codeを起動してもその設定が反映されない。原因と適切な設定先として正しいものはどれか。",
+  "choices": [
+   "permissions.defaultModeは.claude/settings.local.json専用キーのため、共有ファイルからローカルへ移す",
+   "permissions.defaultModeのautoを有効にするには、.claude/settings.jsonにallowルールを1件以上併記する",
+   "autoやbypassPermissionsはプロジェクト・ローカル設定で無効なため、ユーザー・managed・CLIフラグで指定する",
+   "設定JSONの構文上defaultModeはトップレベルに置く仕様のため、permissionsオブジェクトの外側へ移動する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "permissions.defaultModeにおける\"auto\"および\"bypassPermissions\"は、プロジェクト設定(.claude/settings.json)やローカル設定(.claude/settings.local.json)に記述しても適用されない。これらの値を有効にするにはユーザー設定(~/.claude/settings.json)やmanaged settingsで指定するか、起動時に--permission-modeフラグを渡す。",
+  "source": "https://code.claude.com/docs/en/settings",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-004",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "Claude Codeの対話セッションを実行したまま、別のエディタから `.claude/settings.json` の `permissions`、`hooks`、および `model` の3つのキーを書き換えて保存した。セッションを再起動せずに変更が反映される挙動として正しいものはどれか。",
+  "choices": [
+   "permissions・hooks・modelのいずれも保存直後にリロードされ、model変更時も既存キャッシュが維持される",
+   "modelとeffortLevelは保存直後に反映される一方、permissionsとhooksは保護のためセッション再起動を要する",
+   "permissionsとhooksは監視で即時リロードされるが、modelは開始時読込のため切替に/modelを使う",
+   "settings.jsonは起動時に一度読まれる仕様のため、permissions・hooks・modelは再起動後に反映される"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "Claude Codeは設定ファイルを監視しており、permissions・hooks・apiKeyHelperなどの多くの変更は再起動なしで実行中セッションへリロードされる（直接編集時はConfigChangeフックも発火）。一方、modelやeffortLevelはセッション開始時のみ読まれるため、途中で変えるには/modelや/effortコマンドを使う（モデル切替時はキャッシュが別のため初回は未キャッシュ再読込になる）。",
+  "source": "https://code.claude.com/docs/en/settings",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-007",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "プロジェクトの `.claude/settings.json` を編集した直後にClaude Codeを起動したところ、追加した権限ルール1件だけが効いていないが他のキーは正常に動いている。原因確認と設定ファイルのエラー挙動の理解として最も適切なものはどれか。",
+  "choices": [
+   "Claude CodeはJSONC形式に対応しているためコメントや末尾カンマは許容され、不備時は既定値へ置換される",
+   "permissions配列に1件でも不正な構文があるとJSON全体が無効化され、ファイル内のフックやenvも読まれない",
+   "個別不備のSettings Warningは該当項目をスキップして続行するため、/statusとclaude doctorで確認する",
+   "設定ファイルの読み込み成否や拒否エントリを確認するCLI手段はなく、JSONファイルを目視で検証して特定する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "設定ファイルは厳格なJSONであり、JSON構文エラー等はファイル全体が拒否されるSettings Errorとなる一方、不正な権限ルールや未知のフックイベント名などの個別エントリ不備はSettings Warningとして該当項目のみスキップされ残りは有効になる。有効なソースの確認には/statusのSetting sources欄、拒否エントリの詳細確認にはclaude doctorを使う。",
+  "source": "https://code.claude.com/docs/en/settings",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-008",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "チームでClaude Codeの継続的な知識管理を設計しており、CLAUDE.mdと自動メモリ(auto memory)の使い分け、および強制力が必要な禁止ルールの実装場所を検討している。公式仕様に沿った最も適切な整理はどれか。",
+  "choices": [
+   "CLAUDE.mdも自動メモリも強制力を持つ設定なので、禁止コマンドはCLAUDE.mdに書いて遮断する",
+   "自動メモリは開発者が手動で保守する設計書とし、強制する禁止も自動メモリに記載して守らせる",
+   "自動メモリは全文が毎回読まれるので仕様書を集約し、禁止事項はCLAUDE.mdの冒頭に置く",
+   "CLAUDE.mdは人が書く指示、自動メモリはClaudeの学習記録とし、強制する禁止はフックで行う"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "CLAUDE.mdは人が記述する永続指示で、自動メモリはClaudeが修正や好みを記録する学習ノートである。開始時に読まれるのはMEMORY.mdの先頭200行または25KBまでである。どちらもコンテキストであって強制設定ではないため、確実に遮断するにはPreToolUseフックを使う。",
+  "source": "https://code.claude.com/docs/en/memory",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-009",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "multi",
+  "question": "モノレポ `shop/` のサブディレクトリ `shop/api/` でClaude Codeを起動した。`shop/CLAUDE.md`、`shop/api/CLAUDE.md`、`shop/api/CLAUDE.local.md`、さらに下位の `shop/api/tests/CLAUDE.md` が存在する。CLAUDE.mdの読み込みタイミングと処理仕様として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "同一ディレクトリ内ではCLAUDE.local.mdが先に読まれ、共有のCLAUDE.mdが後ろへ追記されて優先配置される",
+   "CLAUDE.md内のブロックレベルHTMLコメントはコンテキスト注入前に除去され、保守メモのトークン消費を抑えられる",
+   "起動時は上位からshop/CLAUDE.md→api/CLAUDE.md→CLAUDE.local.mdが連結読込され、下位のtests/は操作時に読まれる",
+   "shop/api/CLAUDE.mdがあると上位のshop/CLAUDE.mdは上書き破棄され、最も近いディレクトリのファイルが読まれる",
+   "起動時にshop/api/tests/CLAUDE.mdを含む下位ディレクトリのCLAUDE.mdも一括読込され、作業前から適用される"
+  ],
+  "answers": [
+   1,
+   2
+  ],
+  "explanation": "CLAUDE.mdは上書きではなく連結読み込みされる。起動時は上位ディレクトリから作業ディレクトリへ順に読まれ（同一階層ではCLAUDE.mdの後にCLAUDE.local.mdが追記）、下位サブディレクトリのファイルはClaudeがその配下のファイルを読み書き・編集した際にオンデマンドで読み込まれる。またブロックレベルのHTMLコメントはコンテキスト注入前に除去される。",
+  "source": "https://code.claude.com/docs/en/memory",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-010",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "プロジェクトの `CLAUDE.md` から `@` 構文を使って外部ファイルやスペースを含むパス（`Design Docs/api-conventions.md`）をインポートしつつ、本文中でファイル名 `@README.md` を単なる文字列として言及したい。CLAUDE.mdのインポート構文とセキュリティ挙動として正しいものはどれか。",
+  "choices": [
+   "プロジェクトのCLAUDE.mdからホームディレクトリ等の外部パスを参照しても承認ダイアログは出ず、再帰深さにも上限はない",
+   "空白パスはバックスラッシュでエスケープし、言及はバッククォートで囲む。作業ディレクトリ外参照は初回承認が出る",
+   "インポート先の別ファイルは作業時にオンデマンドで読まれるため、長大なCLAUDE.mdを分割すれば起動時トークンが減る",
+   "空白パスはダブルクォートで囲んで指定し、相対パスは記述ファイル基準ではなく起動時の作業ディレクトリ基準で解決する"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "CLAUDE.mdの@インポートでは、スペースを含むパスはクォートではなくバックスラッシュでエスケープし（クォート囲みはインポートされない）、単なる文字列言及はバッククォートで囲む。相対パスはインポート元のファイル基準（最大4ホップ）で解決され、インポート先は起動時に展開されるためコンテキスト消費は減らない。またプロジェクトファイルから作業ディレクトリ外を参照すると初回に承認ダイアログが表示される。",
+  "source": "https://code.claude.com/docs/en/memory",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-011",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "プロジェクトの `CLAUDE.md` が500行を超えて肥大化し、バックエンドAPI用の規約やフロントエンド規約、さらに特定手順のリリース作業まで混在したことで指示の遵守率が低下している。コンテキスト消費を抑えつつ適切に構造化するための拡張機能の使い分けとして最も適切なものはどれか。",
+  "choices": [
+   "CLAUDE.mdを複数ファイルへ分割して@でインポートし、該当ファイルを開くまで読まれないようにする",
+   "全ての規約と手順を1つのスキルへ移してCLAUDE.mdを空にし、必要な時にClaudeに読み込ませる",
+   "共通の事実はCLAUDE.mdに残し、特定パスの規約はpaths付きルール、手順はスキルへ移す",
+   "規約と手順をpaths指定なしの.claude/rules/へ分割し、無関係なものは起動時に除外させる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "CLAUDE.mdは200行未満を目安に毎回必要な事実へ絞り、特定パスの規約はpathsを付けた.claude/rules/へ、多段階の手順はスキルへ移す。@インポートとpathsなしのルールは起動時に読み込まれるため消費は減らない。共通の規約までスキルに移すと、呼び出されない限り適用されない。",
+  "source": "https://code.claude.com/docs/en/memory",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-012",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "共有規約リポジトリ `../shared-config` を `--add-dir ../shared-config` でセッションへ追加したが、その配下にある `CLAUDE.md` と `.claude/rules/*.md` がコンテキストへ読み込まれていない。追加ディレクトリのメモリファイルを読み込ませるための正しい設定と制約はどれか。",
+  "choices": [
+   "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1を設定すると、paths付き条件ルールが優先読込されCLAUDE.mdは省かれる",
+   "--add-dirではなくsettings.jsonのpermissions.additionalDirectoriesへ書けば、CLAUDE.mdとスキルも一括読込される",
+   "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1を設定して起動するが、paths付きルールは対象外となる",
+   "--add-dirを指定すれば既定でCLAUDE.mdが読み込まれる仕様のため、読まれない原因は対象フォルダに.gitがない点にある"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "--add-dirで追加したディレクトリのCLAUDE.mdは既定では読み込まれない。読み込ませるには環境変数CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1を設定する（settings.jsonのenvブロックでも可）。これによりCLAUDE.md、.claude/CLAUDE.md、CLAUDE.local.md、およびpathsフィールドを持たない.claude/rules/*.mdが読み込まれる。なおpermissions.additionalDirectoriesはファイルアクセス権のみで設定やスキルは読み込まない。",
+  "source": "https://code.claude.com/docs/en/memory",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-013",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "multi",
+  "question": "本番デプロイ手順を `.claude/skills/deploy/SKILL.md` として作成している。ユーザーが `/deploy` と明示的に入力したときだけ実行させ、Claudeの自動判断では起動しないようにしつつ、隔離されたサブエージェントのコンテキストで実行させ、さらに実行時の最新 `git diff` を本文へ動的埋め込みしたい。適切な設定として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "従来の.claude/commands/deploy.md形式のまま配置しておけば、Claudeが自動起動せずユーザー入力専用として動作する",
+   "フロントマターにuser-only: trueとsubagent: isolatedを書き、モデルからの自動起動禁止とコンテキスト分離を指定する",
+   "SKILL.md本文へ !`git diff HEAD` を記述し、Claudeへ本文が渡る前にコマンド出力を動的コンテキスト注入する",
+   "SKILL.md本文の !`...` 構文はClaudeが本文を読んだ後にBashツールとして実行するため、ツール権限がないと無視される",
+   "フロントマターにdisable-model-invocation: trueとcontext: forkを書き、自動起動抑止と隔離実行を指定する"
+  ],
+  "answers": [
+   2,
+   4
+  ],
+  "explanation": "SKILL.mdではdisable-model-invocation: trueでモデルによる自動起動を防ぎ、context: forkで独自のサブエージェントコンテキスト上で実行できる（未知のフロントマター名はエラーを出さず無視されるため正確なキー名が重要）。また !`command` 構文（動的コンテキスト注入）はClaudeがスキル本文を読む前にClaude Code側がコマンドを実行して出力を埋め込む。なお.claude/commands/のファイルも現在はスキルに統合されており、設定しないとClaudeが自動起動し得る。",
+  "source": "https://code.claude.com/docs/en/skills",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-014",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "開発者の個人フォルダ `~/.claude/skills/deploy/SKILL.md` と、プロジェクトの `.claude/skills/deploy/SKILL.md`、さらにプラグイン `ops` が提供する `deploy` スキルの3つが同じセッションに存在する。この状態で `/deploy` やプラグイン側スキルを呼び出した場合の解決ルールとして正しいものはどれか。",
+  "choices": [
+   "/deployはプロジェクト側が個人側より優先されてリポジトリ側が動き、プラグイン側スキルは名前衝突により無効化される",
+   "同名スキルが複数スコープに存在すると起動時エラーとなり、競合を解消するまで/deployも/ops:deployも実行できない",
+   "/deployは個人側がプロジェクト側より優先されて~/.claude/skills/が動き、プラグイン側は/ops:deployで共存する",
+   "プラグインのスキルは名前空間なしで/deployを最優先上書きし、個人側とプロジェクト側の同名スキルは両方とも隠される"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "エンタープライズ・個人・プロジェクト間でスキル名が重複した場合の優先順位は「Enterprise > Personal > Project」であるため、/deployは個人側の~/.claude/skills/deployが実行される。一方、プラグインのスキルは/plugin-name:skill-name（この例では/ops:deploy）と名前空間が付くため衝突せず両方ロードされる。",
+  "source": "https://code.claude.com/docs/en/skills",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-015",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "開発者がローカル端末の `~/.claude/skills/weekly-report/SKILL.md` に個人スキルを作成し、ローカルCLIでは正常に動作することを確認した。ところが、同じスキルをクラウドのスケジュール実行タスク(cloud scheduled task)から呼び出したところ「スキルが見つからない」とエラーになった。原因と正しい対処はどれか。",
+  "choices": [
+   "個人スキルを~/.claude/skills/synced/へ移して保存すれば、次回同期タイミングでclaude.aiアカウントへアップロードされる",
+   "~/.claude/skills/のクラウド同期は1日1回のバッチ実行のため、24時間経過後にスケジュールタスクを再実行する",
+   "クラウドスケジュール実行ではスキル機能自体が使えないため、手順書をプロジェクトのCLAUDE.local.mdへ転記する",
+   "クラウドはローカル~/.claude/skills/を読まないため、claude.aiアカウントで有効化するかリポジトリへコミットする"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "クラウドセッションやCoworkセッションはローカルマシンの~/.claude/skills/を読み込まない。クラウドスケジュール実行でスキルを使うには、claude.aiアカウントの設定でスキルを有効化する（同期される）か、対象リポジトリの.claude/skills/へコミットする。なおClaude Codeは同期スキルをダウンロードするのみで~/.claude/skills/synced/からのアップロードは行わない。",
+  "source": "https://code.claude.com/docs/en/skills",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-016",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "プラットフォームチームが、社内標準の複数スキル・専用サブエージェント・編集後フック・社内MCPサーバーを1つにまとめ、バージョン管理しながら複数の開発リポジトリへ一貫配布・更新したい。拡張方式の選定と導入時のフットプリントの理解として最も適切なものはどれか。",
+  "choices": [
+   "プラグインにまとめて配布し、呼び出されないセッションではコンテキストを使わないと見込む",
+   ".claude/配下と.mcp.jsonを各リポジトリへコピーして配布し、更新のたびに再コピーする",
+   "1つのスキルにすべての機能を記述して配布し、呼び出されるまで何も起動しないと見込む",
+   "プラグインにまとめて配布し、有効化中はスキルの説明などがコンテキストを使う点も見込む"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "複数の拡張を1単位でバージョン管理し複数プロジェクトへ配布するにはプラグインが適する。有効化したプラグインは未使用のセッションにも含まれ、自動起動できるスキル等の説明がコンテキストを使い、MCPサーバーの起動やフックの発火も起きる。コピー配布は一貫した更新が難しく、スキル1つではフックやMCPサーバーを常時有効にする単位にならない。",
+  "source": "https://code.claude.com/docs/en/plugins",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-017",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "開発チームでプラグインのインストールスコープ（User / Project / Local）の運用を決めている。各スコープの適用範囲とサーフェス（ターミナル・VS Code・Desktop・クラウド）間の挙動として正しいものはどれか。",
+  "choices": [
+   "Userスコープは同一PCのターミナル・VS Code・Desktopローカルで共有されるが、クラウドセッションには読まれない",
+   "Userスコープで入れたプラグインはclaude.aiアカウントへ保存され、claude.ai/code上のクラウドセッションでも自動ロードされる",
+   "Localスコープは同一マシン上の全プロジェクトに適用される設定であり、特定リポジトリへ限定したい場合はUserスコープを使う",
+   "Projectスコープで.claude/settings.jsonへ有効化設定をコミットすれば、各開発者のマシンへ未導入でも実行される"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "プラグインのスコープはUser（このPCの全プロジェクト）、Project（コミットされた.claude/settings.json経由でリポジトリ全員に有効化、ただし各メンバーは自身のマシンへインストールが必要）、Local（このリポジトリで自分のみ）に分かれる。Userスコープは同一PCのターミナル・Desktopローカル・VS Codeで設定を共有するが、クラウドセッションはローカル設定のプラグインを読み込まない。",
+  "source": "https://code.claude.com/docs/en/plugins",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-018",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "Claude Codeを2つの場面で使う。(A) 初めて触る大規模コードベースで、ファイルを編集させずに調査し、変更計画を先にレビューしたい。(B) 手元の端末で、作業ディレクトリ内の編集はその都度の確認なしで進め、後からgit diffでまとめて確認したい。権限モードの組み合わせとして最も適切なものはどれか。",
+  "choices": [
+   "(A)はplanモード、(B)はdontAskモードを使う",
+   "(A)はplanモード、(B)はacceptEditsモードを使う",
+   "(A)はdontAskモード、(B)はplanモードを使う",
+   "(A)はacceptEditsモード、(B)はbypassPermissionsモードを使う"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "planモードは計画を承認するまで編集を行わないため(A)に合う。acceptEditsモードは作業ディレクトリ内のファイル編集を自動承認するので、後から差分を確認する(B)に合う。dontAskは確認が必要な呼び出しを拒否するモードで、bypassPermissionsは隔離環境向けである。",
+  "source": "https://code.claude.com/docs/en/permission-modes",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-019",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "multi",
+  "question": "隔離環境で、Claude Codeの権限モードと安全ガードレールの関係を検証している。追加の環境変数を指定しない既定の設定で、bypassPermissionsモードでも自動承認されないものはどれか。(2つ選べ)",
+  "choices": [
+   "明示的なaskルールに一致するツール呼び出し",
+   "保護パス(protected paths)に対するファイルの書き込み",
+   "allowルールに登録していないBashコマンドの実行",
+   "重要パスを対象にしたrmやrmdirによる削除",
+   "作業ディレクトリの外にある通常ファイルの読み取り"
+  ],
+  "answers": [
+   0,
+   3
+  ],
+  "explanation": "bypassPermissionsでも、明示的なaskルールに一致する呼び出しと、重要パスへのrm/rmdirは自動承認されない。後者は専用の環境変数を指定して起動した場合に限り確認なしになる。保護パスへの書き込み、allow未登録のコマンド、作業ディレクトリ外の読み取りは、追加の制限がなければ実行される。",
+  "source": "https://code.claude.com/docs/en/permission-modes",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-020",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "Claude Codeで長時間の機能開発セッションを進めている最中に、現在の会話履歴へ記録を残さずちょっとした技術仕様の横道質問をしたい場面(A)と、1つのタスクが完了しプロジェクトメモリは保ったままコンテキストを空にして次の別タスクへ切り替えたい場面(B)がある。使うべき組み込みコマンドの組み合わせはどれか。",
+  "choices": [
+   "(A)は/context、(B)は/exitを使う",
+   "(A)は/recap、(B)は/branchを使う",
+   "(A)は/btw、(B)は/clearを使う",
+   "(A)は/compact、(B)は/rewindを使う"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "/btwは現在の会話履歴へ追加せずにセッションに関する横道の質問をするコマンドである。/clearはプロジェクトメモリを保持したまま空のコンテキストで新しい会話を開始するコマンド（コンテキストを残しつつ要約して空きを作るのは/compact、コードや会話を過去チェックポイントへ戻すのは/rewind）である。",
+  "source": "https://code.claude.com/docs/en/commands",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-021",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "Claude Codeの組み込みコマンドを使い分けたい。(A) 現在の会話は手元の端末で続けたまま、そのコピーを新しいバックグラウンドセッションで並列に進める。(B) クラウドセッションを手元の端末に引き寄せる。コマンドの組み合わせはどれか。",
+  "choices": [
+   "(A)は/branch、(B)は/remote-controlを使う",
+   "(A)は/background、(B)は/desktopを使う",
+   "(A)は/batch、(B)は/resumeを使う",
+   "(A)は/fork、(B)は/teleportを使う"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "/forkは現在の会話を新しいバックグラウンドセッションへコピーして手元の作業を継続しつつ並列実行でき（コード変更時は独立したworktree作成が指示される）、/teleportはクラウドセッションをローカル端末へ引き寄せるコマンドである。なお/branchは自分自身が新しい分岐へ移動し、/backgroundは現在のセッション自体をバックグラウンドへ切り離し、/remote-controlはローカルセッションを他デバイスから操作可能にする。",
+  "source": "https://code.claude.com/docs/en/commands",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d3-022",
+  "pool": "ccdv-f",
+  "group": "d3",
+  "kind": "single",
+  "question": "Claude Codeのセッション中にプラグインへ変更を加えたため再起動せずに反映させたい。また、CLAUDE.mdやスキル間に矛盾・陳腐化した指示がないかを診断したい。それぞれに最も適したコマンドと注意点の組み合わせはどれか。",
+  "choices": [
+   "プラグイン反映には/mcp reconnect allを使い、指示監査には/memoryでCLAUDE.mdを開いて重複削除を実行する",
+   "プラグイン変更は再起動なしで反映できないため/restartを使い、指示監査には/debugでログを出力して目視確認する",
+   "プラグイン反映には/reload-skills(MCP定義やフックも再読込)、指示監査には/context allで矛盾行を修正する",
+   "プラグイン反映には/reload-plugins(MCP変化時は--force)、指示監査には/doctor prompt-auditを使う"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "/reload-pluginsは再起動なしでアクティブなプラグインを再読み込みできる（MCPツール構成の変化によりプロンプトキャッシュが無効化される場合は警告してスキップするため--forceを付ける）。また/doctor prompt-auditはCLAUDE.md・ルール・スキル・サブエージェント等の矛盾や古い指示を診断して修正案を提示する。なお/reload-skillsはスキル・コマンドの再スキャン専用である。",
+  "source": "https://code.claude.com/docs/en/commands",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-001",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "航空券予約エージェントの自動評価で、最終応答に「予約が完了しました」と出力されていれば合格とする文字列チェックだけを使っていたところ、実際には予約DBへレコードが作られていない失敗ケースを大量に見逃していた。評価設計として最も適切な改善はどれか。",
+  "choices": [
+   "予約ツールが正しい引数で呼び出されたかをトランスクリプトで確認し、呼ばれていれば合格にする",
+   "別のモデルに会話全体を読ませ、予約が完了したと判断できる応答かをルーブリックで採点させる",
+   "最終応答に予約番号が含まれ、その形式が正しいかを正規表現で追加確認して合格にする",
+   "最終応答の文言ではなく、予約DBにレコードが作られたかという最終状態を検証する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "状態を変更するエージェントでは、エージェントの発言（トランスクリプト）と環境上の実際の最終状態（アウトカム）が食い違うことがある。予約完了と発言してもDBへ書き込まれていない場合を検知するには、環境内のSQLデータベース等の最終状態を直接検証するアウトカム評価が不可欠である。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-002",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "コーディングエージェントの評価基盤を設計している。単体テストの合否・静的解析・コードの保守性や設計意図のニュアンス評価をバランスよく組み合わせたい。3種類のグレーダー（コードベース・モデルベース・人間）の役割分担として最も適切なものはどれか。",
+  "choices": [
+   "設計意図の評価は毎回人間が担当し、正誤や静的解析はモデルに任せてコードの結果で較正する",
+   "正誤はコードで採点し、静的解析と設計意図はモデルに任せ、そのモデルを別のモデルで較正する",
+   "正誤や静的解析はコードで採点し、設計意図の評価はモデルに任せ、人間の判断で較正する",
+   "正誤と静的解析はモデルで採点し、設計意図はコードの複雑度指標で測り、人間は不合格分を見る"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "効果的なエージェント評価では、高速・客観的・再現可能なコードベースグレーダー（単体テスト・静的解析・状態検証など）を可能な範囲で優先し、自由記述やニュアンス評価にはモデルベースグレーダー（LLMルーブリック等）を用い、さらに人間グレーダーでモデルベースグレーダーの精度を定期的に較正する組み合わせが推奨される。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-003",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "本番稼働中のエージェントに対して新機能の改善を進める際、能力評価(capability evals)と回帰評価(regression evals)の2つのスイートを運用している。それぞれの期待合格率とライフサイクルの関係として正しいものはどれか。",
+  "choices": [
+   "能力評価は苦手な課題を中心に低い合格率から改善余地を測り、高合格率に達した課題はほぼ100%合格を維持すべき回帰評価へ昇格させる",
+   "能力評価はリリース前から常に100%合格する易しい課題だけで構成し、回帰評価はモデルがまだ解けない難問を中心に低い合格率で運用する",
+   "能力評価が90%を超えたら開発完了とみなしてテストスイートから削除し、回帰評価も毎リリースで古い課題を破棄して入れ替える",
+   "能力評価と回帰評価は同一のスイートとして扱い、新機能追加による既存機能の劣化は全体の平均スコアが下がらなければ許容する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "能力評価(capability evals)はエージェントが苦戦する課題を対象に低い合格率からスタートして改善の道標とし、回帰評価(regression evals)は既存能力の劣化を防ぐためほぼ100%の合格率を維持する。能力評価で高い合格率に達した課題は回帰評価スイートへ昇格(graduate)させて継続監視する。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-004",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "非決定的な挙動を持つ2種類のエージェントを評価する。(A)は複数の修正候補から1つでもテストを通る解が出れば有用な開発支援ツール、(B)は顧客対応で毎回安定して正しい手順を守る必要があるサポートエージェントである。複数試行(k回)の指標としてpass@kとpass^kの使い分けとして最も適切なものはどれか。",
+  "choices": [
+   "(A)はpass^kを、(B)はpass@kを主な指標にする",
+   "(A)はpass@kを、(B)はpass^kを主な指標にする",
+   "(A)(B)ともpass@kを使い、(B)はkを大きくする",
+   "(A)(B)ともpass^kを使い、(A)はkを小さくする"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "pass@kはk回の試行で少なくとも1回成功する確率で、1つ有効な解が得られればよい(A)に合う。pass^kはk回すべて成功する確率で、kが増えるほど下がるため、毎回の安定性が必要な(B)に合う。pass@kはkを増やすほど上がるので、(B)の安定性は測れない。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-005",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "新規エージェントの開発初期チームが「統計的に十分な数百〜数千件のテストケースが揃うまで自動評価の構築は後回しにし、当面は開発者の手動確認だけでプロンプト改善を進めよう」と議論している。初期の評価構築戦略として最も適切な助言はどれか。",
+  "choices": [
+   "20〜50件程度の小規模スイートではノイズが大きすぎて改善効果を判定できないため、最低1,000件の網羅データが完成してから評価を始める",
+   "実ユーザーの不具合事例やサポート履歴は偏りが強いため初期評価には使わず、完全に抽象的な汎用ベンチマークだけで開発を進める",
+   "初期は変更による効果幅が大きいため、手動確認項目や実際の失敗事例から20〜50件の単純な課題を集めて早期に自動評価を始める",
+   "自動評価は本番ローンチ後の安定運用フェーズになってから構築する方が仕様が固まっており、初期要件の曖昧さも減らしやすい"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "開発初期はプロンプトや設計の変更による効果幅が大きいため、何百件も揃うのを待たず、手動確認している項目や実際の不具合・サポート問い合わせから20〜50件程度の課題を集めて早期に自動評価を始めるのが有効である。評価を先送りすると後からの期待仕様の逆算が難しくなる。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-006",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "フロンティアモデルを使ったコーディングエージェント評価で、特定の1課題だけ何度試行しても合格率が0%(0% pass@100)になっている。テストコードを確認すると、スクリプトの保存先パスを固定パスで検証しているのに、タスク説明文にはそのファイルパスが記載されていなかった。この失敗の診断と評価設計の予防策として最も適切なものはどれか。",
+  "choices": [
+   "難問が見つかったと判断し、課題は変えずに能力評価へ残して改善の指標にする",
+   "思考の量と試行回数を増やし、合格する試行が現れるまで条件を変えて再実行する",
+   "コードのグレーダーをLLMグレーダーに置き換え、成果物の意図が正しければ合格にする",
+   "課題とグレーダーの不備を疑い、必要な条件を説明文に明記して参照解で検証する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "多数回の試行で合格が0%の場合は、モデルの能力より課題の曖昧さやグレーダーの不備であることが多い。グレーダーが前提とする条件は課題の説明に明記し、全グレーダーを通る参照解で可解性を確認する。能力評価への据え置きや再実行では原因が残る。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-007",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "Web検索ツール付きエージェントの評価スイートを「最新ニュースや天気など、検索すべき質問」だけで構成し、検索実行率を指標にプロンプトを最適化した。その結果、評価スコアは98%に達したものの、本番では「簡単な一般常識の質問」まで不要にWeb検索を連発する過発火(overtriggering)が起きた。最も適切な評価スイートの修正はどれか。",
+  "choices": [
+   "検索すべきケースと検索せず既存知識で答えるべきケースの両方を含む均衡の取れた問題セットへ改める",
+   "検索すべき質問のテスト件数を現在の5倍に増やし、検索ツールの呼び出し精度の統計的信頼性を高める",
+   "評価スイートのタスクは変えず、グレーダーに「1セッションあたりの検索回数が1回以下なら合格」という上限を加える",
+   "システムプロンプトからWeb検索ツールの説明文を削除し、ユーザーから明示指定された場合だけ検索するように変える"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "片側の行動（発火すべきケース）だけを評価すると、評価スコアを上げる方向に過最適化され、不要な場面でも発火する過発火(overtriggering)が生じる。発火すべきケースと発火すべきでないケースの両方をバランスよく含む問題セット(balanced problem sets)を設計することで、未発火と過発火のトレードオフを適切に測定できる。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-008",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "エージェント評価ハーネスで同じリポジトリディレクトリを使い回しながら複数試行を順次実行していたところ、後半の試行ほど合格率が不自然に跳ね上がる一方、別のバッチではメモリ不足で複数課題が同時に失敗する現象が起きた。原因と正しいハーネス設計はどれか。",
+  "choices": [
+   "モデルのプロンプトキャッシュが試行間で学習効果を生んでいるため、キャッシュを無効化して同じディレクトリで実行し直す",
+   "試行間で残留ファイルやgit履歴・計算資源が共有されているため、各試行をクリーンな環境へ隔離して独立性を保つ",
+   "試行間でgit履歴を共有するとエージェントの現実的な再現性が上がるため、メモリ上限だけを引き上げて共有構成を維持する",
+   "失敗した試行だけ自動的にディレクトリを初期化し、成功した試行のファイルは次試行の高速化のためにそのまま残す"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "評価の各試行(trial)はクリーンな環境へ隔離して独立に実行する必要がある。試行間で残留ファイルやgit履歴が共有されると、後続試行が過去試行の痕跡を見て不当に高得点を得る汚染が起き、共有CPU/メモリ枯渇はエージェント性能とは無関係な相関失敗を引き起こす。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-009",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "multi",
+  "question": "複雑なマルチステップ業務を行うカスタマーサポートエージェントのグレーダーを設計している。エージェントが別の妥当な手順で解決したケースを不当に減点せず、かつ改善途中の進捗を正確に把握するためのグレーダー設計原則として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "ツール呼び出しの順序は固定せず、最終的に作られた成果物や状態を中心に採点する",
+   "複数の要素がある課題では、途中の達成段階を反映する部分点(partial credit)を設ける",
+   "業務手順書の順番どおりにツールが呼ばれたかを検証し、順序の違いは段階的に減点する",
+   "熟練担当者の対応記録を模範とし、エージェントの手順との一致度を主な得点にする",
+   "解決の成否は最後にまとめて判定し、途中の段階は応答の丁寧さの点で補う"
+  ],
+  "answers": [
+   0,
+   1
+  ],
+  "explanation": "エージェントは設計者の想定外の妥当な経路で課題を解くため、厳格なツール呼び出し順序の検証は脆く、経路より成果物・状態を評価するのが望ましい。また多段階課題では部分点(partial credit)を設けることで段階的な改善を可視化できる。一方で、グレーダー自体は抜け道や不正通過(hack)に耐性を持つよう設計する必要がある。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-010",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "multi",
+  "question": "自由記述レポートを採点するLLM-as-judge評価ハーネスを構築しているが、採点基準の曖昧さや根拠不足によるハルシネーション採点が課題になっている。LLM-as-judgeの精度と信頼性を高める設計として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "複数のジャッジの多数決を使うことにして、人間の専門家との較正を省く",
+   "全ての評価の観点を1つのプロンプトにまとめ、総合点を1つ返させる",
+   "専門家が付けた採点と定期的に突き合わせて、ジャッジの判定を較正する",
+   "回答を生成したモデル自身に同じ会話の中で採点させ、根拠も書かせる",
+   "判断材料が足りない場合のために、「Unknown」と答える選択肢を用意する"
+  ],
+  "answers": [
+   2,
+   4
+  ],
+  "explanation": "LLMジャッジは人間の専門家の採点と突き合わせて較正し、情報が足りない場合に無理な採点をしないよう「Unknown」などの逃げ道を与える。評価の観点は1つにまとめず、観点ごとに分けて判定するほうが信頼できる。多数決は人間との較正の代わりにならない。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-011",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "新しいエージェントの評価を実行したところ、正答率が想定より大幅に低い42%にとどまった。チームは「モデル性能が不十分だ」と判断して大規模なプロンプト全面改修へ着手しようとしている。プロンプト改修の前にまず実施すべき診断手順として最も適切なものはどれか。",
+  "choices": [
+   "失敗した課題を難易度と分類で集計し、成績が最も低い分類の指示から書き換える",
+   "失敗した試行の記録と採点結果を読み、不当な減点や課題の曖昧さがないかを確かめる",
+   "同じ評価を試行回数を増やして再実行し、スコアの分散が小さいことを確かめる",
+   "上位のモデルで同じ評価を実行し、スコアが上がるかで能力不足かどうかを判断する"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "評価スコアを鵜呑みにしてはならず、まず複数試行のトランスクリプトとグレーダー判定を読み解くことが不可欠である。実際の事例でも、数値の厳格すぎる桁数一致判定や曖昧な仕様、ハーネスの過剰な制約を直すだけでスコアが大幅に改善するケースがあり、原因がエージェント側か評価側かを切り分ける必要がある。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-012",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "長年使ってきたコーディング評価スイートで、旧モデルが98%、新モデルが99%の合格率になった。新モデルは複雑な長期タスクでは明らかに優れている。このスコア差の解釈と次の対応として最も適切なものはどれか。",
+  "choices": [
+   "両モデルの実力差は1%程度と解釈し、移行の効果は小さいと結論づける",
+   "同じ形式の問題を大量に追加して、1%の差の統計的な確からしさを高める",
+   "評価が飽和して差を測れないため、より難しい長期タスクの評価を追加する",
+   "合格判定を厳しくして両方のスコアを下げ、同じ課題で差を広げて比べる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "解ける課題の大半を通過すると評価が飽和(eval saturation)し、大きな能力向上があってもスコアはわずかしか動かない。モデルが苦手とする難しい課題を追加して、改善の余地を測れるようにする。同じ形式の追加や判定の厳格化では、長期タスクの能力は測れない。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-013",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "不満を抱えた顧客からの返金相談をマルチターンで解決する対話型サポートエージェントの自動評価を設計している。単発プロンプト評価では対話品質や途中ツール実行を十分に測れない。対話型エージェントの評価設計として最も適切な構成はどれか。",
+  "choices": [
+   "別のLLMに顧客を演じさせて複数ターン対話し、返金状態の検証とルーブリックで採点する",
+   "過去の本番会話の発言を順に再生し、各ターンの返答を当時の担当者の返答と比較する",
+   "固定の台本の発言を返答内容に関係なく順に送り、最後の返答の丁寧さをLLMで採点する",
+   "別のLLMに顧客を演じさせて複数ターン対話し、顧客役が満足と言えば合格にする"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "対話型エージェントは、ユーザー役のLLMで現実的な対話を再現し、返金状態などの結果の検証と、対話の質のルーブリックを組み合わせて測る。過去の会話や固定台本の再生は、エージェントの返答に応じた展開を再現できない。顧客役の満足だけでは、実際の処理や方針の遵守を確認できない。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-014",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "市場調査やデューデリジェンスの報告書を自動作成するリサーチエージェントを評価したい。自由記述で単一の正解文が存在せず、参照先のWeb情報も時間とともに変化する。リサーチエージェントの評価戦略として最も適切なものはどれか。",
+  "choices": [
+   "LLMジャッジ1つに報告書全体を読ませて総合点を付けさせ、点数の推移で改善を判断する",
+   "作成時点で固定した正解の事実一覧との完全一致を主指標にして、毎回同じ基準で比べる",
+   "引用の件数と各段落の引用の有無を数え、引用が多い報告書ほど根拠が確かだとみなす",
+   "根拠性・必須事実の網羅性・情報源の質を別々に確認し、専門家の判断で採点を較正する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "リサーチの評価は、主張が情報源に支えられているか、重要な事実を網羅しているか、情報源が信頼できるかを組み合わせて確認し、LLMの採点は専門家の判断で較正する。参照先は変化するため固定の正解一覧は古くなり、引用の件数は裏付けの正しさを示さない。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-015",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "Webブラウザを操作するエージェントは、DOMのテキスト抽出とスクリーンショットの両方を使える。長い本文を持つ百科事典の要約と、商品が多数並ぶECサイトの操作がある。ツール選択の評価基準として最も適切なものはどれか。",
+  "choices": [
+   "本文中心のページは画面画像、巨大なDOMのECサイトはDOM抽出を選べるかを評価する",
+   "どちらのページでもDOM抽出を選び、画面画像を使った回数が少ないかを評価する",
+   "本文中心のページはDOM抽出、巨大なDOMのECサイトは画面画像を選べるかを評価する",
+   "どちらのページでも画面画像を選び、操作の手順が人間と一致するかを評価する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "DOMの抽出は速いがトークンを多く消費し、スクリーンショットは遅いがトークン効率がよい。長い本文の要約はDOMの抽出が向き、要素が膨大なECサイトはスクリーンショットが効率的なことがある。状況に合うツールを選べたかを評価する。",
+  "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-017",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "感情分析と安全性フィルタリングを担うClaudeアプリの評価開始にあたり、成功基準(success criteria)を定義している。「モデルが安全かつ正確に感情分類できること」という曖昧な目標を、公式ガイドの4要件（Specific・Measurable・Achievable・Relevant）を満たす多次元基準へ改善した例として最も適切なものはどれか。",
+  "choices": [
+   "固定の検証用データで、現行値より高いF1 0.85以上と非有害出力99.5%以上を定める",
+   "固定の検証用データで精度はF1 0.85以上とし、安全性は「有害な出力をしない」と定める",
+   "利用者の実感を重視して、精度と安全性を合わせた満足度が前回より上がることと定める",
+   "精度はF1 0.85以上、非有害出力99.5%以上とし、検証に使うデータは毎回自由に選ぶ"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "成功基準は具体的で測定可能、達成可能で目的に関係するものにする。固定の検証データと現行値を踏まえた数値目標にすれば、安全性も含めて判定できる。安全性を言葉だけで定めたもの、満足度1つにまとめたもの、検証データを固定しないものは、比較可能な測定にならない。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-019",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "感情分類アプリのテストセットを構築している。エンジニアの一人が「完璧に人手で厳選・採点した10件のきれいな例文だけで評価しよう」と提案した。Anthropic公式の評価設計原則（Eval design principles）に照らした最も適切な改善方針はどれか。",
+  "choices": [
+   "件数を数百件に増やしたうえで、品質を保つために全件を毎回人が読んで採点する形にする",
+   "本番で多い典型的な入力だけを大量に集め、ラベルの一致で自動採点できる形にする",
+   "厳選した10件はそのままにして、採点を人からLLMに替えて何度も繰り返し実行する",
+   "皮肉や複合感情などのエッジケースを含む実分布に近い例を、自動採点できる形で多数そろえる"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "公式の評価設計原則では、(1)実利用の分布を反映し皮肉・複合感情・無関係データ・過長入力などのエッジケースを含めるタスク固有性、(2)可能な限りの自動化、(3)少数の手作業採点より自動採点による十分な件数（ボリューム）の優先、の3点が挙げられている。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-021",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "2万トークンを超える長大なプライバシーポリシー文書をClaudeに監査させたところ、文書に記載のない架空の条項を根拠に挙げたり、情報不足の項目を推測で断定したりするハルシネーションが観測された。プロンプト設計による基本的な緩和策として最も適切な組み合わせはどれか。",
+  "choices": [
+   "回答の後に自信の度合いを自己申告させて、低いと申告した項目だけを削除させる",
+   "分析で条項番号を挙げるよう指示し、原文の引用は長くなるので省略させる",
+   "同じ文書を2回貼り付けて、分析の前に全体の要約を作らせてから判断させる",
+   "「わからない」と答える許可を示し、先に原文の直接引用を抜き出させてから分析させる"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "長い文書でのハルシネーション対策の基本は、不明な場合に「わからない」と認めてよいと伝えることと、先に原文の直接引用を抽出させてその引用に基づいて分析させることである。自己申告の自信度や条項番号は、原文の裏付けにならない。要約を経由すると原文から離れることがある。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-024",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "マルチターンのチャットアプリで、あるターンがstop_reason: \"refusal\"で終了した。その後は無関係な普通の質問を送っても拒否が続く。回復の処理として正しいものはどれか。",
+  "choices": [
+   "拒否されたassistantの部分応答だけを削除し、元のユーザー発言はそのまま残す",
+   "履歴は変えずに、安全な目的であることを説明するユーザー発言を追加して続ける",
+   "拒否を招いたターンを削除か言い換えするか、履歴をリセットして会話を再開する",
+   "履歴は変えずに、max_tokensを増やして回答の余地を広げてから再送する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "拒否された後は、会話の文脈をリセットするか、拒否を招いたターンを取り除くか書き換える必要がある。部分応答だけを消しても原因の発言が残る。説明の追加やmax_tokensの変更では、原因が文脈に残ったままになる。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-025",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "社内ITサポート用の役割ベースチャットボットで、同じ質問をしても日によって回答手順がぶれたり、難しい問い合わせの際にボットの人格・制約が崩れて社内非公開ポリシーへ踏み込んだ回答をしてしまったりする不整合が起きている。出力と役割の一貫性を高める対策として最も適切なものはどれか。",
+  "choices": [
+   "役割の説明をシステムプロンプトでさらに詳しくし、手順の知識はモデルの学習内容に任せる",
+   "役割と想定場面ごとの応じ方をシステムプロンプトで定め、固定の知識ベースに根拠づける",
+   "望ましい口調の出力例を多数追加し、手順や社内方針の参照元は指定しないままにする",
+   "毎回の質問の末尾に役割名を繰り返し書き足し、制約は問題が起きた場面で都度追記する"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "役割ベースのエンタープライズボットで一貫性を保つには、(1)システムプロンプトで役割・背景・制約を具体的に設定、(2)よくあるシナリオと期待応答のガイドラインを事前提示、(3)固定ナレッジベースからの検索(retrieval)による文脈の根拠づけ、(4)複雑な処理はサブタスクへのプロンプトチェーン分割、が推奨されている。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-026",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "ツールを使うエージェントで、ファイル書き込みツールの実行が時々失敗する。失敗した回の記録では、stop_reasonがmax_tokensで、最後のtool_useブロックの引数が途中までしかない。最も適切な修正はどれか。",
+  "choices": [
+   "途中までの引数を補完して、そのままツールを実行する",
+   "is_errorのtool_resultを返し、同じ上限で続ける",
+   "max_tokensを上げて、そのリクエストを送り直す",
+   "ツールの説明に、引数を省略しないよう書き加える"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "max_tokensに達して応答が切れ、不完全なtool_useブロックが含まれる場合は、max_tokensを上げて再試行し、完全な呼び出しを得る。引数の補完は意図しない内容を書き込み得る。原因は出力の上限なので、同じ上限での継続や説明の追記では解決しない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-027",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "寄せられる質問の言い回しが違っても、FAQボットが同じ趣旨の答えを返すかを自動で測りたい。文面の違いは許容する。公式の例に沿う評価はどれか。",
+  "choices": [
+   "言い換えた質問の組を用意し、回答どうしの最長共通部分列を測る",
+   "言い換えた質問の組を用意し、回答どうしの完全一致の割合を測る",
+   "言い換えた質問の組を用意し、回答の共通キーワードの割合を測る",
+   "言い換えた質問の組を用意し、回答どうしのコサイン類似度を測る"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "公式の例では、言い換えた質問への回答の一貫性を、文の埋め込みのコサイン類似度で測る。似た質問には表現が違っても意味の近い回答が返るべきだからである。共通部分列、完全一致、キーワードの割合は文面の一致に左右される。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-028",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "問い合わせを5つの固定ラベルに分類する機能を、毎回の変更で数千件テストする。正解ラベルは付与済みで、出力はラベル名だけである。採点方法として最も適切なものはどれか。",
+  "choices": [
+   "コードで出力と正解ラベルの一致を判定する",
+   "担当者が全件を読んで正否を判定する",
+   "別のモデルに5段階の点数を付けさせる",
+   "埋め込みの類似度が高ければ正解とする"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "採点は、速くて信頼でき規模を広げられる方法を選ぶ。固定ラベルの分類はコードの完全一致が最適である。モデルによる採点や人手は、細かい判断が必要な場合のもので、類似度は別のラベルを正解にし得る。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-029",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "multi",
+  "question": "回答の丁寧さと方針順守をモデルに採点させているが、点が実行ごとにぶれ、大量の結果を集計しにくい。公式の指針に沿う改善はどれか。(2つ選べ)",
+  "choices": [
+   "合否の条件を具体的に書いた採点基準を、採点役に与える",
+   "手本の回答を1つ示し、文面が似ているほど高い点を付けさせる",
+   "採点の前に考えさせてから、決まった尺度の評価だけを出させる",
+   "全体の印象を自由な文章で述べさせ、担当者が点に換算する",
+   "採点役には考えさせず、直感で10段階の点を即答させる"
+  ],
+  "answers": [
+   0,
+   2
+  ],
+  "explanation": "LLMによる採点では、明確で詳しい基準を与え、正誤や1から5の尺度など具体的な形で出させ、考えてから評価させることが勧められている。文面の似ている度合いは基準の順守を表さず、自由な感想は集計しにくく、考えずに即答させると複雑な判断の精度が下がる。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d4-030",
+  "pool": "ccdv-f",
+  "group": "d4",
+  "kind": "single",
+  "question": "本番で特定のリクエストだけが原因不明のAPIエラーになり、Anthropicのサポートに調査を依頼する。ログから添えるべき情報として公式が挙げるものはどれか。",
+  "choices": [
+   "そのクライアントが採番した処理の通番",
+   "そのレスポンスのrequest-idの値",
+   "その会話で最初に返ったメッセージのid",
+   "その呼び出しに使ったAPIキーの全体"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "すべてのAPI応答には一意のrequest-idヘッダーが付き、特定のリクエストについて問い合わせるときはこの値を添えるよう案内されている。APIキーは秘密情報なので共有しない。会話で最初に返ったメッセージのidは、失敗したリクエストを指す値ではない。",
+  "source": "https://platform.claude.com/docs/en/api/errors",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-001",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "社内の要約APIで、同じ入力・同じパラメータで呼んでいるのに出力の言い回しが毎回少し異なる。テスト担当は「応答の完全一致」を回帰テストの合否条件にしたいと言っている。最も適切な対応はどれか。",
+  "choices": [
+   "プロンプトキャッシュを有効にして同じ応答を再利用させ、完全一致で合否を判定する",
+   "temperatureを0にできる旧モデルへ固定し、応答の完全一致で合否を判定し続ける",
+   "APIは完全な決定性を保証しないため、必須の内容や形式を満たすかで合否を判定する",
+   "同じリクエストをBatch APIで送れば出力が固定されるので、完全一致で判定する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "temperatureを0にしても結果は完全には決定的にならず、同じ入力でも呼び出しごとに出力が異なることがある。プロンプトキャッシュは入力の処理を再利用するだけで出力を固定せず、Batch APIも決定性を保証しない。内容や形式の要件で判定する。",
+  "source": "https://platform.claude.com/docs/en/about-claude/glossary",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-002",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "旧世代のモデルで計測したトークン数をもとに予算とmax_tokensを決めたアプリを、Claude 4.7以降のモデルへ移行する。移行前の確認として最も適切なものはどれか。",
+  "choices": [
+   "移行先モデルを指定してtoken counting APIで主要なプロンプトを数え直す",
+   "同じ文章のトークン数はモデルが変わっても同じなので、旧計測値をそのまま使う",
+   "文字数を4で割った値を全モデル共通のトークン数とみなして予算を組み直す",
+   "新モデルはトークン効率が上がるため、予算とmax_tokensを3割ほど削減する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "Claude 4.7以降は新しいトークナイザーを使い、同じ文章でも以前のモデルより約30%多いトークンになる。以前の計測値や文字数からの概算を流用せず、使う予定のモデルで数え直す。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-004",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "プロンプトキャッシュを使うチャットアプリの監視で、usageのinput_tokensがいつも数十しかないため、コンテキストウィンドウの使用量の見積もりが実態と合わない。総入力トークン数の正しい求め方はどれか。",
+  "choices": [
+   "input_tokensだけを使う。キャッシュ分はコンテキストにも課金にも含まれない",
+   "input_tokensに、cache_read_input_tokensとcache_creation_input_tokensを足す",
+   "cache_creation_input_tokensとoutput_tokensを足した値を総入力とする",
+   "input_tokensから、cache_read_input_tokensを差し引いた値を総入力とする"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "input_tokensは最後のキャッシュ区切り(breakpoint)より後の分だけを表す。総入力は読み取り分と書き込み分を加えた3項目の合計で、キャッシュされた内容もコンテキストウィンドウを占有する。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-005",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "Go製のアプリがツール利用の会話履歴を毎回組み立てて送っている。送る内容は同じはずなのに、過去のtool_useより後のキャッシュ読み取りがときどき失敗する。確認すべき原因として最も適切なものはどれか。",
+  "choices": [
+   "tool_useブロックはキャッシュできないため、履歴に含まれると失効する",
+   "ツールのIDが長いため、最小キャッシュ長の計算から除外されている",
+   "HTTPの接続を毎回作り直すため、別の接続からはキャッシュを読めない",
+   "tool_useブロック内のキーの順序が、JSON変換のたびに変わっている"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "キャッシュはプレフィックスの完全一致が必要で、言語によってはJSON変換のたびにキーの順序が変わり(SwiftやGoなど)、キャッシュが壊れる。キーの順序を固定する。tool_useブロックはキャッシュ対象で、接続の違いは一致に影響しない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-006",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "システムプロンプトにcache_controlを付けたが、cache_creation_input_tokensもcache_read_input_tokensも常に0で、エラーも返らない。最初に疑うべき原因はどれか。",
+  "choices": [
+   "キャッシュ対象の長さが、そのモデルの最小キャッシュ長に届いていない",
+   "5分のTTLが短すぎて、書き込みの完了前にエントリが失効している",
+   "キャッシュの保存先となるworkspaceを事前にAPIで作成していない",
+   "システムプロンプトはキャッシュできず、messages内だけが対象である"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "最小長より短いプロンプトは、cache_controlを付けてもエラーにならずキャッシュなしで処理され、両方の項目が0になる。システムプロンプトはキャッシュ対象であり、書き込みが起きていれば作成トークンは0にならない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-007",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "夜間ではなく対話型の処理で、同じ長い資料を使う100件の質問を一斉に並列送信したところ、ほとんどのリクエストがキャッシュ書き込みになった。費用を下げる最も適切な方法はどれか。",
+  "choices": [
+   "cache_controlの区切りを4個に増やし、一致する確率を高める",
+   "全リクエストのTTLを1時間にして、同時に送っても共有されるようにする",
+   "先に1件を送り、その応答が始まってから残りを並列で送る",
+   "各リクエストの資料の順序を入れ替え、書き込みの競合を分散させる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "キャッシュエントリは最初の応答が始まるまで利用できないため、同時に送ったリクエストは互いの書き込みを読めない。TTLや区切りの数では解決せず、資料の順序を変えるとプレフィックスが一致しなくなる。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-009",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "長時間のエージェントで、会話の途中から推論の深さを下げたい。長い履歴のプロンプトキャッシュは維持したい。per-message effortに対応するモデルを使っている場合、最も適切な方法はどれか。",
+  "choices": [
+   "messagesにsystemロールのメッセージを追加し、そこで新しいeffortを指定する",
+   "次のリクエストから、トップレベルのoutput_config.effortを低い値に変える",
+   "次のリクエストから、ツール定義の説明文に推論を抑える指示を書き足す",
+   "次のリクエストから、トップレベルのsystemに「短く考える」と書き足す"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "per-message effortはmessages内のsystemメッセージで指定でき、キャッシュ済みのプレフィックスを保つ。トップレベルのeffort変更はキャッシュを無効にすることがあり、systemやツール定義の編集はその階層以降のキャッシュを無効にする。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-010",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "プロンプトキャッシュを利用中のアプリで、ある改修の直後からツール・システム・会話履歴のすべての読み取りが0になった。原因となる変更として最も考えられるものはどれか。",
+  "choices": [
+   "最後の区切りより後の質問文の書式を変更した",
+   "ツール定義のうち、1つのツールの説明文を書き換えた",
+   "リクエストのtool_choiceをautoからanyに変更した",
+   "最後のユーザーメッセージに画像を1枚追加した"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "キャッシュはtools、system、messagesの順の階層で、ある階層の変更はそれ以降をすべて無効にする。ツール定義の変更は全体を無効にする。tool_choiceや画像の有無はmessagesのキャッシュにだけ影響し、区切りより後の変更は影響しない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-011",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "共通の長い資料に1時間TTLのキャッシュを指定した数千件のリクエストを、Message Batches APIで処理する。それでも書き込みが多発する。読み取り率をさらに高める公式の方法はどれか。",
+  "choices": [
+   "custom_idを連番にして、同じキャッシュを順に読むように並べる",
+   "共通部分を持つ1件だけのバッチを先に流し、完了後に残りを投入する",
+   "全件を複数の小さいバッチに分け、同じ時刻にまとめて投入する",
+   "共通の資料を各リクエストの末尾に移し、質問を先頭に置いて送る"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "バッチは非同期に任意の順で処理されるため、キャッシュヒットはベストエフォートになる。共通部分を持つ1件を先に処理して1時間キャッシュに書き込み、完了後に残りを投入する方法が勧められている。custom_idは処理順を決めず、同時投入は書き込みが競合し、資料を末尾に置くと共通のプレフィックスにならない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-012",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "5万件のMessage Batchの終了後、一部の結果がerroredやexpiredになった。費用と再処理の扱いとして正しいものはどれか。",
+  "choices": [
+   "1件でも失敗があるとバッチ全体が無効になるので、5万件すべてを再投入する",
+   "どちらも入力分は課金されるので、費用を抑えるには失敗分の再投入を避ける",
+   "erroredとexpiredは課金されないので、原因を確認して該当分だけを再投入する",
+   "erroredは課金されないがexpiredは課金されるので、期限切れ分は結果の再取得を試みる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "結果の種類はsucceeded、errored、canceled、expiredで、errored・canceled・expiredのリクエストは課金されない。各リクエストは独立して処理されるため、custom_idで対象を特定して該当分だけを再投入する。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-015",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "high effortで運用するコード解析で、stop_reasonがmax_tokensになり回答が途中で切れる。切れたリクエストは深い推論が品質に必要なものである。最も適切な対応はどれか。",
+  "choices": [
+   "max_tokensを引き上げ、思考と回答の両方が収まる余裕を持たせる",
+   "thinkingの表示を省略(display: \"omitted\")して、消費トークンを減らす",
+   "effortをlowに下げて思考を減らし、回答に使える分を確保する",
+   "stop_sequencesを追加して、回答が上限に達する前に生成を止める"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "max_tokensは思考と回答を合わせた出力の上限である。推論が品質に必要なら上限を上げ、考えすぎならeffortを下げる。表示を省略しても生成・課金される思考トークンは変わらず、stop_sequencesは切れる問題を解決しない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-017",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "Claude Opus 5で使っていたコードを、モデルIDだけ変えてClaude Opus 5.5に切り替えた。effortは指定していない。挙動の違いとして正しいものはどれか。",
+  "choices": [
+   "既定で思考が無効になるため、thinkingブロックが返らなくなる",
+   "既定のeffortがhighからmediumになるため、1段低い設定で実行される",
+   "effortを指定しないと400エラーになるため、明示的な指定が必須になる",
+   "既定のeffortがhighからxhighになるため、1段高い設定で実行される"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "Claude Opus 5.5の既定のeffortはmediumで、Opus 5以前のhighより1段低い。Opus 5.5は思考が常時有効で無効化できない。以前の設定を引き継がず、自分の評価でeffortを調整する。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-018",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "数時間かかる自律コーディングから、大量の短い分類まで、複数の用途でモデルを選び直している。大量の分類は低遅延と低価格が最優先である。公式の選定指針に沿う最初の候補と進め方はどれか。",
+  "choices": [
+   "分類はSonnet系の低いeffortから始め、費用が超過したら下位を検討する",
+   "最上位モデルで分類の正解データを作ってから、下位モデルを選定する",
+   "分類はHaiku系から始め、実データの評価で不足があれば上位を検討する",
+   "コーディングと同じ最上位モデルに統一し、分類だけeffortを下げる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "低遅延・低価格が最優先の大量の単純タスクは、速くて安いHaiku系から始め、自分の用途の評価で能力の不足が確認できた場合に上げる方法が勧められている。上位モデルから始める進め方は、精度が費用より重要な複雑な用途に向く。",
+  "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-019",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "multi",
+  "question": "本番で使っているモデルに非推奨(deprecated)の告知が出た。移行計画として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "廃止日を過ぎると自動で後継モデルに転送されるので、コードは変更しない",
+   "Amazon Bedrockの提供分も、同じ廃止日が適用されるとみなす",
+   "非推奨になった時点でリクエストが失敗するため、告知当日に切り替える",
+   "廃止日より十分前に、自分の用途の評価を移行先モデルで実行して比較する",
+   "ConsoleのUsageからCSVを書き出し、旧モデルを呼ぶAPIキーを特定する"
+  ],
+  "answers": [
+   3,
+   4
+  ],
+  "explanation": "非推奨モデルは廃止日までは動くが、廃止後のリクエストは失敗し、自動転送はされない。事前に評価し、利用状況のエクスポートで呼び出し元を洗い出す。Amazon BedrockやGoogle管理のGoogle Cloudは独自の廃止予定を持つ。",
+  "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-020",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "5分TTLの書き込みが基本入力単価の1.25倍、読み取りが0.1倍のモデルで、同じ長いプレフィックスを5分以内の間隔で10回使う。1回目に書き込み、残り9回は読み取れた場合、プレフィックス部分の入力費用はキャッシュなしと比べてどの程度になるか。",
+  "choices": [
+   "約1割になる",
+   "約5割になる",
+   "約2割になる",
+   "約9割になる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "キャッシュなしは基本単価の10回分である。キャッシュありは書き込み1.25回分と読み取り0.1×9=0.9回分の合計2.15回分で、約2割になる。約1割は書き込みの割り増しと1回目を無視した値である。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-022",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "会話型アプリで、固定のツール定義とシステム指示に加え、毎ターン伸びる会話履歴もキャッシュしたい。設定の手間を最小にする方法はどれか。",
+  "choices": [
+   "リクエストのトップレベルにcache_controlを指定し、自動キャッシュを使う",
+   "毎ターン、全メッセージの全ブロックに個別のcache_controlを付け直す",
+   "会話履歴をすべてsystemに移し、systemの末尾に区切りを固定する",
+   "ツール定義にだけcache_controlを付け、履歴は自動で対象になるのを待つ"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "自動キャッシュは最後のキャッシュ可能ブロックに区切りを置き、会話の伸びに合わせて移動するため、マルチターンに向く。区切りは最大4個で全ブロックには付けられない。書き込みは区切り位置にだけ作られ、ツールだけの指定では履歴はキャッシュされない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-024",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "multi",
+  "question": "起動直後の最初の利用者だけ、長いシステムプロンプトのせいで最初のトークンまでが遅い。利用者が来る前にキャッシュを温める方法として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "max_tokens: 0のリクエストを送り、出力を生成させずに書き込ませる",
+   "仮のユーザーメッセージに区切りが付くよう、自動キャッシュを使う",
+   "予熱はMessage Batches APIに入れて、半額で書き込んでおく",
+   "本番と共有するシステムプロンプトの末尾に、明示的な区切りを置く",
+   "max_tokens: 0にstream: trueを付けて、早く完了させる"
+  ],
+  "answers": [
+   0,
+   3
+  ],
+  "explanation": "max_tokens: 0で出力なしに予熱できる。区切りは後続と共有する部分の末尾に明示的に置く必要があり、自動キャッシュでは仮メッセージに付いてしまう。max_tokens: 0はstream: trueやバッチ内では使えない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-026",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "ツールを何十回も呼ぶエージェントで、1回の依頼全体に使うトークン量の目安をモデルに伝え、残量に応じて作業の優先順位を付けて締めくくらせたい。適した設定はどれか。",
+  "choices": [
+   "task budgetを指定して、エージェントループ全体の予算を伝える",
+   "effortを指定して、ループ全体で使うトークンの総量を固定する",
+   "stop_sequencesを指定して、予算に達した時点で生成を止める",
+   "max_tokensを指定して、エージェントループ全体の予算を伝える"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "task budgetは思考、ツール呼び出し、ツール結果、出力を含むエージェントループ全体の予算をモデルに伝え、残量を見ながら作業を進めさせる。max_tokensはリクエストごとの出力上限で、effortは各段階の念入りさの目安である。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/task-budgets",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-027",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "task budgetを使うエージェントの予算消費を、利用者向けの画面に表示したい。実装として正しいものはどれか。",
+  "choices": [
+   "各回のinput_tokensと、output_tokensの全量を積算する",
+   "各回のoutput_tokensと、追加したツール結果の分を積算する",
+   "最後の回のinput_tokensの値を、依頼全体の消費量とする",
+   "応答のusageにある残予算の項目を読み、そのまま表示する"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "残量のカウントダウンはモデルにだけ見え、応答のusageに残予算の項目はない。公式の測り方は、ループ内の各回のoutput_tokensに、追加したツール結果のトークンを足す方法である。入力を毎回足すと再送した履歴を重ねて数えるうえ、この値もモデル側の数え方と一致しない場合がある目安である。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/task-budgets",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-028",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "対話型のコーディング支援で、長い回答の生成に時間がかかることが不満になっている。同じモデルの能力のまま出力の速度を上げ、料金の割り増しは許容できる。対応モデルを使っている場合の手段はどれか。",
+  "choices": [
+   "effortを下げて指定し、生成する出力のトークンを減らす",
+   "streamを有効にして、モデルの生成速度そのものを上げる",
+   "Message Batches APIに移して、まとめて並列に処理する",
+   "speed: \"fast\"を指定して、fast modeで呼び出す"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "fast modeは割り増し料金で、対応モデルのまま出力トークン毎秒を最大2.5倍にする。effortを下げると応答の中身が変わり得るため能力のままという条件に合わず、streamは受け取り方を変えるだけで生成速度は上がらない。バッチは非同期で対話には向かない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/fast-mode",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-029",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "fast modeが制限に達したときは標準速度に切り替える処理を入れた。切り替えた直後に入力費用と遅延が増える理由はどれか。",
+  "choices": [
+   "標準速度に切り替えると、会話履歴が自動で削除されて再送が必要になるため",
+   "標準速度のモデルは別の系統で、同じ入力でも出力の形式が変わるため",
+   "速度が異なるリクエストは、キャッシュ済みプレフィックスを共有しないため",
+   "標準速度のリクエストでは、プロンプトキャッシュが利用できないため"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "fast modeと標準速度のリクエストはキャッシュ済みのプレフィックスを共有しないため、切り替えはキャッシュミスになる。標準速度でもキャッシュは使える。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/fast-mode",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-030",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "Claude Haiku 5.5で長い履歴を持つエージェントを運用し、費用が想定より高い。プロンプトの大半はキャッシュ読み取りで、長さは毎回12万トークン前後である。料金上の要因として正しいものはどれか。",
+  "choices": [
+   "1度10万トークンを超えると、以後の同じ組織の全リクエストが高い単価になる",
+   "超過した2万トークン分だけが高い単価になるので、料金表の影響はほとんどない",
+   "キャッシュ読み取り分も長さに数えるため、10万トークン超の単価が適用されている",
+   "キャッシュ読み取り分は長さに数えないが、出力が10万トークン超の単価になっている"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "Haiku 5.5はプロンプトの長さで単価が変わり、長さにはキャッシュの読み取りと書き込みを含む全入力が数えられる。10万を超えるリクエストは高い単価になり、判定はリクエストごとである。履歴の圧縮などで10万以下に保つと下がる。",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-031",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "米国内での推論を要件に、inference_geo: \"us\"を指定して大量処理を行う。費用見積もりの考え方として正しいものはどれか。",
+  "choices": [
+   "対応モデルでは入力・出力・キャッシュの全区分の単価が1.1倍になる",
+   "対応モデルでは入力の単価だけが1.1倍になり、出力などは変わらない",
+   "対応モデルでは追加料金はなく、レート制限の枠だけが別に設けられる",
+   "対応モデルではキャッシュを除く入力と出力の単価だけが1.1倍になる"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "Claude 4.6以降のモデルでinference_geoに\"us\"を指定すると、入力、出力、キャッシュ書き込み、キャッシュ読み取りのすべてに1.1倍がかかる。キャッシュの倍率とも重ねて適用されるため、全区分を割り増して見積もる。",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-032",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "キャッシュ読み取りが基本入力単価の0.1倍のモデルを、Message Batches APIで使う。バッチ内でキャッシュから読めた入力トークンの単価は、通常の同期呼び出しの基本入力単価の何倍になるか。",
+  "choices": [
+   "0.1倍",
+   "0.05倍",
+   "0.5倍",
+   "0.6倍"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "キャッシュの倍率はBatch APIの割引と重ねて適用されるため、0.1倍にさらに50%引きがかかり0.05倍になる。大きい方の割引だけが適用されるわけでも、倍率を足すわけでもない。",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-033",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "ツールを多用するエージェントで、確認用の呼び出しや前置きの説明が多く、遅延と費用が大きい。作業をもっと簡潔にしても品質が保てることは評価で確認できている。最初に調整するものはどれか。",
+  "choices": [
+   "max_tokensの値を減らす",
+   "キャッシュのTTLを延ばす",
+   "tool_choiceをanyにする",
+   "effortのレベルを下げる"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "effortは本文だけでなくツール呼び出しにも影響し、低いレベルでは呼び出しがまとめられて少なくなり、前置きも減る傾向がある。max_tokensを減らすと途中で打ち切られ得るだけで進め方は簡潔にならない。TTLは入力の再利用の話で、anyは呼び出しを強制する。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/effort",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-034",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "思考が有効なツール利用のエージェントで、ツール結果を処理するだけの応答にthinkingブロックがないことがあり、実装担当は異常として例外にしている。正しい対応はどれか。",
+  "choices": [
+   "ブロックがない応答には、空のthinkingブロックを補って履歴に保存する",
+   "effortをmaxにすれば全応答にブロックが付くので、設定を上げて例外を保つ",
+   "ブロックがない応答はキャッシュの失効が原因なので、再送して取り直す",
+   "思考の有無は要求ごとに判断されるので、ブロックがない応答も正常に扱う"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "Claudeは要求ごとに思考するかを判断し、ツール結果の処理では、maxを含むどのレベルでも思考を省くことがある。すべてのターンがthinkingブロックで始まる前提のロジックは作らない。ブロックを自分で作って補う必要はない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-036",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "multi",
+  "question": "大半は簡単で一部だけ難しい依頼を処理するエージェントで、費用を抑えつつ難所の品質を保ちたい。公式が挙げる複数モデルの使い方はどれか。(2つ選べ)",
+  "choices": [
+   "低コストのモデルが実行し、難しい判断だけを上位モデルに相談する",
+   "上位モデルが実行を受け持ち、難しい判断だけを低コストのモデルに相談する",
+   "低コストのモデルが計画と統合を行い、大量の作業は上位モデルに任せる",
+   "上位モデルが計画と統合を行い、大量の作業は低コストのモデルに任せる",
+   "同じ依頼を低コストのモデルに複数回送り、多数決で回答を決めて返す"
+  ],
+  "answers": [
+   0,
+   3
+  ],
+  "explanation": "安価なモデルと上位モデルを組み合わせる型として、実行役が難しい判断を助言役の上位モデルに上げる形と、上位モデルが指揮して大量の作業を安価なモデルに委ねる形がある。役割を逆にすると多くのトークンが高い単価になり、多数決は難所の能力を補う型として挙げられていない。",
+  "source": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d5-038",
+  "pool": "ccdv-f",
+  "group": "d5",
+  "kind": "single",
+  "question": "web search toolを使う調査エージェントで、依頼によって検索が何十回も走り、費用が読めない。1回のターンで実行される検索の回数に上限を設ける方法はどれか。",
+  "choices": [
+   "リクエストのmax_tokensの値を小さくする",
+   "検索結果の件数が少なくなる質問文に書き換える",
+   "web searchツールの定義にmax_usesを指定する",
+   "tool_choiceで検索ツールの使用を指定する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "web search toolのmax_usesは、1ターンで行う検索の回数を制限する。検索は回数ごとに課金され、結果の件数は料金の単位ではない。max_tokensは出力の上限で、tool_choiceの指定は回数を制限しない。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-001",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "ファイル読み込みや検索を何十回も行うエージェントで、古いツール結果がコンテキストの大半を占めている。直近の数件は残し、会話の流れは保ちたい。最も適した手段はどれか。",
+  "choices": [
+   "max_tokensを増やして、古い結果を含んだまま生成できる余裕を作る",
+   "プロンプトキャッシュを設定して、古い結果を占有分から除外する",
+   "古いターンのassistant発言だけを手作業で削除し、結果は残す",
+   "context editingで古いツール結果をクリアする"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "ツール結果クリアは、しきい値を超えると古い結果から順にプレースホルダーに置き換え、直近の分を保持する。max_tokensやキャッシュは占有を減らさず、assistant発言の削除はtool_useとtool_resultの対応を壊す。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-002",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "ツール結果クリアを有効にしたところ、後で何度も参照する仕様書読み込みツールの結果まで消え、再読み込みが繰り返された。最も適切な調整はどれか。",
+  "choices": [
+   "triggerの値を小さくして、クリアがより早い段階から起きるようにする",
+   "exclude_toolsに仕様書読み込みツールを指定して、クリア対象から外す",
+   "clear_at_leastの値を大きくして、1回で消すトークン数を増やす",
+   "clear_tool_inputsをtrueにして、呼び出しの引数も一緒に消すようにする"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "exclude_toolsで指定したツールの呼び出しと結果はクリアされない。triggerを下げる、clear_at_leastを増やす、引数も消すといった変更は、消える量や頻度を増やす方向である。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-003",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "ツール結果クリアを導入した後、クリアのたびに少量しか消えないのにキャッシュの書き直しが起き、費用が増えた。最も適切な調整はどれか。",
+  "choices": [
+   "triggerを下げて小刻みにクリアし、1回の書き直しを分散させる",
+   "clear_thinkingも追加して、毎ターン思考ブロックを消すようにする",
+   "clear_at_leastを設定し、まとまった量を消せる場合にだけ適用する",
+   "keepを増やして直近の結果を多く残し、書き直しの影響を小さくする"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "ツール結果を消すとキャッシュされたプレフィックスが無効になるため、無効化に見合う量を消す必要がある。clear_at_leastは最低限のクリア量を指定し、満たせない場合は適用しない。小刻みなクリアは無効化の回数を増やす。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-004",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "数時間かけて大量のログを調査するサブタスクがあり、その途中経過がメインの会話を埋めて設計判断の質が落ちた。公式の整理に沿う構成はどれか。",
+  "choices": [
+   "調査はサブエージェントに分離し、要約した結果だけをメインに返させる",
+   "調査の全出力をメインに残し、最後にまとめて要約を依頼する",
+   "メインのモデルを小さくして、長い出力を速く読み飛ばせるようにする",
+   "調査の指示をシステムプロンプトに移し、出力の量を気にしないようにする"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "サブエージェントは専用のきれいなコンテキストで詳細な探索を行い、凝縮した要約を返す。詳細な文脈は分離され、メインは統合と判断に集中できる。後でまとめる方式では、途中の圧迫を防げない。",
+  "source": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-005",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "長期のコード移行エージェントが、コンテキストを作り直すたびに完了済みの項目や残課題を忘れる。公式が挙げる手法として適切なものはどれか。",
+  "choices": [
+   "temperatureを下げて、以前と同じ判断が再現されるようにする",
+   "進捗と残課題をコンテキスト外のノートに書き、再開時に読み込ませる",
+   "システムプロンプトに「忘れないこと」と強い表現で書き加える",
+   "過去の全会話ログを新しいコンテキストの先頭に毎回貼り付ける"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "構造化されたノート(agentic memory)は、コンテキストの外に進捗や依存関係を保持し、必要時に読み戻す手法である。全ログの貼り付けは肥大化を招き、指示の強調は失われた情報を戻さない。",
+  "source": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-006",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "社内ドキュメント検索エージェントで、起動時に関連しそうな全ファイルを読み込ませたら、無関係な内容が多く回答がぶれた。「just in time」の取得方法に当たるものはどれか。",
+  "choices": [
+   "起動時に全ファイルを読み込み、要約してから同じ会話に残しておく",
+   "よく聞かれる質問と回答を学習済み知識に任せ、ファイルは渡さない",
+   "パスなどの軽量な参照を持たせ、必要になった時点でツールで読み込ませる",
+   "全ファイルをシステムプロンプトに入れて、キャッシュで再利用する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "just in timeでは、ファイルパスや保存した検索条件などの識別子を保持し、実行時にツールで必要なデータだけを読み込む。事前の一括読み込みや常時の投入は、無関係な情報でコンテキストを埋める。",
+  "source": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-007",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "システムプロンプトに分岐条件を細かく書き連ねて挙動を固定しようとした結果、想定外の入力で崩れ、保守も難しくなった。改善の方向として最も適切なものはどれか。",
+  "choices": [
+   "同じ分岐条件を大文字の強い表現にして、冒頭と末尾に書く",
+   "分岐をさらに追加して、想定できるすべての入力を列挙する",
+   "指針をすべて削除して、「適切に対応する」とだけ指示する",
+   "期待する行動の指針を適度な具体性で示し、代表的な例で補う"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "細かすぎる固定ロジックは脆く、曖昧すぎる指示は手がかりが足りない。その中間の適切な抽象度で指針を示し、網羅的な例外の列挙ではなく代表的な例を使うことが勧められている。",
+  "source": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-008",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "文書の要約を依頼するプロンプトで、40ページの資料を質問と指示の後ろに貼り付けていたところ、回答の精度が低い。公式の長文向けの指針に沿う修正はどれか。",
+  "choices": [
+   "資料を先頭近くに置き、質問と指示は資料の後ろに置く",
+   "資料を分割して、指示の各文の間に少しずつ挟み込む",
+   "質問を資料の中ほどに挿入し、前後の両方から参照させる",
+   "指示を資料の前後で3回繰り返し、位置は変えないでおく"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "長い資料はプロンプトの上部に置き、質問や指示はその後ろに置くと性能が上がる。公式の試験では、質問を末尾に置くことで特に複数文書の複雑な入力で品質が改善している。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-009",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "契約書3通と社内規程2通を1つのプロンプトに入れて比較させたところ、どの文書の内容かが混同される。構成の改善として最も適切なものはどれか。",
+  "choices": [
+   "全文を1つに連結して、区切りには空行を多めに入れる",
+   "文書名の一覧だけを末尾に書き、本文には区切りを入れない",
+   "各文書を箇条書きの要約に置き換えて、原文は渡さない",
+   "文書ごとにXMLタグで囲み、出典名などの情報も併せて付ける"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "複数の文書は、それぞれをタグで囲み、内容と出典などのメタデータを分けて構造化すると取り違えが減る。空行や末尾の一覧では境界が曖昧で、原文を要約に置き換えると比較の根拠が失われる。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-010",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "分類の出力例を1つだけ入れたところ、どの入力でもその例に似た文体と分類に偏るようになった。例の使い方の改善として最も適切なものはどれか。",
+  "choices": [
+   "同じ例を5回繰り返して、期待する形式を強く印象づける",
+   "例を長くして、1つの中にすべての分類の条件を詰め込む",
+   "関連性があり多様な例を3〜5個用意し、例の部分をタグで区別する",
+   "例の末尾に「この例は無視する」と書き、残したままにする"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "例は実際の用途に近く、偏ったパターンを学ばないよう多様にし、タグで指示と区別する。3〜5個が目安とされる。同じ例の反復は偏りを強める。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-011",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "「省略記号は使わない」と指示しているのに、時々使われる。出力は音声合成で読み上げる。指示の改善として最も効果が期待できるものはどれか。",
+  "choices": [
+   "読み上げ機能が省略記号を発音できないという理由を添えて指示する",
+   "禁止の指示を削り、出力後に毎回モデルに自己申告させる",
+   "同じ禁止の指示を大文字にして、プロンプトの数か所に繰り返す",
+   "禁止する記号の一覧を増やし、理由は書かずに列挙する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "指示の背景や理由を示すと、Claudeは目的を理解して適切に一般化できる。強い表現の反復や禁止の列挙は、理由を伝えるより効果が限られる。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-012",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "チャット画面がMarkdownを表示できないのに、回答に見出しや箇条書きが混じる。「Markdownは使わない」という指示では不十分だった。公式の指針に沿う修正はどれか。",
+  "choices": [
+   "max_tokensを小さくして、箇条書きが入る余地をなくす",
+   "「流れのある段落の文章で書く」と、望む形を具体的に指示する",
+   "「Markdownは絶対に使うな」と、禁止の表現をより強くする",
+   "プロンプト自体を見出しと箇条書きで整えて、例を示す"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "してはいけないことより、してほしいことを伝える方が効果的である。プロンプトの書式は出力の書式に影響するため、箇条書きだらけのプロンプトは逆効果になる。max_tokensは書式を制御しない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-013",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "旧モデル向けに「CRITICAL: 必ず検索ツールを使え」「迷ったら使え」と書いていたプロンプトを新しいモデルに移したら、不要な検索が多発した。最も適切な修正はどれか。",
+  "choices": [
+   "強い表現を弱め、検索が理解に役立つ場面で使うという条件にする",
+   "検索ツールの説明を削除して、呼び出される確率を下げる",
+   "検索しない場面を同じ強さの表現で列挙し、元の指示も残す",
+   "tool_choiceをanyにして、検索以外のツールも使わせる"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "新しいモデルはシステムプロンプトへの反応が強く、以前の過少利用対策は過剰利用を招く。一律の指示を状況を絞った指示に置き換え、強い表現を和らげる。ツール説明の削除は正しい利用まで損なう。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-016",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "structured outputsのスキーマにscoreの範囲(minimum: 0, maximum: 100)を指定したところ、APIがスキーマを受け付けなかった。生のJSONスキーマを送っている。最も適切な対応はどれか。",
+  "choices": [
+   "strictを外した同じスキーマを送れば、範囲がモデル側で保証される",
+   "数値の制約はスキーマから外して説明に書き、受信後にコードで検証する",
+   "scoreを再帰的なスキーマに分割して、範囲を段階的に表現する",
+   "additionalPropertiesをtrueにして、制約を追加の項目として扱わせる"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "minimumやmaximumなどの数値制約はサポートされないため、説明文に移して、応答はアプリ側で検証する(SDKのヘルパーはこの変換を行う)。additionalPropertiesはfalseが必須で、再帰スキーマは非対応である。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-017",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "リクエストごとに内容の違うJSONスキーマを動的に生成してstructured outputsを使うと、応答が毎回遅い。原因として正しいものはどれか。",
+  "choices": [
+   "動的なスキーマはキャッシュを使えないため、モデルが毎回再学習する",
+   "スキーマの検証が応答の後に走るため、生成し終えるまで返らない",
+   "新しいスキーマは文法の生成が必要で、同じスキーマの再利用が速くなる",
+   "structured outputsは常にバッチ処理されるため、待ち行列に入る"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "初めて使うスキーマは文法のコンパイルで追加の遅延があり、コンパイル結果は最後の利用から24時間キャッシュされる。スキーマを固定して再利用すると、その遅延を避けられる。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-018",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "社内規程に基づく回答に、根拠となる原文の位置を機械的にたどれる形で付けたい。引用文の捏造も避けたい。最も適切な方法はどれか。",
+  "choices": [
+   "規程の全文をシステムプロンプトに入れ、条番号を暗記させる",
+   "回答の末尾に引用を自由記述で書くよう、指示を追加する",
+   "回答の後で、別の呼び出しに引用らしい文を生成させる",
+   "規程をdocumentブロックで渡し、citationsを有効にする"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "citationsは提供した文書への有効な参照を返し、cited_textを文書から抽出するため、存在しない引用を避けられる。プロンプトで引用を書かせる方法は、原文との一致が保証されない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/citations",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-019",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "議事録の発言を1件単位で引用させたい。プレーンテキストで渡すと文単位で区切られ、ある発言の途中の1文だけが引用されることがある。最も適切な渡し方はどれか。",
+  "choices": [
+   "PDF文書にして発言ごとにページを分け、ページ番号で引用させる",
+   "custom contentの文書にして、発言ごとに別のcontentブロックにする",
+   "documentのtitleに全発言を番号付きで並べて、そこを引用させる",
+   "documentのcontextに発言の区切り位置を書いて、それに従わせる"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "custom contentの文書は追加の分割をせず、指定したブロックを引用の最小単位として使うため、発言の途中で区切られなくなる。ただし連続する複数の発言がまとめて引用されることはある。titleとcontextは引用の対象にならず、PDFも文単位に分割される。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/citations",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-020",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "各文書の更新日や信頼度を判断材料としてClaudeに渡したいが、それらが回答の引用元として扱われては困る。citations有効時の置き場所はどれか。",
+  "choices": [
+   "更新日と信頼度だけを、別のdocumentブロックにして渡す",
+   "documentの本文の先頭に、更新日と信頼度を書き足す",
+   "documentのcontextフィールドに、メタデータとして記載する",
+   "assistantの発言として、メタデータを履歴に挿入する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "titleとcontextはモデルに渡されるが引用の対象にならない。本文や別の文書に入れると引用の対象になり得る。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/citations",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-023",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "長い会話の後半で、初期に合意した出力形式が崩れてきた。以前はassistantのプリフィルで毎回思い出させていた。Claude 4.6以降での代替として公式が示すものはどれか。",
+  "choices": [
+   "thinkingブロックを編集して、要点を挿入してから返送する",
+   "思い出させたい要点は、userターンの中に差し込んで伝える",
+   "最後のassistantメッセージに、要点を書いてから送る",
+   "過去のassistant発言を書き換えて、形式を直しておく"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "プリフィルは使えないため、長い会話ではかつてプリフィルで与えていた注意書きをuserターンに入れる。過去の発言や思考ブロックの書き換えは履歴の改変であり、勧められない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-024",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "multi",
+  "question": "Claude Codeで作業している。会話を引き継がず、/clearで始め直すのが適切な状況はどれか。(2つ選べ)",
+  "choices": [
+   "直前に調べたファイルの内容を使って、同じ不具合を修正しようとしている",
+   "同じ点を2回直させても誤りが続き、失敗した試みが会話に残っている",
+   "合意した設計方針が会話にだけあり、その続きを実装しようとしている",
+   "これまでの作業とは関係のない、別の課題に取りかかろうとしている",
+   "実行したテストが1件失敗したので、出力を見て原因を直そうとしている"
+  ],
+  "answers": [
+   1,
+   3
+  ],
+  "explanation": "無関係な課題の前に始め直すと、前の履歴の影響と費用を持ち越さない。同じ誤りの訂正を2回重ねた後は、失敗した試みが残った会話を続けるより、学んだことを入れた指示で始め直す方がよい。直前の調査や合意がそのまま必要な作業では、会話を残す。",
+  "source": "https://code.claude.com/docs/en/best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-025",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "ツールを増やし続けたエージェントで、似た機能のツールが複数あり、人間でもどれを使うべきか迷う状態になった。コンテキスト設計の観点で最も適切な対応はどれか。",
+  "choices": [
+   "ツールごとの利用例を数多く追加して、差を覚えさせる",
+   "似たツールの説明を同じ文にそろえ、どれを使ってもよくする",
+   "重複を整理し、役割が明確な最小限のツール構成にする",
+   "全ツールを残し、選び方の長い解説をシステムに追加する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "人間のエンジニアがどのツールか断言できないなら、エージェントにも選べない。機能の重複が少なく自己完結で用途が明確な、最小限のツール集合にする。解説や例の追加は肥大化を進める。",
+  "source": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-026",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "コーディング支援のプロンプトで「この関数の改善点を提案できますか」と頼むと、案が示されるだけでファイルは編集されないことがある。編集まで実行させたい場合の直し方として最も適切なものはどれか。",
+  "choices": [
+   "「この関数をもっと良くできるか確認して」と頼む",
+   "「この関数の問題点と直し方を教えて」と頼む",
+   "「経験豊富な開発者として改善点を挙げて」と頼む",
+   "「この関数を書き換えて改善して」と頼む"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "改善できるかの確認や直し方の説明を求める言い方は、回答だけで終わる指示として受け取られることがある。実際に変更させたい場合は、書き換えることを明示する。役割を加えても、編集するかどうかは指定されない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-027",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "社内向けの回答生成プロンプトを書いた。Claudeに渡す前に、指示の曖昧さを点検する方法として公式が挙げるものはどれか。",
+  "choices": [
+   "業務に詳しい作成者本人が、時間を置いてから読み返して確かめる",
+   "指示の重要な箇所を大文字や太字にして、目立つかを確かめる",
+   "背景を知らない同僚に見せて、そのとおりに作業できるかを確かめる",
+   "同じ入力を数回実行して、出力の文章量がそろうかを確かめる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "文脈をほとんど持たない同僚が指示に従おうとして迷うなら、Claudeも迷うという点検方法が示されている。背景を知る本人は不足に気づきにくく、文章量の一致や強調は指示の曖昧さを調べるものではない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-028",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "プレーンな文章で返してほしいのに、見出しや太字の多いMarkdownが返る。指示文には望む形を既に書いたが、まだ混じる。プロンプトの見直しとして公式が挙げるものはどれか。",
+  "choices": [
+   "出力の上限トークンを小さくして、装飾が入る余地を減らす",
+   "プロンプト自体のMarkdown記法を減らし、望む出力の書き方に寄せる",
+   "Markdownの記法を一覧にして、禁止事項として末尾に並べる",
+   "プロンプトの指示をすべて見出しと太字で整理し、重要度を伝える"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "プロンプトの書式は応答の書式に影響し得るため、プロンプトから記法を減らすと出力のMarkdownも減ることがある。見出しや記法の列挙を増やすと逆の影響があり得るうえ、max_tokensは書式を制御しない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-029",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "社内の決算資料を分割して検索するRAGで、「売上は前四半期から3%増加した」のような断片が、どの部門のいつの話か分からず、うまく検索できない。改善として最も適切なものはどれか。",
+  "choices": [
+   "各断片に、元の文書内での位置づけを説明する文を付けてから索引化する",
+   "各断片の長さを半分に分割し直して、索引に登録する断片の数を増やす",
+   "検索で取得する件数を上位1件に絞り、紛らわしい断片を除いて渡す",
+   "システムプロンプトに、断片の部門と時期を推定して答えるよう書く"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "Contextual Retrievalは、断片ごとの説明的な文脈を前に付けてから埋め込みやBM25の索引を作り、検索の失敗を減らす方法である。さらに細かく分けると文脈はより失われ、件数の削減や推定の指示は検索そのものを改善しない。",
+  "source": "https://www.anthropic.com/research/contextual-retrieval",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-030",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "コードを直すエージェントが、テストの入力値を見て分岐する実装を書き、テストは通るが他の入力で失敗した。指示の追加として最も適切なものはどれか。",
+  "choices": [
+   "全ての有効な入力で動く解を書き、テストが誤りなら知らせるように指示する",
+   "テストの期待値は直接書かず、定数にまとめて参照するように指示する",
+   "失敗した入力をテストに追加し、その入力が通るまで直すように指示する",
+   "全テストが通ることを自分で確かめてから報告するように指示する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "テストは正しさを確かめるもので、解を定義するものではないことを伝え、一般的な解を求める。課題やテストに問題がある場合は回避せず知らせるよう指示する。通すことを最優先にすると、特定の値への対応を促す。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-032",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "コードの質問に答えるアシスタントが、開いていないファイルの中身を推測して説明することがある。指示として最も適切なものはどれか。",
+  "choices": [
+   "一般的な実装の慣習を踏まえ、典型的な内容を説明するよう指示する",
+   "回答を書いた後に、矛盾がないかを自分で見直すよう指示する",
+   "ファイル名や構成から内容を推定し、自信の度合いを添えるよう指示する",
+   "言及されたファイルは、読んで確かめてから回答するよう指示する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "開いていないコードについて推測せず、参照されたファイルは回答の前に読んで調べるよう指示する。推定に確信度を付けても事実の確認にはならず、見直しだけでは読んでいない内容を補えない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-033",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "コンテキストを自動で圧縮する実行基盤で長い作業をさせると、上限が近いと見たClaudeが作業を早めに締めくくろうとする。対応として公式が挙げるものはどれか。",
+  "choices": [
+   "残りの作業量を見積もらせ、収まる範囲に目標を絞らせる",
+   "max_tokensを大きくして、1回の応答で終わらせる",
+   "圧縮されて作業を続けられることを、プロンプトで伝えておく",
+   "停止するたびに、最初の指示から同じ会話をやり直す"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "コンテキストが圧縮される、または外部ファイルに保存できる環境では、そのことをプロンプトで伝えると、上限を気にして早く切り上げる挙動を避けやすい。max_tokensは出力の上限で、コンテキストの扱いを伝えるものではない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-034",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "多数の抽出規則を含むプロンプトで、規則の適用順を誤ったり、一部を飛ばしたりする。順序と網羅が重要な場合の書き方として最も適切なものはどれか。",
+  "choices": [
+   "冒頭に順番を守るよう書き、規則は段落のまま並べる",
+   "番号を付けたリストにして、適用する順に規則を並べる",
+   "規則ごとにタグで囲み、重要度の属性を付けて並べる",
+   "順番を誤りやすい規則を、強い言葉にして繰り返す"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "手順の順序や漏れのなさが重要な場合は、番号付きリストや箇条書きで順に指示する。段落のままの一括した注意書き、重要度の属性、強調の繰り返しは、どの順に適用するかを示さない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-035",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "社内の質問応答アプリのプロンプトを組み立てる。回答者としての立場と口調は全利用者で共通で、質問と関連資料は毎回変わる。配置として最も適切なものはどれか。",
+  "choices": [
+   "立場と口調はsystemに置き、質問と資料はuserのメッセージで渡す",
+   "すべてをuserにまとめ、立場は前のassistantの発言で示す",
+   "すべてをsystemにまとめ、userには空に近い合図だけを送る",
+   "立場と口調は各userの末尾に置き、質問と資料はsystemに入れる"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "役割の設定はsystemプロンプトに置くと、用途に合わせた挙動と口調に焦点が定まる。また、毎回変わらない内容を先頭に保ち、変わる内容を後ろのmessagesに置くと、プロンプトキャッシュを効かせやすい。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-036",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "multi",
+  "question": "社内規程のQ&Aを作る。知識ベースは全体で約12万トークンで更新はまれ、質問は頻繁に来る。公式の記事に沿う最初の構成はどれか。(2つ選べ)",
+  "choices": [
+   "知識ベース全体を、プロンプトにそのまま含める",
+   "全体を含む固定部分に、プロンプトキャッシュを使う",
+   "先に断片へ分割し、埋め込み検索の仕組みを構築する",
+   "質問のたびに知識ベースを要約し、要約だけを渡す",
+   "質問を固定部分の前に置き、毎回の並びを変える"
+  ],
+  "answers": [
+   0,
+   1
+  ],
+  "explanation": "公式の記事は、知識ベースが20万トークン(約500ページ)より小さければ、RAGを使わず全体をプロンプトに含める方法を挙げ、プロンプトキャッシュでより速く安くできるとしている。要約は情報を落とし、変わる質問を前に置くと固定部分が再利用されない。",
+  "source": "https://www.anthropic.com/research/contextual-retrieval",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-037",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "multi",
+  "question": "ツールを何度も使うエージェントで、結果の要約もなく次の操作へ進むため、利用者が状況を追えない。対応として適切なものはどれか。(2つ選べ)",
+  "choices": [
+   "max_tokensを大きくして、報告が書かれる余地を作る",
+   "ツールの作業の後に、行ったことを短く報告するよう指示する",
+   "effortを下げて、1回の応答を短くまとめさせる",
+   "tool_choiceをanyにして、毎回ツールを呼ばせる",
+   "途中の報告を控えさせる指示が残っていれば、取り除く"
+  ],
+  "answers": [
+   1,
+   4
+  ],
+  "explanation": "最近のモデルは簡潔で、ツール呼び出し後の説明を省くことがあるため、見えるようにしたい場合は報告を明示的に求める。報告を抑える指示は取り除く。出力の上限は報告を促さず、effortの引き下げやツールの強制は目的に合わない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-040",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "思考が有効なモデルで難しい設計上の判断をさせる。思考の指示の出し方として公式が先に勧めるものはどれか。",
+  "choices": [
+   "考えた内容を、回答の冒頭に全文書き写させる",
+   "考える文章量を、本文の中で文字数で指定する",
+   "十分に考えるように、という大まかな指示を与える",
+   "考える手順を、人が細かく番号で指定して従わせる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "細かい手順を人が書くより、よく考えるといった大まかな指示の方が良い推論になることが多く、Claudeの推論は人が指定する手順を超えることがある。文章量の指定や書き写しは推論の質を高めるものではない。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d6-042",
+  "pool": "ccdv-f",
+  "group": "d6",
+  "kind": "single",
+  "question": "大きなシステムプロンプトを使う対話で、簡単な質問にも思考が頻繁に起き、遅い。思考の起動を指示で調整できるモデルの場合、公式が挙げる対応はどれか。",
+  "choices": [
+   "思考が役立つ場面を示し、迷う場合は直接答えるよう指示を加える",
+   "budget_tokensを小さく指定して、思考の量の上限を固定する",
+   "max_tokensを小さく指定して、思考が始まらないようにする",
+   "システムプロンプトに、よく考えてから答えるよう書き加える"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "適応的思考の起動はプロンプトで調整でき、頻繁すぎる場合は指針を加える。新しいモデルではbudget_tokensはエラーになるか非推奨で、max_tokensは回答が切れる原因になる。よく考えるよう促すと逆の効果になる。",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-001",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "受信メールを読んで要約し、必要に応じて社内ツールを使うエージェントを作る。メール本文に紛れた指示による誤動作を減らすための渡し方として最も適切なものはどれか。",
+  "choices": [
+   "メール本文はassistantの発言として履歴に入れ、読了済みの扱いにする",
+   "メール本文はuserのtextブロックにそのまま入れ、依頼文の直前に置く",
+   "メール本文は出所を示したうえで、tool_resultブロックに入れて渡す",
+   "メール本文はシステムプロンプトに連結し、指示より下の行に置いて渡す"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "第三者の内容はtool_resultに入れ、何の内容でどこから来たかを示すことが勧められている。Claudeはツール結果内の指示を慎重に扱うよう訓練されている。システムプロンプトや通常のuser発言に混ぜると、指示と区別しにくくなる。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-002",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "検索結果の文章をtool_resultで返すエージェントで、アプリ側の追加指示もtool_resultの末尾に書き足していたところ、指示が無視されたり、注入の疑いとして扱われたりした。正しい修正はどれか。",
+  "choices": [
+   "アプリの指示は、tool_resultの後のuserターンとして別に送る",
+   "アプリの指示を「重要」の見出しで囲み、同じtool_resultの先頭へ移す",
+   "検索結果をシステムプロンプトに移し、指示はtool_resultに残す",
+   "アプリの指示をJSONのキーに入れて、同じtool_resultの中に残す"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "ツール結果の内容は信頼できないデータとして扱われるため、自分の指示はそこに置かず、tool_resultの後のuserターン(対応モデルでは会話途中のsystemメッセージ)で送る。検索結果をシステムプロンプトに移すのは、信頼できない内容に指示の権限を与えることになる。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-003",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "multi",
+  "question": "利用者が対話欄から、禁止している内容を引き出そうと何度も言い回しを変えてくる。アプリ側の対策として公式が挙げるものはどれか。(2つ選べ)",
+  "choices": [
+   "信頼できる利用者の入力として扱うよう、システムプロンプトに書く",
+   "拒否の理由と検知条件を詳しく返し、利用者に言い直しを促す",
+   "軽量なモデルで入力を事前に分類し、有害と判定した入力を止める",
+   "max_tokensを小さくして、禁止内容が長く出力されないようにする",
+   "違反を繰り返す利用者に通知し、利用の制限や停止を検討する"
+  ],
+  "answers": [
+   2,
+   4
+  ],
+  "explanation": "利用者が攻撃者となる場合は、軽量モデルによる事前スクリーニング、入力の検証、拒否の仕方を示すシステムプロンプト、繰り返し違反する利用者への対応が有効である。検知条件の開示は回避を助け、出力長の制限は内容の問題を防がない。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-004",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "Webページを取得するツールの結果を、軽量モデルで注入の有無を判定してから本体に渡している。判定の呼び出しがstop_reason: \"refusal\"で返った場合の扱いとして最も適切なものはどれか。",
+  "choices": [
+   "判定を省略する設定に切り替え、以降の取得結果はすべてそのまま渡す",
+   "判定結果がないので疑いありとして扱い、生の内容は本体に渡さない",
+   "同じ内容を本体のシステムプロンプトに入れ、本体に直接判定させる",
+   "判定が拒否されただけなので問題なしとみなし、生の内容をそのまま渡す"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "軽量モデルの安全分類器は判定リクエスト自体を拒否することがあり、その場合は判定が読めない。有害・疑いありの扱いにして、エラーや除去した要約を返す。拒否を安全とみなすと、最も危険な内容を通すことになる。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-005",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "社内向けボットのシステムプロンプトに含まれる業務ルールが漏れることを懸念している。最初に取る対策として最も適切なものはどれか。",
+  "choices": [
+   "assistantの先頭をプリフィルで固定し、最新モデルでも漏えいを防ぐ",
+   "漏えいを禁じる指示を何重にも追加し、プロンプトを複雑にして隠す",
+   "業務ルールを最後のuserターンに移し、システムプロンプトを空にする",
+   "業務に不要な機密はプロンプトから除き、出力の検査で漏えいを監視する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "完全な防止策はないため、不要な情報を入れないことと、出力の検査・後処理による監視をまず検討する。過度な漏えい対策はタスクの性能を下げることがある。プリフィルはClaude 4.6以降では使えない。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-prompt-leak",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-007",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "permissions.denyにBash(aws *)、permissions.allowにBash(aws s3 ls)を設定した。aws s3 lsを実行しようとしたときの挙動はどれか。",
+  "choices": [
+   "具体的なallowが広いdenyに勝つため、確認なしで実行される",
+   "denyが先に評価されるため、より具体的なallowがあっても拒否される",
+   "後に読み込まれた設定が勝つため、ファイル内の記述順で結果が変わる",
+   "両方が一致して競合するため、利用者に確認を求めてから実行される"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "ルールはdeny、ask、allowの順に評価され、最初に一致した種類が結果を決める。具体性は順序を変えないため、広いdenyに対する例外をallowで作ることはできない。",
+  "source": "https://code.claude.com/docs/en/permissions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-008",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "Read(./.env)のdenyルールを設定したが、監査で「エージェントが書いたPythonスクリプトが.envを開けた」と指摘された。理由と対策の組み合わせとして正しいものはどれか。",
+  "choices": [
+   "denyはallowより後に評価されるため、allowをすべて削除すれば防げる",
+   "denyは相対パスに対応しないため、同じルールを絶対パスに書き換えれば防げる",
+   "denyは子プロセス内の読み取りに及ばないため、サンドボックスでも読み取りを禁じる",
+   "denyは初回の読み取りにだけ効くため、セッションを毎回作り直せば防げる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "ReadとEditのdenyは組み込みのファイルツールと、解析できる一部のファイルコマンドに適用されるが、自分でファイルを開くPythonやNodeの子プロセスには及ばない。OSレベルで強制するサンドボックスで読み取りを制限する。denyは最初に評価される。",
+  "source": "https://code.claude.com/docs/en/permissions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-009",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "サンドボックスを有効にしたチームで、あるマシンだけ依存関係が足りず、コマンドがサンドボックスなしで実行されていた。サンドボックスを必須にする設定はどれか。",
+  "choices": [
+   "sandbox.filesystem.disabledをtrueにして、依存関係が要る機能を外す",
+   "sandbox.excludedCommandsに全コマンドを登録して、実行を監視対象にする",
+   "サンドボックスは既定で必須なので、設定は変えず利用者への周知で対応する",
+   "sandbox.failIfUnavailableをtrueにして、使えない場合は起動を失敗させる"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "既定では、サンドボックスが使えない場合は制限なしでコマンドが実行される。failIfUnavailableをtrueにすると起動時に終了する。excludedCommandsはサンドボックスの外で実行する指定で、filesystem.disabledは保護を弱める。",
+  "source": "https://code.claude.com/docs/en/sandboxing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-010",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "サンドボックス内で失敗したコマンドを、Claudeがサンドボックスの外で再実行しようとする場面があった。無人運用ではこの抜け道を塞ぎたい。最も適切な設定はどれか。",
+  "choices": [
+   "権限モードをbypassPermissionsにして、失敗の原因となる確認をなくす",
+   "そのコマンドをallowルールに追加し、再実行の確認を出さずに通す",
+   "そのコマンドをexcludedCommandsに追加し、最初から外で実行させる",
+   "allowUnsandboxedCommandsをfalseにして、外での再実行を無効にする"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "allowUnsandboxedCommandsをfalseにすると、dangerouslyDisableSandboxによる再実行は無視される。allowルールは外での再実行も確認なしで許可し、excludedCommandsやbypassPermissionsは制限をさらに緩める。",
+  "source": "https://code.claude.com/docs/en/sandboxing",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-011",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "信頼できない内容を処理するエージェントが外部APIを呼ぶ必要がある。APIキーをエージェントに持たせずに呼び出せる構成はどれか。",
+  "choices": [
+   "キーを暗号化して作業ディレクトリに置き、復号手順もあわせて渡す",
+   "キーを環境変数に設定し、表示しないようシステムプロンプトで指示する",
+   "境界の外のプロキシでキーを付与し、エージェントはキーなしで要求を送る",
+   "キーをコンテナ内の読み取り専用ファイルに置き、必要な時に読ませる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "公式が勧めるのは、エージェントの境界の外にあるプロキシが認証情報を付与するパターンである。エージェントは実際の認証情報を見ないため、注入を受けても持ち出せない。環境変数やファイルは、読み取り専用や暗号化でもエージェントから到達できる。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-012",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "ソースコードを解析するだけのエージェントをコンテナで動かす。ファイルの扱いとして最も適切な構成はどれか。",
+  "choices": [
+   "ホームディレクトリ全体を読み取り専用で渡し、必要な物をエージェントに選ばせる",
+   "必要なソースだけを読み取り専用で渡し、.envや鍵のファイルは除いておく",
+   "リポジトリを読み書き可能で渡し、変更しないことをシステムプロンプトで指示する",
+   "ホストの~/.awsと~/.sshも渡し、依存パッケージの取得で失敗しないようにする"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "最小権限として必要なディレクトリだけを読み取り専用で渡す。読み取り専用でも.envや認証情報ファイルは内容が漏れるため、除外するか無害化する。指示による制限は強制力がない。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-013",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "コンテナに--network noneを指定したが、エージェントには許可した少数の接続先だけを使わせたい。公式の構成に沿う方法はどれか。",
+  "choices": [
+   "ホスト側のプロキシのUnixソケットを渡し、そこで接続先を許可制にする",
+   "--network noneを外し、接続してよい先をシステムプロンプトに列挙する",
+   "コンテナに--cap-drop ALLを追加し、接続先の許可リストの代わりにする",
+   "コンテナ内にプロキシを置き、エージェントが設定を変更できるようにする"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "ネットワークを切ったうえで、ホストで動くプロキシのUnixソケットをマウントし、プロキシでドメインの許可リスト、認証情報の付与、ログ記録を行う。境界内のプロキシはエージェントが改変でき、権限の削除は接続先の制限にならない。",
+  "source": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-015",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "公開GitHubリポジトリにClaude APIキーを誤ってコミットし、Anthropicから「キーを無効化した」という通知が届いた。対応として最も適切なものはどれか。",
+  "choices": [
+   "そのキーは削除して新しいキーを発行し、利用中のアプリを更新する",
+   "リポジトリを非公開に変更し、無効化されたキーを再び有効にする",
+   "コミットを取り消して履歴を消し、無効化されたキーを再び有効にする",
+   "ファイルを.gitignoreに追加し、同じキーを環境変数で使い続ける"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "公開リポジトリで検出されたキーは自動で無効化される。通知を受けたら再有効化せずに削除し、新しいキーを作ってアプリを更新する。履歴の削除や非公開化では、すでに取得された可能性を打ち消せない。",
+  "source": "https://support.claude.com/en/articles/9767949-api-key-best-practices-keeping-your-keys-safe-and-secure",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-016",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "multi",
+  "question": "開発・テスト・本番で1つのAPIキーを共有している。キーの運用の改善として公式の推奨に沿うものはどれか。(2つ選べ)",
+  "choices": [
+   "漏えいが確認されるまではキーを変えず、変更に伴う障害を避ける",
+   "環境ごとに別のキーを発行し、問題が起きた用途だけを止められるようにする",
+   "1つのキーを秘密管理に移し、全環境で同じ値を参照し続ける",
+   "キーをチームのチャットで共有し、更新の連絡を漏れないようにする",
+   "定期的な周期を決め、新しいキーの発行と古いキーの無効化を行う"
+  ],
+  "answers": [
+   1,
+   4
+  ],
+  "explanation": "用途ごとにキーを分けると利用状況を対応づけられ、漏えい時に該当用途だけを無効化できる。定期的なローテーション(例: 90日ごと)も推奨されている。秘密管理への移行だけでは共有の問題が残る。",
+  "source": "https://support.claude.com/en/articles/9767949-api-key-best-practices-keeping-your-keys-safe-and-secure",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-017",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "社内の自動化で、ワークスペースの作成やメンバー管理をAPIから行いたい。担当者は本番アプリ用の単一ワークスペースのAPIキーを流用しようとしている。正しい説明はどれか。",
+  "choices": [
+   "そのキーは使えるが読み取り専用になるため、作成だけConsoleで行えばよい",
+   "管理操作はAPIで提供されないため、すべてConsoleの画面操作で行う必要がある",
+   "そのキーで使えるので、本番アプリの環境変数を自動化にも参照させればよい",
+   "そのキーでは使えず、Admin APIキーなど組織の管理権限を持つ認証が必要である"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "単一ワークスペースにスコープされたキーはAdmin APIに使えない。Admin APIキー(sk-ant-admin...)やorg:adminのOAuthトークンなどで認証する。管理用の強い認証情報は、アプリ用のキーと分けて扱う。",
+  "source": "https://platform.claude.com/docs/en/manage-claude/admin-api",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-018",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "終了したプロジェクトのワークスペースをアーカイブする前に確認すべき影響はどれか。",
+  "choices": [
+   "アーカイブはいつでも取り消せるため、利用中のアプリがあっても支障はない",
+   "APIキーは残るので、アーカイブ後も既定ワークスペースとして使い続けられる",
+   "そのワークスペース用に作ったAPIキーがすぐ無効になり、元に戻せない",
+   "利用履歴がすべて削除されるため、先に料金の記録を書き出す必要がある"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "ワークスペースのアーカイブは取り消せず、数秒以内にそのワークスペース用の開発者APIキーがアーカイブされる。履歴データは報告用に保持される。",
+  "source": "https://platform.claude.com/docs/en/manage-claude/workspaces",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-019",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "1つの組織で複数チームがClaude APIを使う。実験チームのキーが漏れても、本番への影響と費用を限定したい。構成として最も適切なものはどれか。",
+  "choices": [
+   "用途ごとにワークスペースを分け、キーのスコープと利用上限を設定する",
+   "全チームで既定ワークスペースを使い、キー名で用途を区別して管理する",
+   "組織スコープのキーを各チームに配り、ヘッダーで用途を指定してもらう",
+   "組織全体の利用上限を低くして、ワークスペースは分けずに運用する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "ワークスペース単位のキーはそのワークスペースの資源にだけアクセスでき、利用上限やレート制限を個別に設定できる。組織スコープのキーは漏えい時の影響が広く、名前の区別や全体の上限では分離できない。",
+  "source": "https://platform.claude.com/docs/en/manage-claude/workspaces",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-020",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "管理者が、開発者の端末でbypassPermissionsモードを使えないようにしたい。利用者が上書きできない方法はどれか。",
+  "choices": [
+   "PostToolUseフックでモードを確認し、実行後に警告を出すようにする",
+   "ユーザー設定の雛形を配布し、各自にdefaultModeの変更を依頼する",
+   "managed settingsでこのモードを無効化する指定をする",
+   "プロジェクトのCLAUDE.mdに、このモードを使わないという規約を書いておく"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "disableBypassPermissionsModeをmanaged settingsに置くと、利用者やプロジェクトの設定では上書きできない。CLAUDE.mdの指示は権限を変えず、ユーザー設定は本人が戻せる。PostToolUseは実行後なので防げない。",
+  "source": "https://code.claude.com/docs/en/permissions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-021",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "Bashは基本的に確認なしで実行させつつ、本番データを消すコマンドだけは確実に止めたい。公式が示す組み合わせはどれか。",
+  "choices": [
+   "allowは設定せず、該当コマンドを避けるようシステムプロンプトで指示する",
+   "allowにBashを追加し、該当コマンドを終了コード2で止めるPreToolUseフックを置く",
+   "allowにBashを追加し、該当コマンドを実行後に検知するPostToolUseフックを置く",
+   "bypassPermissionsにして、該当コマンドの禁止をCLAUDE.mdに明記する"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "ブロックするフックはallowルールより優先され、終了コード2のPreToolUseフックは権限ルールの評価前に呼び出しを止める。実行後のフックでは削除を防げず、指示による禁止は強制力がない。",
+  "source": "https://code.claude.com/docs/en/permissions",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-022",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "single",
+  "question": "注入対策を入れたエージェントをリリースする前の確認として、公式が勧めるものはどれか。",
+  "choices": [
+   "通常の入力で正答率を測り、高ければ注入にも耐えられると判断する",
+   "本番の利用者からの報告を待ち、被害が出た経路から順に対策する",
+   "モデルに注入への耐性を自己申告させ、問題ないと答えれば公開する",
+   "注入文を仕込んだ文書やツール結果で、防御と確認手順が働くかを試験する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "公開前に、意図的に注入を含む文書、メール、ツール出力でワークフローを試験し、Claudeが無視することと、スクリーニングや確認手順が残りを捕えることを確かめる。通常入力の正答率や自己申告は耐性の証拠にならない。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d7-023",
+  "pool": "ccdv-f",
+  "group": "d7",
+  "kind": "multi",
+  "question": "社外の文書を読み込み、社内システムの更新もできるエージェントがある。注入が成功した場合の被害を小さくする設計はどれか。(2つ選べ)",
+  "choices": [
+   "管理者権限の認証情報を渡し、失敗による再試行を発生させないようにする",
+   "読み込む文書の件数を減らし、1回の会話で長く処理させるようにする",
+   "タスクに不要な秘密情報やツールは与えず、権限の範囲を最小にする",
+   "ツールをサンドボックス化した環境で実行し、到達できる先を限定する",
+   "更新ツールの説明に、悪意ある指示には従わないと詳しく書いておく"
+  ],
+  "answers": [
+   2,
+   3
+  ],
+  "explanation": "最小権限の原則により、注入が成功しても被害が小さくなるようにする。不要な秘密を与えず、ツールはサンドボックスで実行し、権限をできるだけ絞る。ツール説明の注意書きは強制力がなく、強い認証情報は被害を広げる。",
+  "source": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-001",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "受け取った引数をそのままDBの更新に使うツールで、整数の項目に文字列が入る、必須項目が欠けるといった呼び出しが時々起きる。入力がスキーマに一致することを保証する方法はどれか。",
+  "choices": [
+   "全引数をrequiredに指定する",
+   "descriptionに各引数の型を詳しく書く",
+   "input_examplesに正しい例を追加する",
+   "ツール定義にstrict: trueを指定する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "strict tool use(strict: true)は、ツールの入力がスキーマに厳密に一致することを保証し、欠けや型の不一致を防ぐ。requiredの指定、説明の充実、入力例は正しい呼び出しの可能性を高めるが、保証はしない。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-002",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "multi",
+  "question": "プルリクエストの作成・レビュー・マージを別々の似たツールで提供し、さらに他サービスのツールも増えてきた。Claudeの選択ミスを減らす設計はどれか。(2つ選べ)",
+  "choices": [
+   "操作の違いごとにツールをさらに細分化して、1つの役割を狭くする",
+   "全サービスのツール名をlist、getのような短い共通の動詞にそろえる",
+   "関連する操作は1つのツールにまとめ、action引数で操作を指定させる",
+   "ツール名にサービス名の接頭辞を付け、どの対象のものかを明示する",
+   "各ツールの説明を省き、名前とスキーマだけで違いを判断させる"
+  ],
+  "answers": [
+   2,
+   3
+  ],
+  "explanation": "関連操作の統合は選択の曖昧さを減らし、サービス名の接頭辞はライブラリが大きくなっても対象を明確にする。細分化や共通の短い名前は紛らわしさを増やし、説明の省略は性能を下げる。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-004",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "日付範囲や入れ子の条件を受け取る検索ツールで、説明を充実させても書式の誤った引数が時々渡される。定義に追加する方法として適切なものはどれか。",
+  "choices": [
+   "全引数を自由記述の文字列1つにまとめ、サーバー側で解釈する",
+   "descriptionに誤った書式の例を並べ、避けるように指示する",
+   "input_examplesに、スキーマに適合する入力の具体例を追加する",
+   "全引数をrequiredに指定して、省略できないようにする"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "複雑な入力、入れ子、書式に敏感な引数を持つツールには、input_examplesでスキーマに適合する例を示せる。例は入力トークンを増やす。引数の自由文字列化は検証を失わせる。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-005",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "在庫APIを呼ぶツールが、レート制限で失敗した。Claudeが適切に回復できるように返す内容として最も適切なものはどれか。",
+  "choices": [
+   "is_errorは付けず、空の在庫一覧を返して処理を続けさせる",
+   "is_error: trueで、レート制限であることと再試行までの時間を返す",
+   "tool_resultを返さずに、同じ依頼を最初の会話からやり直す",
+   "is_error: trueで、本文は「failed」の1語だけを返す"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "失敗はis_error: trueのtool_resultで返し、何が起きたかと次にすべきことを具体的に書くと回復しやすい。空の一覧は在庫なしと誤解され、汎用的な文言では対処を判断できない。tool_resultを省くと形式エラーになる。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-006",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "Claude Opus 5.5を使うアプリで、特定のツールを必ず呼ばせる目的でtool_choiceに{\"type\": \"tool\"}を指定したところ400エラーになった。適切な代替はどれか。",
+  "choices": [
+   "tool_choiceはautoにして指示でツールを促し、strictで入力の形式を保証する",
+   "tool_choiceをanyに変更し、ツールを1つだけ定義して呼び出しを強制する",
+   "tool_choiceをnoneにして、応答の本文からツールの引数を抽出する",
+   "thinkingをdisabledにしたうえで、同じtool指定のリクエストを再送する"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "Claude Opus 5.5などはtool_choiceのanyとtoolを受け付けず400になる。autoのまま指示でツールの利用を促し、引数の形式はstrict tool useで保証する。Opus 5.5は思考を無効化できず、noneはツールを使わせない指定である。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-007",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "複数のMCPサーバーを追加して数百のツールになり、定義がコンテキストを圧迫して選択の精度も落ちた。最も適切な対策はどれか。",
+  "choices": [
+   "全ツールの説明を1語に削り、定義をすべて常時読み込んだままにする",
+   "全ツールの定義をシステムプロンプトにも要約して重ね、選択の手掛かりを増やす",
+   "全ツールをdefer_loadingにして、tool searchのツールも定義しないでおく",
+   "よく使う少数以外はdefer_loadingにし、tool searchで探させる"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "ツールが多い場合は、defer_loadingで定義を後から読み込み、tool search toolで必要なものを見つけさせる。よく使う少数は非遅延にする。要約の重複は消費を増やし、説明の削除は選択精度を下げ、検索手段がなければ遅延ツールを発見できない。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-008",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "開発中のローカルstdio MCPサーバーを、そのままMessages APIのMCPコネクタ(mcp_servers)で使おうとしたが接続できない。正しい理解と対応はどれか。",
+  "choices": [
+   "コネクタはstdioにも対応するので、urlの欄にローカルの起動コマンドを書けば接続できる",
+   "コネクタは公開されたHTTPサーバーが対象なので、HTTPで公開するか自前のMCPクライアントを使う",
+   "コネクタはlocalhostへの接続を許すので、同じ端末でHTTPを起動すれば公開は不要である",
+   "コネクタはMCPのリソースだけを扱うので、ツールをリソースに書き換えれば接続できる"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "MCPコネクタで接続できるのはHTTP(Streamable HTTPまたはSSE)で公開されたサーバーで、ローカルのstdioサーバーは直接接続できない。コネクタが扱うのはツール呼び出しである。stdioのまま使うなら自分でMCPクライアントを管理する。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-009",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "MCPコネクタで外部の予定管理サーバーを接続する。読み取り系のツールだけを使わせたい。最も適切な設定はどれか。",
+  "choices": [
+   "全ツールを有効のままにして、書き込みをしないようシステムプロンプトで指示する",
+   "書き込み系のツールにdefer_loadingを指定して、呼び出せないようにする",
+   "mcp_toolsetで既定を無効にし、使うツールだけを個別に有効にする",
+   "authorization_tokenを省略して、書き込み系の呼び出しだけを失敗させる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "mcp_toolsetではdefault_configで無効にしてconfigsで必要なツールだけを有効にする許可リストが使える。指示は強制力がなく、トークンの省略は接続全体に影響し、defer_loadingは読み込みを遅らせるだけで利用を禁止しない。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-010",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "OAuthが必要なリモートMCPサーバーを、Messages APIのMCPコネクタから使う。認証の扱いとして正しいものはどれか。",
+  "choices": [
+   "アプリでOAuthを済ませ、トークンをauthorization_tokenに渡す",
+   "利用者のパスワードをシステムプロンプトに書き、Claudeにログインさせる",
+   "AnthropicのAPIキーがサーバーにも転送されるため、追加の認証情報は不要である",
+   "APIがブラウザでの同意画面を代行するため、サーバーのURLを指定するだけでよい"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "MCPコネクタではOAuthの手順とトークンの取得は利用者(API利用側)が担い、取得したトークンをauthorization_tokenで渡す。APIが同意画面を代行することはなく、APIキーは外部サーバーの認証には使えない。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-011",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "社内規程の検索をMCPサーバーで提供する。(A) 検索を実行する操作、(B) 規程の本文という参照データ、(C) 「規程に照らして確認する」定型の依頼文を公開したい。MCPの要素の対応として正しいものはどれか。",
+  "choices": [
+   "(A)はresources、(B)はtools、(C)はpromptsとして公開する",
+   "(A)はtools、(B)はresources、(C)はpromptsとして公開する",
+   "(A)はtools、(B)はprompts、(C)はresourcesとして公開する",
+   "(A)はprompts、(B)はresources、(C)はtoolsとして公開する"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "MCPサーバーの基本要素は、実行できる機能のtools、文脈となるデータを提供するresources、再利用できる対話テンプレートのpromptsである。",
+  "source": "https://modelcontextprotocol.io/docs/learn/architecture",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-013",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "multi",
+  "question": "手元の開発機でStreamable HTTPのMCPサーバーを動かす。仕様が求める安全対策はどれか。(2つ選べ)",
+  "choices": [
+   "Originヘッダーは無視して、User-Agentの文字列で接続元を判断する",
+   "ローカルで動くため認証や検証は省き、全接続を受け付ける",
+   "受信したOriginヘッダーを検証し、不正な値には403を返す",
+   "0.0.0.0で待ち受けて、同じLAN内の端末からも試せるようにする",
+   "全インターフェースではなく、127.0.0.1だけで待ち受ける"
+  ],
+  "answers": [
+   2,
+   4
+  ],
+  "explanation": "DNSリバインディング攻撃を防ぐため、サーバーはOriginヘッダーを検証し、不正な場合は403を返す。ローカル実行ではlocalhost(127.0.0.1)だけにバインドする。ローカルでもブラウザ経由の攻撃があり得る。",
+  "source": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-014",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "MCPツールで、利用者が指定した日付が過去のため処理できない。Claudeが引数を直して再試行できるように返す方法はどれか。",
+  "choices": [
+   "JSON-RPCのプロトコルエラーを返し、本文は付けずに終了する",
+   "サーバーの接続を切断し、クライアントの再接続を待つ",
+   "ツール結果にisError: trueを設定し、何が不正かと直し方を本文に書く",
+   "正常な結果として空の配列を返し、該当がないことを表現する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "入力値の検証失敗のような実行時のエラーは、isError: trueのツール結果で返すと、モデルが内容を読んで修正し再試行できる。プロトコルエラーは未知のツールなどの要求構造の問題向けで、回復につながりにくい。",
+  "source": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-015",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "第三者のMCPサーバーが、あるツールのannotationsに「読み取り専用」と宣言している。クライアント実装での扱いとして正しいものはどれか。",
+  "choices": [
+   "信頼できるサーバーでない限り注釈は信用せず、確認手順を省かない",
+   "読み取り専用の宣言があるものは自動実行し、他のツールだけ確認する",
+   "接続時に一度だけ注釈の一覧を利用者に示し、以後は注釈に従って実行する",
+   "注釈はサーバーが強制する権限とみなし、クライアント側の制御を省く"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "ツールの注釈は、信頼できるサーバーからのものでない限り信頼できない情報として扱わなければならない。注釈はサーバーの自己申告であり、検証や強制の仕組みではない。",
+  "source": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-016",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "チーム全員がリポジトリを開くと同じMCPサーバーを使えるようにし、各自のトークンはコミットしたくない。Claude Codeの設定として最も適切なものはどれか。",
+  "choices": [
+   "プロジェクトの.mcp.jsonに共有トークンを直接書き、非公開リポジトリで管理する",
+   "ユーザースコープで追加した設定ファイルを、そのままリポジトリに含める",
+   "プロジェクトスコープの.mcp.jsonをコミットし、トークンは環境変数の参照にする",
+   "各自がローカルスコープで追加し、手順とトークンをREADMEに記載する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "--scope projectで作る.mcp.jsonはリポジトリで共有でき、${VAR}形式で環境変数を展開できるため秘密をコミットせずに済む。ローカルやユーザーのスコープは本人用で、トークンの直書きは漏えいの原因になる。",
+  "source": "https://code.claude.com/docs/en/mcp",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-018",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "経理チームが、社内の締め処理の手順書とチェック用スクリプトを、必要な作業のときだけClaudeに使わせたい。外部システムへの新しい接続は不要である。適した仕組みはどれか。",
+  "choices": [
+   "全手順をCLAUDE.mdに書き、毎回のリクエストで読み込ませる",
+   "手順書を返すリモートMCPサーバーを構築して接続する",
+   "手順の各段階を、それぞれ独立したクライアントツールにする",
+   "手順書とスクリプトを1つのSkillにまとめて提供する"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "Skillは手順、参照資料、実行コードをディレクトリにまとめ、必要になったときに読み込む仕組みである。MCPは外部サービスへの接続の仕組みで、CLAUDE.mdは毎回コンテキストを消費する。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-019",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "社内データベースへの問い合わせをClaudeにさせたい。接続機能に加えて、大量のテーブル定義と定型の問い合わせ方を、必要なときだけ読み込ませたい。公式の整理に沿う構成はどれか。",
+  "choices": [
+   "接続はMCPサーバーで提供し、テーブル定義と問い合わせ方はCLAUDE.mdに全文を置く",
+   "接続も知識もMCPサーバーにまとめ、テーブル定義は各ツールの説明にすべて書く",
+   "接続はCLAUDE.mdの手順で毎回組み立て、テーブル定義はサブエージェントに持たせる",
+   "接続はMCPサーバーで提供し、テーブル定義と問い合わせ方はSkillにまとめる"
+  ],
+  "answers": [
+   3
+  ],
+  "explanation": "MCPは外部サービスへの接続を提供し、Skillはその使い方の知識を必要なときに読み込ませる、という組み合わせが示されている。CLAUDE.mdは毎回読み込まれ、ツール説明への詰め込みもコンテキストを圧迫する。",
+  "source": "https://code.claude.com/docs/en/features-overview",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-020",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "大きな参照資料を多数含むSkillを導入すると、コンテキストを圧迫しないか心配されている。段階的開示(progressive disclosure)の説明として正しいものはどれか。",
+  "choices": [
+   "起動時に全ファイルが読まれるが、使わない分は自動で要約される",
+   "起動時は本文と参照ファイルが読まれ、説明は呼び出し時に読まれる",
+   "起動時は名前と説明だけが読まれ、本文や参照ファイルは必要時に読まれる",
+   "起動時は何も読まれず、利用者が名前を指定した場合だけ全体が読まれる"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "常時読み込まれるのはメタデータ(nameとdescription)で、一致する依頼があるとSKILL.mdが読まれ、参照ファイルやスクリプトは必要時にだけ使われる。スクリプトはコードではなく出力がコンテキストに入る。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-021",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "Claude APIで使う独自Skillから、外部の為替APIを実行時に呼び出し、不足するパッケージもその場で導入する設計を提案された。指摘として正しいものはどれか。",
+  "choices": [
+   "APIのSkillの実行環境はネットワークと実行時の導入が使えず、外部取得は別の手段にする",
+   "APIのSkillは通信できないが、パッケージの導入だけは起動のたびに実行できる",
+   "APIのSkillは任意の外部通信ができるので、APIキーをSKILL.mdに書けば実現できる",
+   "APIのSkillはコードを実行できないので、為替の計算もモデルの暗算で行わせる"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "Claude APIのSkillは、ネットワークアクセスも実行時のパッケージ導入もできないサンドボックスで動く。外部データはクライアントツールやMCPなどで取得して渡す。コードの実行自体はできる。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-023",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "SSEのみを提供してきた古い社内MCPサーバーを作り直す。現在の仕様でリモート向けに選ぶべきトランスポートはどれか。",
+  "choices": [
+   "受信用と送信用の2つのエンドポイントを持つ、従来のHTTP+SSEの構成",
+   "サーバーをクライアントの子プロセスとして起動し、標準入出力でやり取りするstdio",
+   "単一のエンドポイントでPOSTを受け、必要に応じてSSEで返すStreamable HTTP",
+   "TCPの接続を開いたままにして、改行区切りのJSONを直接送り合う構成"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "仕様の標準トランスポートはstdioとStreamable HTTPで、Streamable HTTPが従来のHTTP+SSEを置き換えた。リモート提供には、単一のMCPエンドポイントを持つStreamable HTTPを使う。stdioはローカルの子プロセス向けである。",
+  "source": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-025",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "Claudeが1回の応答で3件のクライアントツールを呼び、うち1件が例外で失敗した。次のリクエストの作り方として正しいものはどれか。",
+  "choices": [
+   "3件の結果を返し、失敗分にはis_error: trueを付ける",
+   "成功した2件のtool_resultだけを返し、失敗した1件は省略する",
+   "失敗した1件のtool_useをassistantの履歴から削除して、2件の結果を返す",
+   "3件の結果を1つのtextブロックにまとめて、userメッセージで返す"
+  ],
+  "answers": [
+   0
+  ],
+  "explanation": "tool_useブロックごとに、失敗した場合も含めて対応するtool_resultを返し、assistantのcontentは変更しない。失敗はis_error: trueで伝える。結果の省略や履歴の改変、textでの代替は形式の誤りになる。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-026",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "社内の在庫APIを呼ぶ処理を、AIアプリごとの自作ツールとして実装するか、MCPサーバーにするかを検討している。MCPサーバーを選ぶ理由として最も適切なものはどれか。",
+  "choices": [
+   "1つのアプリの1か所だけで使う関数を、最小の構成で実装したい",
+   "一度作った接続機能を、複数のAIアプリケーションから利用したい",
+   "モデルの判断を挟まず、毎回同じ処理を決まった時点で実行したい",
+   "外部システムに接続せず、作業手順の知識だけをClaudeに与えたい"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "MCPはAIアプリケーションと外部システムを接続する標準で、一度作れば多くのクライアントに統合できる。1か所だけの関数は直接のツール定義で足り、決まった時点の処理はフック、手順の知識はSkillが向く。",
+  "source": "https://modelcontextprotocol.io/docs/getting-started/intro",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-027",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "multi",
+  "question": "ツール利用の会話で、tool_resultを返すリクエストが「tool_use idsに対応するtool_resultがない」という400エラーになる。直し方として正しいものはどれか。(2つ選べ)",
+  "choices": [
+   "tool_resultをsystemに入れて、会話履歴の外から参照させる",
+   "tool_use_idを省略して、定義の順番で対応づけさせる",
+   "結果の前に、状況を説明するassistantメッセージを1つ挟む",
+   "tool_useを含むassistantの直後のuserメッセージで結果を返す",
+   "userメッセージ内では、tool_resultを文章より前に並べる"
+  ],
+  "answers": [
+   3,
+   4
+  ],
+  "explanation": "tool_resultは対応するtool_useの直後のメッセージに置き、間に他のメッセージを挟まない。結果を含むuserメッセージではtool_resultを先頭に並べ、文章は後にする。対応づけはtool_use_idで行う。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-029",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "在庫の確保と発送指示のツールがある。Claudeが1回の応答で両方を呼ぶと不都合なため、1回の応答のツール呼び出しを最大1件にしたい。tool_choiceはautoのままにする。設定として正しいものはどれか。",
+  "choices": [
+   "リクエストの最上位にdisable_parallel_tool_use: trueを指定する",
+   "tool_choiceの中にmax_tool_use: 1を指定して呼び出し数を絞る",
+   "tool_choiceの中にdisable_parallel_tool_use: trueを指定する",
+   "各ツールの定義にdisable_parallel_tool_use: trueを指定する"
+  ],
+  "answers": [
+   2
+  ],
+  "explanation": "並列のツール呼び出しは既定で有効で、tool_choiceオブジェクト内のdisable_parallel_tool_use: trueで無効にする。最上位のパラメータではなく、autoの場合は1回の応答で呼ぶツールが最大1件になる。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use",
+  "volatile": false
+ },
+ {
+  "id": "ccdv-f-d8-030",
+  "pool": "ccdv-f",
+  "group": "d8",
+  "kind": "single",
+  "question": "Claude APIで使うSkillの手順書が長くなり、SKILL.mdに全分野の詳細が入っている。依頼ごとに必要な分野は1つだけである。構成の改善として最も適切なものはどれか。",
+  "choices": [
+   "詳細をすべてdescriptionに移し、起動時に読み込まれるようにする",
+   "SKILL.mdは案内にとどめ、分野ごとの詳細は別ファイルに分けて参照する",
+   "詳細を別ファイルに分け、そのファイルからさらに別のファイルへ順にたどらせる",
+   "分野ごとの詳細をSKILL.mdの末尾に移し、見出しで区切って並べる"
+  ],
+  "answers": [
+   1
+  ],
+  "explanation": "SKILL.mdを目次のようにして詳細を別ファイルに分けると、必要なファイルだけが読まれる。descriptionは常に読み込まれるため詳細の置き場に向かない。参照はSKILL.mdから1段にとどめることが勧められている。",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "volatile": false
+ }
+]
