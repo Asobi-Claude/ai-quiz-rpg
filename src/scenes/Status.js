@@ -18,7 +18,7 @@ export default class Status extends Phaser.Scene {
     super("Status");
   }
 
-  /** @param {{tab?:"status"|"settings", skillView?:"genai"|"ccao-f"}} [data] */
+  /** @param {{tab?:"status"|"settings", skillView?:"genai"|"ccao-f"|"ccdv-f"}} [data] */
   create(data) {
     const cx = GAME_WIDTH / 2;
     this.add.image(cx, 422, "bg-kingdom").setDisplaySize(GAME_WIDTH, 844);

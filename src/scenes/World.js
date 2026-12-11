@@ -30,9 +30,9 @@ export default class World extends Phaser.Scene {
     const save = this.registry.get("save");
     const cx = GAME_WIDTH / 2;
     this.put([txt(this, cx, 40, "どこへ行く？", 24)]);
-    this.row(save, LOCATIONS.kingdom, 130);
+    this.row(save, LOCATIONS.kingdom, 160); // covers faint text baked into bg-field-v2.png (around y 140-175)
     EXAMS.forEach((ex, i) => { // one entry per exam; its dungeons are listed on the next screen
-      const y = 220 + i * 90, open = examUnlocked(save, ex.id), done = save.clears[`${ex.id}-final`]?.boss;
+      const y = 250 + i * 90, open = examUnlocked(save, ex.id), done = save.clears[`${ex.id}-final`]?.boss;
       this.put(button(this, cx, y, `${ex.code} のダンジョン`, () => open && this.exam(ex), { h: 64, key: open ? "ui-button" : "ui-button-blue", size: 18 }));
       this.put([this.mark(open, done ? null : `${dungeonsOf(ex.id).filter((id) => save.clears[id]?.boss).length}/${dungeonsOf(ex.id).length}`, done, y)]);
     });

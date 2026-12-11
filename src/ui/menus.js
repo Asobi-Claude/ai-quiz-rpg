@@ -854,8 +854,8 @@ export function mountStatusMenu(ctx) {
   let meta = ctx.meta ?? DEFAULT_META;
   /** @type {"status"|"settings"} */
   let activeTab = ctx.initialTab === "settings" ? "settings" : "status";
-  /** @type {"genai"|"ccao-f"} */
-  let skillView = ctx.initialSkillView === "ccao-f" ? "ccao-f" : "genai";
+  /** @type {"genai"|"ccao-f"|"ccdv-f"} */
+  let skillView = ["ccao-f", "ccdv-f"].includes(ctx.initialSkillView) ? ctx.initialSkillView : "genai";
   let lastPasteText = "";
   let exportedPreview = "";
 
@@ -998,14 +998,25 @@ export function mountStatusMenu(ctx) {
       ctx.onSfx?.("click", save);
       render();
     });
+    const btnCcdv = el("button", `menu-seg-btn${skillView === "ccdv-f" ? " is-active" : ""}`, "CCDV-F\n8分野");
+    btnCcdv.type = "button";
+    btnCcdv.dataset.skillView = "ccdv-f";
+    btnCcdv.addEventListener("click", () => {
+      skillView = "ccdv-f";
+      ctx.onSfx?.("click", save);
+      render();
+    });
     seg.appendChild(btnGenai);
     seg.appendChild(btnCcao);
+    seg.appendChild(btnCcdv);
     skillSec.appendChild(seg);
 
-    if (skillView === "genai") {
-      const cats = meta?.genaiCategories ?? DEFAULT_META.genaiCategories;
+    if (skillView !== "ccao-f") { // genai categories, or CCDV-F domains (no companions)
+      const cats = skillView === "genai"
+        ? (meta?.genaiCategories ?? DEFAULT_META.genaiCategories).map((c) => ({ key: skillKey("genai", c.id), name: c.name }))
+        : (meta?.exams?.["ccdv-f"]?.domains ?? []).map((d) => ({ key: skillKey("ccdv-f", `d${d.domain}`), name: `D${d.domain}: ${d.ja}` }));
       for (const cat of cats) {
-        const key = skillKey("genai", cat.id);
+        const key = cat.key;
         const rate = skillRate(save, key);
         const lv = skillLevel(rate);
         const pct = Math.round(rate * 100);
