@@ -21,5 +21,13 @@ export function validateSave(obj) {
   if (obj.run !== null && !isObj(obj.run)) fail("run");
   if (!isObj(obj.settings)) fail("settings");
   if (!isNum(obj.updatedAt)) fail("updatedAt");
+  // Added later: optional, so older saves still load; checked when present.
+  if (obj.items.elixir !== undefined && !isNum(obj.items.elixir)) fail("items.elixir");
+  if (obj.combo !== undefined && !isNum(obj.combo)) fail("combo");
+  if (obj.titles !== undefined && !(Array.isArray(obj.titles) && obj.titles.every((s) => typeof s === "string"))) fail("titles");
+  if (obj.dex !== undefined) {
+    const d = obj.dex;
+    if (!isObj(d) || !isObj(d.monsters) || !isObj(d.overcome) || !isNum(d.specials)) fail("dex");
+  }
   return obj;
 }

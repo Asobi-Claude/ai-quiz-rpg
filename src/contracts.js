@@ -22,7 +22,7 @@
  * @typedef {Object} Save
  * @property {1} v
  * @property {{level:number,exp:number,hp:number,maxHp:number,mp:number,maxMp:number,gold:number}} hero
- * @property {{potion:number,water:number}} items
+ * @property {{potion:number,water:number,elixir?:number}} items  elixir: rare, from chests only
  * @property {string|null} weapon
  * @property {string[]} party  companion ids
  * @property {string[]} tavern  up to 3
@@ -30,7 +30,11 @@
  * @property {Object<string,boolean[]>} recent  by skill key, last 30
  * @property {Object<string,{since:number,n:number}>} genki  by skill key
  * @property {Object<string,{floors:number,boss:boolean,bestRate:number[]}>} clears  by location id
- * @property {null|{locationId:string,floor:number,qIds:string[],idx:number,correct:number,enemyHp:number,heroHp:number}} run
+ * @property {null|{locationId:string,floor:number,qIds:string[],idx:number,correct:number,enemyHp:number,heroHp:number,dmg?:number,phase2?:boolean,chest?:{at:number,mimic:boolean,result:null|"open"|"locked"}}} run
+ * @property {number} [combo]  correct answers in a row (resets on a wrong answer and at the start of a run)
+ * @property {{monsters:Object<string,number>,overcome:Object<string,string[]>,specials:number}} [dex]  defeated monsters by dex key; by skill key, ids of questions answered right after a past miss; special moves used
+ * @property {string[]} [titles]  earned title ids
+ * Optional fields are missing in saves made before they existed; read them with a default.
  * @property {{sound:boolean}} settings
  * @property {number} updatedAt
  */
@@ -69,7 +73,7 @@ export function createSave(now) {
   return {
     v: SAVE_VERSION,
     hero: { level: 1, exp: 0, hp: 30, maxHp: 30, mp: 5, maxMp: 5, gold: 0 },
-    items: { potion: 0, water: 0 },
+    items: { potion: 0, water: 0, elixir: 0 },
     weapon: null,
     party: [],
     tavern: [],
@@ -79,6 +83,9 @@ export function createSave(now) {
     clears: {},
     run: null,
     settings: { sound: false },
+    combo: 0,
+    dex: { monsters: {}, overcome: {}, specials: 0 },
+    titles: [],
     updatedAt: now,
   };
 }

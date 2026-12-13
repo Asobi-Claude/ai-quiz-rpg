@@ -722,3 +722,40 @@
   color: #aebce4;
   line-height: 1.5;
 }
+
+/* ずかん・しょうごう */
+.menu-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+.menu-title-row.is-locked { opacity: 0.7; }
+.menu-dex-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.menu-dex-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 1px solid rgba(182, 200, 255, 0.3);
+  border-radius: 5px;
+  background: rgba(20, 26, 48, 0.85);
+  text-align: center;
+}
+.menu-dex-cell img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.menu-dex-cell.is-phase2 img { filter: sepia(1) saturate(5) hue-rotate(-35deg); }
+.menu-dex-cell.is-unseen img { filter: brightness(0); opacity: 0.6; }
+.menu-dex-name { font-size: 11px; font-weight: 700; color: #f4f7ff; line-height: 1.2; }
+.menu-dex-count { font-size: 10px; color: #b7c5eb; }
+.menu-dex-cell.is-unseen .menu-dex-name { color: #7d8ec4; }

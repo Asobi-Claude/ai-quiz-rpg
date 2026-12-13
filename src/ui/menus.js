@@ -1,7 +1,10 @@
 import "./menus.css";
 import { RECENT_MAX, TAVERN_MAX, skillKey } from "../contracts.js";
 import { EXP_TO_LEVEL, GENKI_RESTORE_ANSWERS, POTION_HEAL, WATER_MP } from "../core/balance.js";
-import { ITEMS, buy, useItem } from "../core/economy.js";
+import { ITEMS, RARE_ITEMS, buy, useItem } from "../core/economy.js";
+import { DEX, DEX_KEYS, dexOf, overcomeCount, seenCount } from "../core/dex.js";
+import { TITLES } from "../core/titles.js";
+import manifest from "../../assets/manifest.json";
 import { COMPANIONS, companionPower, tavernPick } from "../core/party.js";
 import { skillLevel, skillRate } from "../core/skills.js";
 import { genkiValue } from "../core/genki.js";
@@ -852,8 +855,8 @@ export function mountStatusMenu(ctx) {
   const { panel } = mountContainer({ fullscreen: Boolean(ctx.fullscreen) });
   const ctrl = createMenuController(ctx);
   let meta = ctx.meta ?? DEFAULT_META;
-  /** @type {"status"|"settings"} */
-  let activeTab = ctx.initialTab === "settings" ? "settings" : "status";
+  /** @type {"status"|"dex"|"settings"} */
+  let activeTab = ["settings", "dex"].includes(ctx.initialTab) ? ctx.initialTab : "status";
   /** @type {"genai"|"ccao-f"|"ccdv-f"} */
   let skillView = ["ccao-f", "ccdv-f"].includes(ctx.initialSkillView) ? ctx.initialSkillView : "genai";
   let lastPasteText = "";
@@ -957,7 +960,8 @@ export function mountStatusMenu(ctx) {
     addKv("そうび", save.weapon ?? "なし");
     addKv(
       "もちもの",
-      `${ITEMS.potion.name}×${items.potion ?? 0} / ${ITEMS.water.name}×${items.water ?? 0}`,
+      `${ITEMS.potion.name}×${items.potion ?? 0} / ${ITEMS.water.name}×${items.water ?? 0}` +
+        (items.elixir > 0 ? ` / ${RARE_ITEMS.elixir.name}×${items.elixir}` : ""),
     );
     const tavernNames = (save.tavern ?? [])
       .map((id) => COMPANIONS[id]?.name ?? id)
@@ -1113,6 +1117,80 @@ export function mountStatusMenu(ctx) {
     }
 
     body.appendChild(skillSec);
+  }
+
+  /** モンスター図鑑・称号・にがて克服 (read only). */
+  function renderDexTab(body, save) {
+    const have = new Set(save.titles ?? []);
+    const earned = TITLES.filter((t) => have.has(t.id)), locked = TITLES.filter((t) => !have.has(t.id));
+
+    const titleSec = el("div", "menu-section");
+    titleSec.appendChild(el("h3", "menu-section-title", `しょうごう（${earned.length} / ${TITLES.length}）`));
+    const titleCard = el("div", "menu-card");
+    if (!earned.length) titleCard.appendChild(el("div", "menu-item-desc", "まだ ありません。モンスターを たおしたり、にがてを こくふくすると もらえます。"));
+    for (const t of earned) {
+      const row = el("div", "menu-title-row");
+      row.appendChild(el("span", "menu-badge menu-badge--gold", t.name));
+      row.appendChild(el("span", "menu-item-desc", t.desc));
+      titleCard.appendChild(row);
+    }
+    if (locked.length) {
+      const details = document.createElement("details");
+      details.className = "menu-details";
+      const summary = document.createElement("summary");
+      summary.textContent = `まだの しょうごう（${locked.length}）`;
+      details.appendChild(summary);
+      for (const t of locked) {
+        const row = el("div", "menu-title-row is-locked");
+        row.appendChild(el("span", "menu-badge menu-badge--muted", t.name));
+        row.appendChild(el("span", "menu-item-desc", t.desc));
+        details.appendChild(row);
+      }
+      titleCard.appendChild(details);
+    }
+    titleSec.appendChild(titleCard);
+    body.appendChild(titleSec);
+
+    const d = dexOf(save);
+    const dexSec = el("div", "menu-section");
+    dexSec.appendChild(el("h3", "menu-section-title", `モンスターずかん（${seenCount(save)} / ${DEX_KEYS.length}）`));
+    const grid = el("div", "menu-dex-grid");
+    for (const m of DEX) {
+      const n = d.monsters[m.key] ?? 0;
+      const cell = el("div", `menu-dex-cell${n ? "" : " is-unseen"}${m.phase2 ? " is-phase2" : ""}`);
+      const path = manifest.images[m.sprite];
+      if (path) {
+        const img = document.createElement("img");
+        img.src = assetUrl(ctrl.assetBase, path.replace(/^\.\/assets\//, ""));
+        img.alt = n ? m.name : "？？？";
+        img.onerror = () => img.remove();
+        cell.appendChild(img);
+      }
+      cell.appendChild(el("div", "menu-dex-name", n ? m.name : "？？？"));
+      cell.appendChild(el("div", "menu-dex-count", n ? `たおした数 ${n}` : "みつけていない"));
+      grid.appendChild(cell);
+    }
+    dexSec.appendChild(grid);
+    body.appendChild(dexSec);
+
+    const ovSec = el("div", "menu-section");
+    ovSec.appendChild(el("h3", "menu-section-title", `にがて こくふく（${overcomeCount(save)}問）`));
+    const ovCard = el("div", "menu-card");
+    ovCard.appendChild(el("div", "menu-item-desc", "まえに まちがえた問題に せいかいすると ここに たまります。"));
+    const kv = el("div", "menu-kv-list");
+    const fields = [
+      ...(meta?.genaiCategories ?? DEFAULT_META.genaiCategories).map((c) => [skillKey("genai", c.id), `王国: ${c.short ?? c.name}`]),
+      ...Object.entries(meta?.exams ?? DEFAULT_META.exams).flatMap(([ex, e]) => e.domains.map((dm) => [skillKey(ex, `d${dm.domain}`), `${e.code} D${dm.domain}: ${dm.ja}`])),
+    ];
+    for (const [key, name] of fields) {
+      const r = el("div", "menu-kv-row");
+      r.appendChild(el("span", "menu-kv-key", name));
+      r.appendChild(el("span", "menu-kv-val", `${overcomeCount(save, key)}問`));
+      kv.appendChild(r);
+    }
+    ovCard.appendChild(kv);
+    ovSec.appendChild(ovCard);
+    body.appendChild(ovSec);
   }
 
   function renderSettingsTab(body, save) {
@@ -1381,7 +1459,7 @@ export function mountStatusMenu(ctx) {
     panel.replaceChildren();
 
     const header = el("div", "menu-header");
-    header.appendChild(el("h2", "menu-title", activeTab === "status" ? "ステータス" : "せってい・ほぞん"));
+    header.appendChild(el("h2", "menu-title", { status: "ステータス", dex: "ずかん・しょうごう", settings: "せってい・ほぞん" }[activeTab]));
     header.appendChild(el("div", "menu-header-right", `Lv.${save.hero.level}`));
     panel.appendChild(header);
 
@@ -1403,7 +1481,16 @@ export function mountStatusMenu(ctx) {
       ctx.onSfx?.("click", save);
       render();
     });
+    const dexTab = el("button", `menu-tab${activeTab === "dex" ? " is-active" : ""}`, "ずかん");
+    dexTab.type = "button";
+    dexTab.dataset.tab = "dex";
+    dexTab.addEventListener("click", () => {
+      activeTab = "dex";
+      ctx.onSfx?.("click", save);
+      render();
+    });
     tabs.appendChild(statusTab);
+    tabs.appendChild(dexTab);
     tabs.appendChild(settingsTab);
     panel.appendChild(tabs);
 
@@ -1413,6 +1500,8 @@ export function mountStatusMenu(ctx) {
     const body = el("div", "menu-body");
     if (activeTab === "status") {
       renderStatusTab(body, save);
+    } else if (activeTab === "dex") {
+      renderDexTab(body, save);
     } else {
       renderSettingsTab(body, save);
     }
@@ -1446,7 +1535,7 @@ export function mountStatusMenu(ctx) {
   return {
     refresh: render,
     setTab(tab) {
-      activeTab = tab === "settings" ? "settings" : "status";
+      activeTab = ["settings", "dex"].includes(tab) ? tab : "status";
       render();
     },
     destroy: () => ctrl.dispose(),

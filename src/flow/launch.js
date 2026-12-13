@@ -1,5 +1,6 @@
 import { EXAMS } from "../contracts.js";
 import { COMPANIONS } from "../core/party.js";
+import { awardTitles } from "../core/titles.js";
 import { showErrorBox } from "../ui/battleHud.js";
 import { advance, canResume, finishFloor, kindOf, nextBattle, startRun } from "./dungeon.js";
 import { weightsFromMeta } from "./final.js";
@@ -52,11 +53,13 @@ export async function enter(scene, locationId, floor) {
   scene.scene.start("Battle", {
     locationId, floor, kind,
     nextBattle: (s) => nextBattle(s, data, Math.random),
-    onAnswered: (s, { correct, q }) => advance(s, q, correct),
+    onAnswered: (s, { correct, q, damage }) => advance(s, q, correct, damage),
     onFinish: (s, { defeated }) => {
-      if (defeated || !s.run) return { save: { ...s, run: null }, lines: defeated ? ["やられてしまった…", "きろくは のこっているよ"] : ["おつかれさま"] };
-      const run = s.run, res = finishFloor(s, Date.now());
-      return { save: res.save, lines: summary(res, run, kind) };
+      const out = defeated || !s.run
+        ? { save: { ...s, run: null }, lines: defeated ? ["やられてしまった…", "きろくは のこっているよ"] : ["おつかれさま"] }
+        : (() => { const run = s.run, res = finishFloor(s, Date.now()); return { save: res.save, lines: summary(res, run, kind) }; })();
+      const t = awardTitles(out.save); // titles from this run (defeats, bosses, overcome questions, mastery)
+      return { save: t.save, lines: [...out.lines, ...t.gained.map((x) => `しょうごう「${x.name}」を てにいれた!`)] };
     },
   });
 }
