@@ -24,3 +24,15 @@ export const GENKI_RESTORE_ANSWERS = 5;
 export const PRICES = { potion: 20, water: 30 };
 export const POTION_HEAL = 20;
 export const WATER_MP = 3;
+
+// --- 遊び要素 (combo / boss phase 2 / chest / dex & titles) ---
+export const COMBO_FOR_SPECIAL = 3; // this many correct answers in a row -> a companion's special move
+export const SPECIAL_DAMAGE = 30; // added to the hit that completes the combo
+export const BOSS_PHASE2_AT = 0.5; // boss turns into phase 2 once it has taken this share of its total HP
+export const CHEST_CHANCE = 0.6; // chance that a normal floor has a treasure chest mid-floor
+export const MIMIC_CHANCE = 0.3; // chance that the chest is a mimic
+export const MIMIC_BITE = 8; // damage when the mimic's question is answered wrong (a plain chest does no damage)
+export const MIMIC_GOLD = 30; // extra gold for beating a mimic
+export const ELIXIR_PER_CHEST = 1; // rare item from an opened chest / beaten mimic (heals HP and MP fully)
+export const MASTER_MIN_ANSWERS = 20; // "<分野>マスター": at least this many recent answers...
+export const MASTER_RATE = 0.8; // ...with at least this correct rate

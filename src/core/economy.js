@@ -1,5 +1,10 @@
 import { PRICES, POTION_HEAL, WATER_MP } from "./balance.js";
 
+/** Rare items: not sold in the shop, only found in treasure chests. */
+export const RARE_ITEMS = {
+  elixir: { name: "エリクサー", desc: "HPと MPを ぜんぶ かいふくする" },
+};
+
 export const ITEMS = {
   potion: { name: "ポーション", price: PRICES.potion },
   water: { name: "まほうの水", price: PRICES.water },
@@ -27,6 +32,7 @@ export function useItem(save, itemId) {
   const hero = { ...save.hero };
   if (itemId === "potion") hero.hp = Math.min(hero.maxHp, hero.hp + POTION_HEAL);
   else if (itemId === "water") hero.mp = Math.min(hero.maxMp, hero.mp + WATER_MP);
+  else if (itemId === "elixir") Object.assign(hero, { hp: hero.maxHp, mp: hero.maxMp });
   else return save;
   return { ...save, hero, items: { ...save.items, [itemId]: save.items[itemId] - 1 } };
 }

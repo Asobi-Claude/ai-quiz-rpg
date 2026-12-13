@@ -117,3 +117,5 @@ CCAO-F の6分野に対応する仲間キャラクターは AI 生成画像を�
 | `mate-d5-face` | `assets/companions/mate-d5-face.png` | 分野5「設定と知識管理」顔アイコン (32x32) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
 | `mate-d6` | `assets/companions/mate-d6.png` | 分野6「責任ある利用・データ保護・ガバナンス」全身 (64x64) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
 | `mate-d6-face` | `assets/companions/mate-d6-face.png` | 分野6「責任ある利用・データ保護・ガバナンス」顔アイコン (32x32) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
+
+宝箱の絵(`chest-closed` / `chest-open`)は画像ファイルを使わず、`src/scenes/chestArt.js` でドットをコードから描いています(新しい素材なし)。ボスの第2形態は既存のボス画像に色をつけて大きくしたものです。

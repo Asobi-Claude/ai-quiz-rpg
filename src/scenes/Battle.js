@@ -7,7 +7,14 @@ import { createHud, showErrorBox } from "../ui/battleHud.js";
 import { showExplanation, showQuestion } from "../ui/quizPanel.js";
 import { afterAnswer, withVitals } from "./battleLogic.js";
 import { txt, button, GAME_WIDTH, UI_FONT } from "./Boot.js";
-import { lookFor } from "../flow/dungeon.js";
+import { lookFor, phase2Line } from "../flow/dungeon.js";
+import { COMBO_FOR_SPECIAL, ELIXIR_PER_CHEST, MIMIC_GOLD } from "../core/balance.js";
+import { recordDefeat, recordSpecial } from "../core/dex.js";
+import { pickSpecial } from "../core/specials.js";
+import { ensureChestTextures } from "./chestArt.js";
+
+const PHASE2_TINT = 0xff6a6a; // boss in its true form: reddened and a bit bigger (no new art)
+const PHASE2_SCALE = 1.15;
 
 const FX_MS = 900; // one hit effect; whole question stays well under 3 s
 
@@ -43,8 +50,9 @@ export default class Battle extends Phaser.Scene {
       const img = this.add.image(195, 422, bg).setDisplaySize(GAME_WIDTH, 844).setAlpha(0.5);
       if (tint) img.setTint(tint);
     }
+    ensureChestTextures(this);
     this.enemyView = this.add.image(195, 330, "monster-slime");
-    this.hud = createHud({ onSkill: (id) => this.skill(id), onItem: (id) => this.item(id) });
+    this.hud = createHud({ onSkill: (id) => this.skill(id), onItem: (id) => this.item(id), comboMax: COMBO_FOR_SPECIAL });
     this.events.once("shutdown", () => { this.hud.destroy(); this.dead = true; });
     this.play().catch((e) => retrying(() => { throw e; })); // unexpected failure: show it, nothing is lost (saved per question)
   }
@@ -107,15 +115,19 @@ export default class Battle extends Phaser.Scene {
 
   refresh(busy) {
     const s = this.state;
-    this.hud.update({ hero: { ...this.save.hero, hp: s.heroHp, mp: s.mp }, enemy: s.enemy, items: this.save.items, canRetry: !!s.lastWrong, busy });
+    this.hud.update({ hero: { ...this.save.hero, hp: s.heroHp, mp: s.mp }, enemy: s.enemy, items: this.save.items, canRetry: !!s.lastWrong, busy, combo: s.combo });
   }
 
   async fight(b) {
     this.state = startBattle(this.save, b.enemy, b.questions);
+    this.enemy = b.enemy;
+    this.enemyBoost = b.enemy.phase2 ? PHASE2_SCALE : 1;
     this.enemyView.setTexture(b.enemy.sprite ?? "monster-slime").setVisible(true).setAlpha(1);
-    if (b.enemy.tint) this.enemyView.setTint(b.enemy.tint); else this.enemyView.clearTint();
+    const tint = b.enemy.phase2 ? PHASE2_TINT : b.enemy.tint;
+    if (tint) this.enemyView.setTint(tint); else this.enemyView.clearTint();
     this.layoutEnemy();
     this.seeds = new Map();
+    if (b.enemy.chest) await this.chestIntro(b.enemy);
     while (!this.dead) {
       const { q, selected } = await this.ask();
       const before = this.state;
@@ -123,16 +135,106 @@ export default class Battle extends Phaser.Scene {
       const a = afterAnswer(withVitals(this.save, r.state), q, selected, Date.now());
       this.state = r.state;
       let save = a.save;
-      if (this.params.onAnswered) save = this.params.onAnswered(save, { correct: r.correct, q }) ?? save;
+      const wasPhase2 = !!save.run?.phase2;
+      if (this.params.onAnswered) save = this.params.onAnswered(save, { correct: r.correct, q, damage: r.damageDealt }) ?? save;
+      const special = r.special ? pickSpecial(save) : null;
+      if (special) save = recordSpecial(save);
+      const beaten = r.state.enemy.hp === 0 && b.enemy.dexKey; // bosses are recorded once per run, at the end
+      if (beaten) save = recordDefeat(save, b.enemy.dexKey);
       this.refresh(true);
       await this.persist(withVitals(save, r.state, r.state.heroHp === 0));
       if (!r.correct || before.detail) {
         await showExplanation(q, { correct: r.correct, wrongSelected: selected.filter((i) => !q.answers.includes(i)), detail: before.detail });
       }
+      if (special) await this.specialFx(special);
       await this.fx(r);
+      if (b.enemy.chest) await this.chestOutcome(b.enemy, r.correct);
+      if (!wasPhase2 && this.save.run?.phase2) await this.phase2Fx();
       if (r.finished) return r.state.heroHp === 0;
     }
     return false;
+  }
+
+  /** Big caption under the monster; returns the text object (caller destroys it). */
+  caption(s, color = "#fff27a") {
+    const ex = this.enemyView, y = Math.min(780, ex.y + ex.displayHeight / 2 + 48);
+    const t = this.add.text(195, y, s, { fontFamily: UI_FONT, fontStyle: "bold", fontSize: "24px", color, stroke: "#3a1f0a", strokeThickness: 6, backgroundColor: "rgba(10,14,28,0.6)", padding: { x: 10, y: 4 }, align: "center" }).setOrigin(0.5).setScale(0.4);
+    this.tweens.add({ targets: t, scale: 1, duration: 160, ease: "Back.easeOut" });
+    return t;
+  }
+
+  wait(ms) { return new Promise((res) => this.time.delayedCall(ms, res)); }
+
+  /** Chest: say what it is; a mimic shows itself after a moment (about 1 s). */
+  async chestIntro(enemy) {
+    this.refresh(true);
+    if (!enemy.mimic) {
+      const t = this.caption("たからばこだ!\nせいかいで ひらく");
+      await this.wait(900);
+      t.destroy();
+      return;
+    }
+    await this.wait(450);
+    this.cameras.main.shake(260, 0.02 / this.cameras.main.zoom);
+    this.enemyView.setTexture("monster-mimic");
+    this.layoutEnemy();
+    const t = this.caption("たからばこは\nミミックだった!", "#ff8a6a");
+    await this.wait(900);
+    t.destroy();
+  }
+
+  /** After the chest's question: open it (rare item) or leave it locked. */
+  async chestOutcome(enemy, correct) {
+    let t;
+    if (correct) {
+      if (!enemy.mimic) { this.enemyView.setTexture("chest-open").setAlpha(1); this.layoutEnemy(); }
+      t = this.caption(`エリクサー×${ELIXIR_PER_CHEST}${enemy.mimic ? ` と ${MIMIC_GOLD}G` : ""}\nを てにいれた!`);
+    } else {
+      t = this.caption(enemy.mimic ? "ミミックに かまれた!" : "かぎが あかなかった…", "#cfd8ff");
+    }
+    await this.wait(1000);
+    t.destroy();
+  }
+
+  /** Full combo gauge: a companion cuts in with its special move (about 0.9 s). */
+  async specialFx(sp) {
+    const y = Math.max(200, this.enemyView.y - 40), objs = [];
+    const band = this.add.rectangle(195, y, 390, 120, 0x0a0e1c, 0.82);
+    objs.push(band);
+    if (this.textures.exists(sp.face)) {
+      const face = this.add.image(-60, y, sp.face);
+      face.setScale(96 / Math.max(face.width, face.height));
+      this.tweens.add({ targets: face, x: 70, duration: 220, ease: "Cubic.easeOut" });
+      objs.push(face);
+    }
+    const t = this.add.text(240, y, `${sp.name}の\n${sp.move}!`, { fontFamily: UI_FONT, fontStyle: "bold", fontSize: "22px", color: "#fff27a", stroke: "#7a2a00", strokeThickness: 6, align: "center" }).setOrigin(0.5).setAlpha(0);
+    this.tweens.add({ targets: t, alpha: 1, x: 230, duration: 220 });
+    objs.push(t);
+    this.cameras.main.flash(160, 255, 240, 160);
+    await this.wait(700);
+    const ex = this.enemyView;
+    for (let i = 0; i < 3; i++) { // three slashes across the monster
+      const line = this.add.rectangle(195, ex.y, 260, 6, 0xfff6c0).setAngle(-30 + i * 30).setAlpha(0.9);
+      this.tweens.add({ targets: line, scaleX: { from: 0.1, to: 1.2 }, alpha: 0, duration: 260, delay: i * 70 });
+      objs.push(line);
+    }
+    await this.wait(260);
+    objs.forEach((o) => o.destroy());
+  }
+
+  /** Boss turns into its true form: red flash, shake, bigger and redder, plus its line (about 1.5 s). */
+  async phase2Fx() {
+    const cam = this.cameras.main;
+    cam.flash(260, 255, 60, 60);
+    cam.shake(500, 0.02 / cam.zoom);
+    this.enemyBoost = PHASE2_SCALE;
+    this.enemyView.setTint(PHASE2_TINT);
+    this.layoutEnemy();
+    this.state = { ...this.state, enemy: { ...this.state.enemy, name: `${this.enemy.name}・しんのすがた` } };
+    this.refresh(true);
+    const t = this.caption(`ボスの すがたが かわった!\n「${phase2Line(this.params.locationId ?? "")}」`, "#ff9a8a");
+    await this.wait(1500);
+    t.destroy();
   }
 
   /** Fit the whole monster between the HUD and the question panel (their height varies per phone and question). */
@@ -142,7 +244,7 @@ export default class Battle extends Phaser.Scene {
     const panel = document.querySelector(".qp-panel")?.getBoundingClientRect().top;
     const top = Math.max(0, (hud - cv.top) / k) + 12;
     const bottom = panel ? Math.min(844, (panel - cv.top) / k) - 12 : 440;
-    const room = Math.max(90, bottom - top), size = Math.min(220, room);
+    const room = Math.max(90, bottom - top), size = Math.min(220 * (this.enemyBoost ?? 1), room);
     this.enemyView.setScale(size / Math.max(this.enemyView.width, this.enemyView.height)).setPosition(195, top + room / 2);
   }
 
@@ -183,6 +285,7 @@ export default class Battle extends Phaser.Scene {
   }
 
   fx({ correct, critical, damageDealt, damageTaken }) {
+    if (!correct && this.state.enemy.chest && !this.state.enemy.mimic) return Promise.resolve(); // a locked chest does not hit back
     const ex = this.enemyView, txt = correct ? `-${damageDealt}` : `-${damageTaken}`;
     const style = critical // critical damage: bigger, red-orange on a white outline so "more damage" reads at a glance
       ? { fontSize: "68px", color: "#ff4a1c", stroke: "#ffffff", strokeThickness: 7 }

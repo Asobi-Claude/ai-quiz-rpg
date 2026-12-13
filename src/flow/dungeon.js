@@ -1,4 +1,5 @@
-import { FLOOR_BONUS_EXP } from "../core/balance.js";
+import { BOSS_PHASE2_AT, CHEST_CHANCE, DAMAGE_TO_ENEMY, ELIXIR_PER_CHEST, FLOOR_BONUS_EXP, MIMIC_CHANCE, MIMIC_GOLD } from "../core/balance.js";
+import { recordDefeat } from "../core/dex.js";
 import { pickQuestions } from "../core/picker.js";
 import { gainExp } from "../core/progress.js";
 import { rewardFor } from "../core/economy.js";
@@ -46,20 +47,41 @@ function pickFor(save, locationId, kind, floor, data, now, rng) {
     .sort(() => rng() - 0.5);
 }
 
-export function startRun(save, locationId, kind, floor, now, rng, data) {
-  const qs = pickFor(save, locationId, kind, floor, data, now, rng);
-  return { ...save, updatedAt: now, run: { locationId, floor, qIds: qs.map((q) => q.id), idx: 0, correct: 0, enemyHp: 0, heroHp: save.hero.hp } };
+/** Boss phase-2 lines, shown when the boss changes form. */
+export const PHASE2_LINES = {
+  kingdom: "ふふふ… ここからが ほんきだ!",
+  final: "わが しんの ちから… みせてやろう!",
+  boss: "まだ おわらんぞ! ふくすうの こたえを みぬいてみよ!",
+};
+export const phase2Line = (locationId) => PHASE2_LINES[locationId === "kingdom" ? "kingdom" : locationId.endsWith("-final") ? "final" : "boss"];
+
+/** Normal floors may hide one treasure chest (maybe a mimic) around the middle; it takes one of the floor's questions. */
+function rollChest(kind, n, rng) {
+  if (kind !== "floor" || n < 4 || rng() >= CHEST_CHANCE) return null;
+  const at = Math.floor(n * 0.4) + Math.floor(rng() * Math.max(1, Math.floor(n * 0.3)));
+  return { at: Math.min(n - 2, at), mimic: rng() < MIMIC_CHANCE, result: null };
 }
 
-/** [start, end) of the enemy chunk that contains idx. */
-function chunkAt(idx, total) {
+export function startRun(save, locationId, kind, floor, now, rng, data) {
+  const qs = pickFor(save, locationId, kind, floor, data, now, rng);
+  const run = { locationId, floor, qIds: qs.map((q) => q.id), idx: 0, correct: 0, enemyHp: 0, heroHp: save.hero.hp, dmg: 0 };
+  if (kind === "boss" || kind === "final") Object.assign(run, { phase2: false, multi: qs.filter((q) => q.kind === "multi").map((q) => q.id) });
+  const chest = rollChest(kind, qs.length, rng);
+  if (chest) run.chest = chest;
+  return { ...save, updatedAt: now, combo: 0, run };
+}
+
+/** [start, end) of the enemy chunk that contains idx. The chest question (index `cut`) is a chunk of its own. */
+function chunkAt(idx, total, cut = -1) {
   for (let s = 0, i = 0; s < total; i++) {
-    const e = Math.min(total, s + SPLIT[i % SPLIT.length]);
+    let e = Math.min(total, s + SPLIT[i % SPLIT.length]);
+    if (cut >= s && cut < e) e = cut > s ? cut : cut + 1;
     if (idx < e) return [s, e];
     s = e;
   }
   return [total, total];
 }
+const chunkOf = (r) => chunkAt(r.idx, r.qIds.length, r.chest ? r.chest.at : -1);
 
 const byId = (data) => new Map([data.genai, ...Object.values(data.banks)].flat().map((q) => [q.id, q]));
 
@@ -73,22 +95,53 @@ export const canResume = (save, data) => {
 export function nextBattle(save, data, rng) {
   const r = save.run;
   if (!r || r.idx >= r.qIds.length) return null;
-  const [s, e] = chunkAt(r.idx, r.qIds.length);
+  const [s, e] = chunkOf(r);
   const m = byId(data);
   const questions = r.qIds.slice(r.idx, e).map((id) => m.get(id));
   const kind = kindOf(r.locationId, r.floor);
   const isBoss = kind === "boss" || kind === "final";
+  const tint = lookFor(r.locationId).tint;
+  if (r.chest && s === r.chest.at && r.chest.result === null) { // treasure chest (or a mimic in disguise)
+    const { mimic } = r.chest;
+    return { enemy: { name: mimic ? "ミミック" : "たからばこ", sprite: "chest-closed", chest: true, mimic, dexKey: mimic ? "monster-mimic" : null }, questions, chunk: [s, e] };
+  }
+  if (isBoss) {
+    const [name, sprite] = bossOf(r.locationId);
+    return { enemy: r.phase2 ? { name: `${name}・しんのすがた`, sprite, tint, phase2: true } : { name, sprite, tint }, questions, chunk: [s, e] };
+  }
   const pool = questions.some((q) => q.kind === "multi") ? STRONG : NORMAL;
-  const [name, sprite] = isBoss ? (BOSS[r.locationId] ?? ["ダンジョンのボス", "boss-dungeon"]) : pool[Math.floor(rng() * pool.length)];
-  return { enemy: { name, sprite, tint: lookFor(r.locationId).tint }, questions, chunk: [s, e] };
+  const [name, sprite] = pool[Math.floor(rng() * pool.length)];
+  return { enemy: { name, sprite, tint, dexKey: sprite }, questions, chunk: [s, e] };
 }
 
-/** Battle's onAnswered hook: advance idx once per run question (retried questions don't count twice). */
-export function advance(save, q, correct) {
+const bossOf = (locationId) => BOSS[locationId] ?? ["ダンジョンのボス", "boss-dungeon"];
+
+/**
+ * Battle's onAnswered hook: advance idx once per run question (retried questions don't count twice).
+ * Also: the boss turns into phase 2 once it has taken BOSS_PHASE2_AT of its total HP (questions x hit),
+ * and from the next enemy on its multi-select questions come first; the chest pays out when opened.
+ */
+export function advance(save, q, correct, damage = 0) {
   const r = save.run;
   if (!r || r.qIds[r.idx] !== q.id) return save;
-  const [, e] = chunkAt(r.idx, r.qIds.length);
-  return { ...save, run: { ...r, idx: Math.min(e, r.idx + 1), correct: r.correct + (correct ? 1 : 0), heroHp: save.hero.hp } };
+  const [, e] = chunkOf(r);
+  let next = { ...r, idx: Math.min(e, r.idx + 1), correct: r.correct + (correct ? 1 : 0), heroHp: save.hero.hp, dmg: (r.dmg ?? 0) + damage };
+  let out = save;
+  if (r.phase2 === false && next.dmg >= r.qIds.length * DAMAGE_TO_ENEMY * BOSS_PHASE2_AT) {
+    const multi = new Set(r.multi ?? []), rest = r.qIds.slice(e);
+    next = { ...next, phase2: true, qIds: [...r.qIds.slice(0, e), ...rest.filter((id) => multi.has(id)), ...rest.filter((id) => !multi.has(id))] };
+  }
+  if (r.chest && r.chest.result === null && r.idx === r.chest.at) {
+    next = { ...next, chest: { ...r.chest, result: correct ? "open" : "locked" } };
+    if (correct) {
+      out = {
+        ...out,
+        items: { ...out.items, elixir: (out.items.elixir ?? 0) + ELIXIR_PER_CHEST },
+        hero: r.chest.mimic ? { ...out.hero, gold: out.hero.gold + MIMIC_GOLD } : out.hero,
+      };
+    }
+  }
+  return { ...out, run: next };
 }
 
 /** Run over (all questions answered): pay out, record the clear, add companions after a boss. */
@@ -117,6 +170,7 @@ export function finishFloor(save, now) {
       bestRate: [...c.bestRate, rate].slice(-10),
     },
   };
+  if (passed && isBoss) next = recordDefeat(next, `${bossOf(locationId)[1]}${save.run.phase2 ? "-2" : ""}`);
   const before = next.party;
   next = joinCompanions(next);
   return { save: next, passed, rewards: { gold, items, exp, joined: next.party.filter((id) => !before.includes(id)) } };
