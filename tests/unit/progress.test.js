@@ -10,7 +10,7 @@ describe("progress", () => {
     const frozen = JSON.stringify(s);
     const n = applyAnswer(s, q, false, 99);
     expect(JSON.stringify(s)).toBe(frozen);
-    expect(n.history.x).toEqual({ seen: 1, wrong: 1, lastAt: 99, lastCorrect: false });
+    expect(n.history.x).toEqual({ seen: 1, wrong: 1, lastAt: 99, lastCorrect: false, step: 0, due: 99 }); // a miss is due again right away
     expect(n.recent["ccao-f:d3"]).toEqual([false]);
     expect(n.genki["ccao-f:d3"].since).toBe(99);
   });

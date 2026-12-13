@@ -29,5 +29,9 @@ export function validateSave(obj) {
     const d = obj.dex;
     if (!isObj(d) || !isObj(d.monsters) || !isObj(d.overcome) || !isNum(d.specials)) fail("dex");
   }
+  if (obj.diary !== undefined) {
+    const d = obj.diary;
+    if (!isObj(d) || !isObj(d.log) || !Object.values(d.log).every(isNum) || !isNum(d.best)) fail("diary");
+  }
   return obj;
 }

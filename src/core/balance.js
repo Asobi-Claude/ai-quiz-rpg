@@ -36,3 +36,13 @@ export const MIMIC_GOLD = 30; // extra gold for beating a mimic
 export const ELIXIR_PER_CHEST = 1; // rare item from an opened chest / beaten mimic (heals HP and MP fully)
 export const MASTER_MIN_ANSWERS = 20; // "<分野>マスター": at least this many recent answers...
 export const MASTER_RATE = 0.8; // ...with at least this correct rate
+
+// --- 毎日の学習 (review dates / adventure diary / today's quest) ---
+export const REVIEW_DAYS = [1, 3, 7, 14, 30]; // days until a correctly answered question comes back, by step
+export const REVIEW_SHARE = 0.5; // in a normal floor, at most this share of the questions are due reviews (new ones keep coming)
+export const REVIEW_QUESTIONS = 10; // questions in one "復習" run
+export const REVIVED_TINT = 0x9fb4ff; // pale blue tint for a "よみがえった" monster
+export const DAILY_GOAL = 3; // answers that make a day count in the adventure diary
+export const DIARY_KEEP_DAYS = 400; // days of diary kept in the save
+export const STREAK_MILESTONES = [3, 7, 14, 30, 60, 100]; // streak days that give a title and an elixir
+export const ELIXIR_PER_MILESTONE = 1;

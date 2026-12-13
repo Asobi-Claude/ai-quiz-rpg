@@ -8,10 +8,17 @@ const save = (history) => ({ ...createSave(0), history });
 const H = (lastAt, lastCorrect) => ({ seen: 1, wrong: lastCorrect ? 0 : 1, lastAt, lastCorrect });
 
 describe("picker", () => {
-  it("unseen before wrong before stale", () => {
+  it("due reviews first, then unseen, then the rest by review date", () => {
     const bank = [q("old"), q("new"), q("wrong"), q("older")];
-    const s = save({ old: H(5, true), older: H(1, true), wrong: H(9, false) });
-    expect(pickQuestions(bank, s, 4, rng, 10).map((x) => x.id)).toEqual(["new", "wrong", "older", "old"]);
+    const s = save({ old: H(5, true), older: H(1, true), wrong: H(9, false) }); // old entries: a miss is due now, a correct one a day later
+    expect(pickQuestions(bank, s, 4, rng, 10).map((x) => x.id)).toEqual(["wrong", "new", "older", "old"]);
+  });
+  it("due reviews take at most half of a floor, so new questions keep coming", () => {
+    const bank = [q("a"), q("b"), q("c"), q("n1"), q("n2")];
+    const s = save({ a: { ...H(1, true), due: 3 }, b: { ...H(1, true), due: 2 }, c: { ...H(1, true), due: 4 } });
+    const got = pickQuestions(bank, s, 4, rng, 10).map((x) => x.id);
+    expect(got.slice(0, 2)).toEqual(["b", "a"]); // longest waiting first
+    expect(new Set(got.slice(2))).toEqual(new Set(["n1", "n2"]));
   });
   it("bank smaller than n repeats questions to fill n", () => {
     expect(pickQuestions([q("a"), q("b")], save({}), 5, rng, 0)).toHaveLength(5);

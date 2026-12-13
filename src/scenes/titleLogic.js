@@ -38,8 +38,8 @@ export function mateLineup(save) {
   return ids.map((id, i) => ({ id, ...slots[i], depth: slots[i].y === FRONT_Y ? 9 : slots[i].y >= 330 ? 8 : 7 }));
 }
 
-/** What a tap on the empty screen does: continue an unfinished run, otherwise go to town. */
-export const primaryAction = (save) => (save?.run ? "continue" : "town");
+/** What a tap on the empty screen does: continue an unfinished run, otherwise open today's quest. */
+export const primaryAction = (save) => (save?.run ? "continue" : "quest");
 
 /**
  * Monsters that cross the background. lane: ground = walk along the far grass, sky = flap across the sky,

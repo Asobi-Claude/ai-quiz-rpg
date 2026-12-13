@@ -7,5 +7,6 @@ import Battle from "./Battle.js";
 import Tavern from "./Tavern.js";
 import Shop from "./Shop.js";
 import Status from "./Status.js";
+import Quest from "./Quest.js";
 
-export const scenes = [Boot, Title, Town, World, Battle, Tavern, Shop, Status];
+export const scenes = [Boot, Title, Quest, Town, World, Battle, Tavern, Shop, Status];

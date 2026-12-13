@@ -1,26 +1,31 @@
-import { BOSS_PHASE2_AT, CHEST_CHANCE, DAMAGE_TO_ENEMY, ELIXIR_PER_CHEST, FLOOR_BONUS_EXP, MIMIC_CHANCE, MIMIC_GOLD } from "../core/balance.js";
+import { BOSS_PHASE2_AT, CHEST_CHANCE, DAMAGE_TO_ENEMY, ELIXIR_PER_CHEST, FLOOR_BONUS_EXP, MIMIC_CHANCE, MIMIC_GOLD, REVIEW_QUESTIONS, REVIVED_TINT } from "../core/balance.js";
 import { recordDefeat } from "../core/dex.js";
 import { pickQuestions } from "../core/picker.js";
+import { dueQuestions, isDue } from "../core/review.js";
 import { gainExp } from "../core/progress.js";
 import { rewardFor } from "../core/economy.js";
 import { joinCompanions, COMPANIONS } from "../core/party.js";
-import { BOSS_FLOOR, floorPassed, floorQuestionCount, poolOf } from "../core/world.js";
+import { BOSS_FLOOR, examUnlocked, floorPassed, floorQuestionCount, poolOf } from "../core/world.js";
+import { EXAMS } from "../contracts.js";
 import { finalQuestions } from "./final.js";
 
 /** Free-practice field ("修行の野"): questions from the tavern party's domains. No clears, no rewards. */
 export const FIELD = "field";
+/** Review run ("ふくしゅう"): questions whose review date has come, from every unlocked exam. No clears, no rewards. */
+export const REVIEW = "review";
 const SPLIT = [3, 2, 3, 2, 1, 3, 2]; // questions per enemy, cycled (all within 1..3)
 const NORMAL = [["スライム", "monster-slime"], ["コウモリ", "monster-bat"], ["ゴースト", "monster-ghost"], ["クモ", "monster-spider"], ["ネズミ", "monster-rat"], ["カニ", "monster-crab"]];
 const STRONG = [["サイクロプス", "monster-cyclops"], ["ミミック", "monster-mimic"]];
 const BOSS = { kingdom: ["王国のボス", "boss-kingdom"], "ccao-f-final": ["最終ボス", "boss-final"], "ccdv-f-final": ["CCDV-F 最終ボス", "boss-final"] };
 
 export const kindOf = (locationId, floor) =>
-  locationId.endsWith("-final") ? "final" : locationId === FIELD ? "field" : floor >= BOSS_FLOOR ? "boss" : "floor";
+  locationId.endsWith("-final") ? "final" : locationId === FIELD ? "field" : locationId === REVIEW ? "review" : floor >= BOSS_FLOOR ? "boss" : "floor";
 
 // No new art for CCDV-F: reuse the CCAO-F backgrounds (d7/d8 wrap to d1/d2) and tell dungeons apart by a color tint.
 const CCDV_TINT = { d1: 0x9fc4ff, d2: 0xffb0c8, d3: 0xb8ffb0, d4: 0xffe08a, d5: 0xd0a8ff, d6: 0x8affea, d7: 0xffa070, d8: 0xc0c0ff, final: 0xff8080 };
 /** Background texture and tint (or null) for a location. */
 export function lookFor(locationId) {
+  if (locationId === REVIEW) return { bg: "bg-field", tint: 0x8c7cc8 }; // the field at dusk
   if (poolOf(locationId) !== "ccdv-f") return { bg: `bg-${locationId}`, tint: null };
   const part = locationId.split("ccdv-f-")[1]; // "d3" or "final"
   const bg = part === "final" ? "bg-ccao-f-final" : `bg-ccao-f-d${((Number(part.slice(1)) - 1) % 6) + 1}`;
@@ -29,6 +34,11 @@ export function lookFor(locationId) {
 
 /** data = { genai: Question[], banks: {"ccao-f": Question[], ...}, weights: {"ccao-f": {d1:..}, ...} } */
 function pickFor(save, locationId, kind, floor, data, now, rng) {
+  if (kind === "review") {
+    const due = dueQuestions(reviewBank(save, data), save, now).slice(0, REVIEW_QUESTIONS);
+    if (!due.length) throw new Error("いまは ふくしゅうする もんだいが ありません");
+    return due;
+  }
   const n = locationId === FIELD ? 10 : floorQuestionCount(locationId, floor);
   const pool = poolOf(locationId);
   if (kind === "final") return finalQuestions(save, data.banks[pool], data.weights[pool], n, rng, now);
@@ -46,6 +56,12 @@ function pickFor(save, locationId, kind, floor, data, now, rng) {
   return [...m, ...pickQuestions(rest.length ? rest : bank, save, n - m.length, rng, now)]
     .sort(() => rng() - 0.5);
 }
+
+/** Every question the player can meet now: the kingdom's, plus each unlocked exam's. */
+export const reviewBank = (save, data) => [data.genai ?? [], ...EXAMS.filter((e) => examUnlocked(save, e.id)).map((e) => data.banks[e.id] ?? [])].flat();
+
+/** How many questions are due for review now (the "よみがえった魔物" count on the quest screen). */
+export const dueCount = (save, data, now) => reviewBank(save, data).filter((q) => isDue(save.history[q.id], now)).length;
 
 /** Boss phase-2 lines, shown when the boss changes form. */
 export const PHASE2_LINES = {
@@ -68,6 +84,8 @@ export function startRun(save, locationId, kind, floor, now, rng, data) {
   if (kind === "boss" || kind === "final") Object.assign(run, { phase2: false, multi: qs.filter((q) => q.kind === "multi").map((q) => q.id) });
   const chest = rollChest(kind, qs.length, rng);
   if (chest) run.chest = chest;
+  const revived = qs.filter((q) => isDue(save.history[q.id], now)).map((q) => q.id); // questions coming back for review
+  if (revived.length) run.revived = [...new Set(revived)];
   return { ...save, updatedAt: now, combo: 0, run };
 }
 
@@ -111,6 +129,9 @@ export function nextBattle(save, data, rng) {
   }
   const pool = questions.some((q) => q.kind === "multi") ? STRONG : NORMAL;
   const [name, sprite] = pool[Math.floor(rng() * pool.length)];
+  if (questions.some((q) => r.revived?.includes(q.id))) { // a monster beaten before, back for its review day
+    return { enemy: { name: `よみがえった${name}`, sprite, tint: REVIVED_TINT, revived: true, dexKey: sprite }, questions, chunk: [s, e] };
+  }
   return { enemy: { name, sprite, tint, dexKey: sprite }, questions, chunk: [s, e] };
 }
 
@@ -151,7 +172,7 @@ export function finishFloor(save, now) {
   const rate = correct / qIds.length;
   const passed = floorPassed(correct, qIds.length);
   let next = { ...save, run: null, updatedAt: now };
-  if (kind === "field") return { save: next, passed, rewards: { gold: 0, items: {}, exp: 0, joined: [] } };
+  if (kind === "field" || kind === "review") return { save: next, passed, rewards: { gold: 0, items: {}, exp: 0, joined: [] } };
   const exp = Math.round(FLOOR_BONUS_EXP * rate);
   next = gainExp(next, exp);
   const { gold, items } = rewardFor(rate, kind);
