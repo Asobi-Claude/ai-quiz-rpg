@@ -55,8 +55,8 @@ describe("companions on the title screen", () => {
 });
 
 describe("tap anywhere to start", () => {
-  it("continues an unfinished run, otherwise goes to town", () => {
-    expect(primaryAction(createSave(0))).toBe("town");
+  it("continues an unfinished run, otherwise opens today's quest", () => {
+    expect(primaryAction(createSave(0))).toBe("quest");
     expect(primaryAction({ ...createSave(0), run: { locationId: "kingdom", floor: 1 } })).toBe("continue");
   });
 });

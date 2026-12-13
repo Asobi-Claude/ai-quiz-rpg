@@ -1,8 +1,9 @@
 // 称号: earned once, kept for good (a later drop in the correct rate does not take a title away).
 import { skillKey } from "../contracts.js";
-import { MASTER_MIN_ANSWERS, MASTER_RATE } from "./balance.js";
+import { MASTER_MIN_ANSWERS, MASTER_RATE, STREAK_MILESTONES } from "./balance.js";
 import { DEX_KEYS, dexOf, overcomeCount, seenCount, totalDefeats } from "./dex.js";
 import { skillRate } from "./skills.js";
+import { diaryOf } from "./diary.js";
 
 // Short field names for "<分野>マスター" (full names are in public/data/meta.json).
 const FIELDS = [
@@ -13,6 +14,8 @@ const FIELDS = [
   ...[["d1", "エージェント"], ["d2", "アプリ統合"], ["d3", "Claude Code"], ["d4", "評価・テスト"], ["d5", "モデル最適化"], ["d6", "プロンプト"], ["d7", "セキュリティ"], ["d8", "ツール・MCP"]]
     .map(([g, short]) => ({ key: skillKey("ccdv-f", g), name: `CCDV-F ${short}マスター` })),
 ];
+
+const STREAK_NAMES = { 3: "みっかぼうずを こえて", 7: "いっしゅうかんの たびびと", 14: "にしゅうかんの たびびと", 30: "ひとつきの ゆうしゃ", 60: "ふたつきの ゆうしゃ", 100: "ひゃくにちの でんせつ" };
 
 const mastered = (save, key) => (save.recent[key] ?? []).length >= MASTER_MIN_ANSWERS && skillRate(save, key) >= MASTER_RATE;
 
@@ -28,6 +31,10 @@ export const TITLES = [
   { id: "combo", name: "コンボマスター", desc: "ひっさつわざを 10回 だす", test: (s) => dexOf(s).specials >= 10 },
   { id: "overcome-10", name: "にがて こくふく", desc: "まえに まちがえた問題を 10問 せいかいする", test: (s) => overcomeCount(s) >= 10 },
   { id: "overcome-50", name: "ふくしゅうの たつじん", desc: "まえに まちがえた問題を 50問 せいかいする", test: (s) => overcomeCount(s) >= 50 },
+  ...STREAK_MILESTONES.map((n) => ({
+    id: `streak-${n}`, name: STREAK_NAMES[n] ?? `${n}にち れんぞく`, desc: `冒険日誌で ${n}日 れんぞく`,
+    test: (s) => (diaryOf(s).best ?? 0) >= n,
+  })),
   ...FIELDS.map((f) => ({
     id: `master:${f.key}`, name: f.name, field: f.key,
     desc: `直近${MASTER_MIN_ANSWERS}問以上で 正答率${Math.round(MASTER_RATE * 100)}%以上`,

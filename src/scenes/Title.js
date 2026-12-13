@@ -1,4 +1,4 @@
-// T8: title. "つづきから" only when an unfinished run exists.
+// T8: title. "つづきから" only when an unfinished run exists; "ぼうけんへ" opens today's quest screen.
 // The logo drops in, the companions the player has won stand on the road (none in a new game),
 // and monsters wander past behind them. Buttons work from the first frame; nothing here delays the start.
 import Phaser from "phaser";
@@ -23,15 +23,15 @@ export default class Title extends Phaser.Scene {
     this.logo();
     if (!this.calm) this.crossers();
 
-    const toRun = () => enter(this, run.locationId, run.floor);
-    const toTown = () => this.scene.start("Town");
+    const toRun = () => enter(this, run.locationId, run.floor, "Quest");
+    const toQuest = () => this.scene.start("Quest");
     let y = 480;
     if (run) {
       button(this, cx, y, "つづきから", toRun, { key: "ui-button-blue" });
       y += 80;
     }
-    button(this, cx, y, "町へ", toTown);
-    this.tapAnywhere(primaryAction(save) === "continue" ? toRun : toTown);
+    button(this, cx, y, "ぼうけんへ", toQuest);
+    this.tapAnywhere(primaryAction(save) === "continue" ? toRun : toQuest);
   }
 
   /** Companions won so far stand together on the road, hop in one by one, then sway a little. */

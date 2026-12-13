@@ -1,6 +1,8 @@
 import { RECENT_MAX, skillKey } from "../contracts.js";
 import { EXP_TO_LEVEL, HERO_BASE_HP, HERO_BASE_MP, HP_PER_LEVEL, MP_EVERY_LEVELS } from "./balance.js";
 import { recordGenki } from "./genki.js";
+import { schedule } from "./review.js";
+import { recordDiary } from "./diary.js";
 
 export function applyAnswer(save, q, correct, now) {
   const key = skillKey(q.pool, q.group);
@@ -9,12 +11,12 @@ export function applyAnswer(save, q, correct, now) {
     ...save,
     history: {
       ...save.history,
-      [q.id]: { seen: h.seen + 1, wrong: h.wrong + (correct ? 0 : 1), lastAt: now, lastCorrect: correct },
+      [q.id]: { seen: h.seen + 1, wrong: h.wrong + (correct ? 0 : 1), lastAt: now, lastCorrect: correct, ...schedule(h, correct, now) },
     },
     recent: { ...save.recent, [key]: [...(save.recent[key] ?? []), correct].slice(-RECENT_MAX) },
     updatedAt: now,
   };
-  return recordGenki(next, key, now);
+  return recordDiary(recordGenki(next, key, now), now);
 }
 
 export function gainExp(save, amount) {

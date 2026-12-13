@@ -26,14 +26,15 @@
  * @property {string|null} weapon
  * @property {string[]} party  companion ids
  * @property {string[]} tavern  up to 3
- * @property {Object<string,{seen:number,wrong:number,lastAt:number,lastCorrect:boolean}>} history  by question id
+ * @property {Object<string,{seen:number,wrong:number,lastAt:number,lastCorrect:boolean,step?:number,due?:number}>} history  by question id; step/due: review schedule (older entries have none)
  * @property {Object<string,boolean[]>} recent  by skill key, last 30
  * @property {Object<string,{since:number,n:number}>} genki  by skill key
  * @property {Object<string,{floors:number,boss:boolean,bestRate:number[]}>} clears  by location id
- * @property {null|{locationId:string,floor:number,qIds:string[],idx:number,correct:number,enemyHp:number,heroHp:number,dmg?:number,phase2?:boolean,chest?:{at:number,mimic:boolean,result:null|"open"|"locked"}}} run
+ * @property {null|{locationId:string,floor:number,qIds:string[],idx:number,correct:number,enemyHp:number,heroHp:number,dmg?:number,phase2?:boolean,chest?:{at:number,mimic:boolean,result:null|"open"|"locked"},revived?:string[]}} run
  * @property {number} [combo]  correct answers in a row (resets on a wrong answer and at the start of a run)
  * @property {{monsters:Object<string,number>,overcome:Object<string,string[]>,specials:number}} [dex]  defeated monsters by dex key; by skill key, ids of questions answered right after a past miss; special moves used
  * @property {string[]} [titles]  earned title ids
+ * @property {{log:Object<string,number>,best:number}} [diary]  answers per local day ("YYYY-MM-DD"), best streak of days
  * Optional fields are missing in saves made before they existed; read them with a default.
  * @property {{sound:boolean}} settings
  * @property {number} updatedAt
@@ -86,6 +87,7 @@ export function createSave(now) {
     combo: 0,
     dex: { monsters: {}, overcome: {}, specials: 0 },
     titles: [],
+    diary: { log: {}, best: 0 },
     updatedAt: now,
   };
 }

@@ -1,3 +1,6 @@
+import { REVIEW_SHARE } from "./balance.js";
+import { dueOf, dueQuestions, isDue } from "./review.js";
+
 const shuffle = (arr, rng) => {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -7,15 +10,18 @@ const shuffle = (arr, rng) => {
   return a;
 };
 
-/** Priority: unseen -> wrong last time -> stale (oldest first). Repeats to fill n; [] if bank is empty. */
+/**
+ * Priority: due reviews (longest waiting first, at most REVIEW_SHARE of n) -> unseen -> the other due ones
+ * -> the rest (soonest due first). Repeats to fill n; [] if bank is empty.
+ */
 export function pickQuestions(bank, save, n, rng, now) {
   if (!bank.length || n <= 0) return [];
   const h = (q) => save.history[q.id];
+  const due = dueQuestions(bank, save, now);
+  const head = due.slice(0, Math.ceil(n * REVIEW_SHARE));
   const unseen = shuffle(bank.filter((q) => !h(q)), rng);
-  const byAge = (a, b) => h(a).lastAt - h(b).lastAt;
-  const wrong = bank.filter((q) => h(q) && !h(q).lastCorrect).sort(byAge);
-  const stale = bank.filter((q) => h(q) && h(q).lastCorrect).sort(byAge);
-  const order = [...unseen, ...wrong, ...stale];
+  const later = bank.filter((q) => h(q) && !isDue(h(q), now)).sort((a, b) => dueOf(h(a)) - dueOf(h(b)));
+  const order = [...head, ...unseen, ...due.slice(head.length), ...later];
   return Array.from({ length: n }, (_, i) => order[i % order.length]);
 }
 
