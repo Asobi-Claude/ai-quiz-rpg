@@ -119,3 +119,10 @@ CCAO-F の6分野に対応する仲間キャラクターは AI 生成画像を�
 | `mate-d6-face` | `assets/companions/mate-d6-face.png` | 分野6「責任ある利用・データ保護・ガバナンス」顔アイコン (32x32) | Antigravity 内蔵画像生成 + ドット絵整形 | AI生成・NOTES.md 参照 (`public/assets/companions/NOTES.md`) |
 
 宝箱の絵(`chest-closed` / `chest-open`)は画像ファイルを使わず、`src/scenes/chestArt.js` でドットをコードから描いています(新しい素材なし)。ボスの第2形態は既存のボス画像に色をつけて大きくしたものです。
+
+### アプリアイコン (`public/icons/`)
+
+| ファイル | 内容 | 作者 | ライセンス |
+| --- | --- | --- | --- |
+| `icon-192.png` / `icon-512.png` | 木の机に開いた古書と白い羽根ペン（銀の留め具、ホーム画面・ブラウザ用） | このプロジェクト独自（`scripts/make_icons.py` で描画） | プロジェクト独自素材 |
+| `icon-maskable-192.png` / `icon-maskable-512.png` | 同じ絵を Android の丸・角丸に切られても欠けない大きさにしたもの | このプロジェクト独自（`scripts/make_icons.py` で描画） | プロジェクト独自素材 |
